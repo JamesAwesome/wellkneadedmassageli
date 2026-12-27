@@ -1,6 +1,7 @@
 ---
-// "Offered in Farmingdale and Wantagh.", each town a link to its studio's page.
-// This line is the only place a page says where a service is offered.
+// "Offered in Farmingdale and Wantagh.", each town a link to its studio's page,
+// and "Booked by phone." for a service that is. This line is the only place a
+// page says where a service is offered.
 import { path, studio } from "../business";
 import type { ServiceEntry } from "../services";
 
@@ -8,7 +9,8 @@ interface Props {
   entry: ServiceEntry;
 }
 
-const studios = Astro.props.entry.studios.map(studio);
+const { entry } = Astro.props;
+const studios = entry.studios.map(studio);
 ---
 
 <p>
@@ -16,7 +18,7 @@ const studios = Astro.props.entry.studios.map(studio);
     studios.map((l, i) => (
       <Fragment>{i > 0 && " and "}<a href={path(l.slug)}>{l.locality}</a></Fragment>
     ))
-  }{studios.length === 1 && " only"}.
+  }{studios.length === 1 && " only"}.{entry.booking === "phone" && " Booked by phone."}
 </p>
 
 <style>

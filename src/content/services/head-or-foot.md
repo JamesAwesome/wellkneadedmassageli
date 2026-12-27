@@ -5,6 +5,4 @@ summary: "Therapeutic head or foot massage is a focused session on either your h
 ownPage: false
 ---
 
-Choose your head or your feet, and your therapist spends the session there. A head massage is a soothing way to relax, and a foot massage may help ease sore, tired feet.
-
-This is a targeted session, not a full-body massage.
+A head massage is a soothing way to relax, and a foot massage may help ease sore, tired feet.

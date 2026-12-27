@@ -5,6 +5,4 @@ summary: "Buccal massage is an intraoral technique, meaning the therapist works 
 ownPage: false
 ---
 
-Buccal massage is an intraoral technique, which means that part of the work is done inside your mouth. This allows for a deeper release of tension in the facial muscles.
-
-The session focuses on the face, neck and head, and may help ease tension in the jaw. Tell your therapist where you feel tightness, and if you have any jaw trouble.
+The session may help ease tension in the jaw. Tell your therapist where you feel tightness, and if you have any jaw trouble.

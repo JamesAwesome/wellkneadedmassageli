@@ -5,6 +5,4 @@ summary: "Deep tissue massage works on the muscles and connective tissue below t
 ownPage: false
 ---
 
-Deep tissue massage is designed for severe tension. Your therapist works on both the muscles and the connective tissue below the surface.
-
 It may help with range of motion and recovery. Tell your therapist where you are holding tension and about any injury.

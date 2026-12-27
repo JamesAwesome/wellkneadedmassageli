@@ -5,6 +5,4 @@ summary: "Well Kneaded Massage LI offers couples massage in two rooms, so two pe
 ownPage: true
 ---
 
-Our Farmingdale studio has two rooms, so two people can have their massages at the same time.
-
-Our Wantagh studio has a single room.
+Our Farmingdale studio has two rooms. Our Wantagh studio has a single room.

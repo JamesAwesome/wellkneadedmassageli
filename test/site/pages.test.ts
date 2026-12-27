@@ -472,6 +472,30 @@ describe.each(business.services)("service $id", (s) => {
     }
   });
 
+  it.runIf(s.booking === "phone")("says in words that it is booked by phone, and gives the number", () => {
+    for (const scope of scopes()) {
+      expect(clean(scope)).toContain("by phone");
+      expect(clean(scope)).toContain(business.phone.display);
+    }
+  });
+
+  it("offers the call beside online booking only where it has a restriction", () => {
+    if (s.booking === "phone") return;
+    for (const scope of scopes()) {
+      const rows = [...scope.querySelectorAll(".actions")];
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        const buttons = [...row.querySelectorAll("a")];
+        const calls = buttons.filter((a) => a.getAttribute("href") === `tel:${business.phone.e164}`);
+        expect(calls).toHaveLength(s.restriction ? 1 : 0);
+        if (!s.restriction) continue;
+        expect(buttons.at(-1)).toBe(calls[0]); // after the booking buttons
+        expect(clean(calls[0])).toBe(`Call ${business.phone.display}`);
+        expect(calls[0].classList.contains("outline")).toBe(true);
+      }
+    }
+  });
+
   it("states its restriction once, where there is one", () => {
     for (const scope of scopes()) {
       if (s.restriction) expect(clean(scope).split(s.restriction)).toHaveLength(2);
@@ -480,7 +504,7 @@ describe.each(business.services)("service $id", (s) => {
 
   it("says where it is offered, once, with a link to each studio", () => {
     const towns = s.studios.map((slug) => studio(slug).locality);
-    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.`;
+    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.${s.booking === "phone" ? " Booked by phone." : ""}`;
     for (const scope of scopes()) {
       const lines = [...scope.querySelectorAll("p")].filter((p) => clean(p).startsWith("Offered in "));
       expect(lines.map(clean)).toEqual([where]);

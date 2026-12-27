@@ -5,6 +5,6 @@ summary: "Prenatal massage at Well Kneaded Massage LI is available in any trimes
 ownPage: false
 ---
 
-Prenatal massage focuses on the needs of expecting clients. Specially designed cushions and side-lying positions are used to avoid putting pressure on the abdomen.
+Prenatal massage focuses on the needs of expecting clients. Specially designed cushions and side-lying positions are used.
 
-Sessions are available in any trimester. Please tell your therapist how far along you are.
+Please tell your therapist how far along you are.

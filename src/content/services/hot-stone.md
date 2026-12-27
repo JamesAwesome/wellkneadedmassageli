@@ -5,6 +5,4 @@ summary: "Hot stone massage uses smooth, heated stones and oil as an extension o
 ownPage: false
 ---
 
-Smooth stones are heated and used with oil. Your therapist works with them as an extension of their own hands, and the warmth helps your muscles relax more deeply.
-
 Many clients find hot stone massage tremendously calming and centering.
