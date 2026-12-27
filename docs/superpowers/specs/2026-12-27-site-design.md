@@ -154,7 +154,7 @@ Web Analytics counts page views and referrers and has no custom events, so it ca
 
 These values are the starting point for `design.md`, which becomes the authority once it exists. The mockup the maintainer chose from is kept in `private/research/` for reference; its copy is not approved copy.
 
-The Farmingdale panel uses the existing photograph of the Farmingdale room. The maintainer confirmed on 2026-12-27 that the owner's published photographs meet the rules in section 5. There is no photograph of the Wantagh room yet, and a Farmingdale one is never used to stand in for it. Until one arrives, the design step builds a Wantagh panel that looks finished without a photograph, for the maintainer to approve. **[proposed]**
+The Farmingdale panel uses the existing photograph of the Farmingdale room. The maintainer confirmed on 2026-12-27 that the owner's published photographs meet the rules in section 5. The Wantagh panel uses a photograph of the Wantagh room taken from the owner's own booking listing, and the Farmingdale page shows its second room the same way **[maintainer, 2026-12-27]**. Both are the listing's small copies, shown no larger than their own pixels until originals arrive. A studio's photograph is never used to stand in for the other's. The panel design without a photograph, which the maintainer approved on the home page before the photograph was found, stays in `design.md` for a studio that has none.
 
 Still to settle in the first build step **[proposed]**: on a phone the first booking button in the mockup sits near the bottom of a small screen. The built page must show a booking action for Farmingdale without scrolling at 375 pixels wide.
 

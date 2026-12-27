@@ -1,6 +1,6 @@
 # Handoff: design system and home page
 
-Written 2026-12-27, at the end of the second build step. The design system is locked and the home page is built in it.
+Written 2026-12-27, at the end of the second build step. Superseded as the starting point by `2026-12-27-studio-pages.md`. Since it was written, a photograph of the Wantagh room was found, so the panel described below as having none now has one.
 
 ## Start here
 
