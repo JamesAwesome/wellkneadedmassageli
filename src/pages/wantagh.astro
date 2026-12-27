@@ -8,5 +8,5 @@ const l = studio("wantagh");
 <StudioPage
   studio="wantagh"
   title="Massage Therapy in Wantagh, NY | Well Kneaded Massage LI"
-  description={`Massage therapy at ${addressLine(l)}, serving ${l.areaServed}. Book online or call ${business.phone.display}.`}
+  description={`Massage therapy at ${addressLine(l)}${l.areaServed ? `, serving ${l.areaServed}` : ""}. Book online or call ${business.phone.display}.`}
 />

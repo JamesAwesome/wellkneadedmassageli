@@ -242,10 +242,19 @@ describe("the home page", () => {
     }
   });
 
-  it("does not lazy-load an image", () => {
-    const images = [...doc.querySelectorAll("main img")];
-    expect(images.length).toBeGreaterThan(0);
-    for (const img of images) expect(img.getAttribute("loading")).not.toBe("lazy");
+  it("shows each studio's own room, with alt text naming the town", () => {
+    const sources = business.locations.map((l) => {
+      const images = [...panel(l.name).querySelectorAll("img")];
+      expect(images.length).toBe(1);
+      expect(images[0].getAttribute("alt")).toContain(l.name);
+      return images[0].getAttribute("src");
+    });
+    expect(new Set(sources).size).toBe(business.locations.length);
+  });
+
+  it("lazy-loads only the second studio's photograph", () => {
+    const loading = [...doc.querySelectorAll("main img")].map((img) => img.getAttribute("loading"));
+    expect(loading).toEqual(["eager", "eager", "lazy"]);
   });
 
   it("carries the organisation's structured data, matching the facts", () => {
@@ -292,6 +301,23 @@ describe.each(business.locations)("the $name page", (l) => {
     for (const sentence of l.parking) expect(text("main")).toContain(sentence);
     if (l.areaServed) expect(text("main")).toContain(l.areaServed);
     else expect(text("main")).not.toContain("South Shore");
+  });
+
+  it("shows its own rooms only, each named in its alt text, the first at once", () => {
+    const images = [...doc.querySelectorAll("main img")];
+    expect(images.map((img) => img.getAttribute("loading"))).toEqual(
+      l.slug === "farmingdale" ? ["eager", "lazy"] : ["eager"],
+    );
+    for (const img of images) {
+      expect(img.getAttribute("alt")).toContain(l.displayName);
+      expect(img.getAttribute("alt")).not.toContain(other.name);
+    }
+  });
+
+  it("links to the other studio by a short name that keeps to one line", () => {
+    const link = [...doc.querySelectorAll("main a")].find((a) => a.getAttribute("href") === `/${other.slug}`);
+    expect(clean(link!)).toBe(`See our ${other.name} studio`);
+    expect(link!.classList.contains("link")).toBe(true);
   });
 
   it("lists exactly the services offered there", () => {

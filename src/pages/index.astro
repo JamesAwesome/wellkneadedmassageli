@@ -54,7 +54,7 @@ const oneStudioOnly = locations
   <div class="bleed">
     {
       locations.map(({ slug }, i) => (
-        <StudioPanel studio={slug} {...photographs[slug]} mirror={i % 2 === 1}>
+        <StudioPanel studio={slug} {...photographs[slug]} loading={i === 0 ? "eager" : "lazy"} mirror={i % 2 === 1}>
           <CouplesByPhone studio={slug} />
         </StudioPanel>
       ))

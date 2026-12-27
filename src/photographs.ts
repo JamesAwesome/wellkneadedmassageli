@@ -1,13 +1,36 @@
 // The studios' photographs. Only ones the owner has published or cleared, and
-// never one studio's room standing in for the other's.
+// never one studio's room standing in for the other's. A studio may have none.
 import type { ImageMetadata } from "astro";
+import farmingdaleAutumnRoom from "./assets/farmingdale-autumn-room.webp";
 import farmingdaleRoom from "./assets/farmingdale-room.jpg";
-import type { StudioSlug } from "./business";
+import wantaghRoom from "./assets/wantagh-room.webp";
+import { studio, type StudioSlug } from "./business";
 
-export const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: string }>> = {
+export interface Photograph {
+  image: ImageMetadata;
+  imageAlt: string;
+  /** The point a crop keeps: a token from tokens.css, by name. */
+  imageCrop: `--crop-${string}`;
+}
+
+/** The one that stands for the studio, in its panel. */
+export const photographs: Partial<Record<StudioSlug, Photograph>> = {
   farmingdale: {
     image: farmingdaleRoom,
-    imageAlt:
-      "A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural",
+    imageAlt: `A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural, at ${studio("farmingdale").displayName}.`,
+    imageCrop: "--crop-farmingdale",
+  },
+  wantagh: {
+    image: wantaghRoom,
+    imageAlt: `The massage room at ${studio("wantagh").displayName}, with a massage table, cabinets and a tree mural on the wall.`,
+    imageCrop: "--crop-wantagh",
+  },
+};
+
+/** A studio's second room, for its own page. */
+export const secondRooms: Partial<Record<StudioSlug, Omit<Photograph, "imageCrop">>> = {
+  farmingdale: {
+    image: farmingdaleAutumnRoom,
+    imageAlt: `The second massage room at ${studio("farmingdale").displayName}, with an autumn forest mural; a therapist stretches a client’s leg.`,
   },
 };

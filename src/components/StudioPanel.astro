@@ -16,27 +16,43 @@ interface Props {
   variant?: "solid" | "outline";
   image?: ImageMetadata;
   imageAlt?: string;
+  /** The token for the point a crop keeps. */
+  imageCrop?: `--crop-${string}`;
+  /** "lazy" for a photograph well below the first screen. */
+  loading?: "eager" | "lazy";
   /** Put the text on the left on a wide screen. The second panel of a pair does. */
   mirror?: boolean;
   /** This is the studio's own page. */
   ownPage?: boolean;
 }
 
-const { studio: slug, variant, image, imageAlt, mirror = false, ownPage = false } = Astro.props;
+const {
+  studio: slug,
+  variant,
+  image,
+  imageAlt,
+  imageCrop,
+  loading = "eager",
+  mirror = false,
+  ownPage = false,
+} = Astro.props;
 const { name, inside, opened, rooms, areaServed, parking } = studio(slug);
-if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no imageAlt`);
+if (image && !(imageAlt && imageCrop)) throw new Error(`the ${name} panel's image needs imageAlt and imageCrop`);
+// A small photograph is never stretched past its own width beside the text.
+const imageStyle = image && `--photo-width: ${image.width}px; --photo-crop: var(${imageCrop})`;
 ---
 
-<section class:list={["panel", image ? "with-image" : "with-type", { mirror }]}>
+<section class:list={["panel", image ? "with-image" : "with-type", { mirror }]} style={imageStyle}>
   {
     image && (
       <Picture
         src={image}
         alt={imageAlt!}
         formats={["avif", "webp"]}
+        fallbackFormat="jpg"
         widths={[480, 768, 1120, 1600]}
-        sizes="(min-width: 64rem) 55vw, 100vw"
-        loading="eager"
+        sizes={`(min-width: 64rem) min(55vw, ${image.width}px), 100vw`}
+        loading={loading}
       />
     )
   }
@@ -79,7 +95,7 @@ if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no i
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: var(--crop-room);
+    object-position: var(--photo-crop);
   }
 
   .text {
@@ -111,11 +127,13 @@ if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no i
   @media (min-width: 44rem) {
     .with-image {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-columns: min(55%, var(--photo-width)) minmax(0, 1fr);
     }
 
+    /* The text starts where the page's column does. */
     .with-image.mirror {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 1fr) min(55%, var(--photo-width));
+      padding-left: max(0rem, (100% - var(--page-width)) / 2 - var(--page-gutter));
     }
 
     .with-image.mirror :global(picture) {
