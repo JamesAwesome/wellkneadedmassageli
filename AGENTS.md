@@ -1,6 +1,6 @@
 # Agent instructions
 
-Well Kneaded Massage LI's marketing website: a mostly static site for a two-location massage practice (Farmingdale and Wantagh, NY), hosted on Cloudflare, updated now and then by AI coding agents. The maintainer is the owner's brother. Start with the newest file in `docs/superpowers/handoffs/`.
+Well Kneaded Massage LI's marketing website: a mostly static site for a two-location massage practice (Farmingdale and Wantagh, NY), hosted on Cloudflare, updated now and then by AI coding agents. The maintainer looks after the site for the owner. Start with the newest file in `docs/superpowers/handoffs/`.
 
 ## Commands
 
