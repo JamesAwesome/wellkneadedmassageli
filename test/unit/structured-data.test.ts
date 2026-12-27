@@ -30,6 +30,20 @@ describe("organizationLd", () => {
       url: "https://wellkneadedmassageli.com/",
       telephone: "+15167498219",
       sameAs: ["https://facebook.com/108946857553568", "https://instagram.com/well.kneaded.massage.li"],
+      subOrganization: [
+        {
+          "@type": "HealthAndBeautyBusiness",
+          "@id": "https://wellkneadedmassageli.com/farmingdale#studio",
+          name: "Well Kneaded Massage Farmingdale",
+          url: "https://wellkneadedmassageli.com/farmingdale",
+        },
+        {
+          "@type": "HealthAndBeautyBusiness",
+          "@id": "https://wellkneadedmassageli.com/wantagh#studio",
+          name: "Well Kneaded Massage Wantagh",
+          url: "https://wellkneadedmassageli.com/wantagh",
+        },
+      ],
     });
   });
 });

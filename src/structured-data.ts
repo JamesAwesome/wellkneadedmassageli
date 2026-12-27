@@ -19,6 +19,12 @@ export function organizationLd(): object {
     url: canonicalUrl(path("home")),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
+    subOrganization: business.locations.map((l) => ({
+      "@type": "HealthAndBeautyBusiness",
+      "@id": studioId(l.slug),
+      name: l.displayName,
+      url: canonicalUrl(path(l.slug)),
+    })),
   };
 }
 
