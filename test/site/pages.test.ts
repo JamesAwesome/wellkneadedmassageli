@@ -32,6 +32,14 @@ describe("the build", () => {
   });
 });
 
+describe("llms.txt", () => {
+  it("is built, with both booking links", () => {
+    const text = readFileSync(join(dist, "llms.txt"), "utf8");
+    expect(text).toContain("https://www.massagebook.com/biz/well-kneaded-massage-li");
+    expect(text).toContain("https://www.massagebook.com/therapists/WellKneadedMassageLI");
+  });
+});
+
 describe("_headers", () => {
   const headers = readFileSync(join(dist, "_headers"), "utf8");
   const rules = headers

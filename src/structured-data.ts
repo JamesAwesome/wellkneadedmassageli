@@ -72,14 +72,19 @@ export function studioLd(slug: StudioSlug): object {
   };
 }
 
-export function serviceLd(entry: ServiceEntry): object {
+/** A service's full URL: its own page, or its place on the services page. */
+export function serviceUrl(entry: ServiceEntry): string {
   // entry.path is a page, or an anchor on one; canonicalUrl takes only the page.
   const [page, anchor] = entry.path.split("#");
+  return anchor ? `${canonicalUrl(page)}#${anchor}` : canonicalUrl(page);
+}
+
+export function serviceLd(entry: ServiceEntry): object {
   return {
     "@context": context,
     "@type": "Service",
     name: entry.name,
-    url: anchor ? `${canonicalUrl(page)}#${anchor}` : canonicalUrl(page),
+    url: serviceUrl(entry),
     provider: entry.studios.map((slug) => ({ "@id": studioId(slug) })),
   };
 }
