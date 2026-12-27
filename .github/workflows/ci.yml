@@ -4,7 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -28,13 +27,14 @@ jobs:
       # Wrangler serves it.
       - run: pnpm test
 
-  # A release is an annotated vMAJOR.MINOR.PATCH tag on main. This job runs the
-  # workflow as it stands in the tagged commit, so its checks only bind because
-  # the "protect release tags" ruleset and the production environment (tags
-  # only) guard the token. Until the custom domain is added to wrangler.jsonc at
-  # cutover, production is the Worker's workers.dev address.
+  # Every push to main deploys to production. Main only changes by a pull
+  # request whose `site` check passed ("protect main" ruleset), and the
+  # production environment accepts deployments from main only, so a workflow on
+  # another branch cannot reach the production token. To roll back, revert the
+  # pull request. Until the custom domain is added to wrangler.jsonc at cutover,
+  # production is the Worker's workers.dev address.
   deploy:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: site
     runs-on: ubuntu-latest
     environment: production
@@ -43,38 +43,6 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Require an annotated tag on main, newer than every other release
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          if ! [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::$TAG is not a plain vMAJOR.MINOR.PATCH release tag"
-            exit 1
-          fi
-          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          type=$(git cat-file -t "refs/tags/$TAG")
-          if [ "$type" != "tag" ]; then
-            echo "::error::$TAG is a lightweight tag; create it with git tag -a"
-            exit 1
-          fi
-          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$GITHUB_SHA" ]; then
-            echo "::error::$TAG no longer points at the commit this run checked out"
-            exit 1
-          fi
-          git fetch origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$TAG points at a commit that is not on main"
-            exit 1
-          fi
-          git fetch --force --tags origin
-          newest=$(git tag -l | grep -E '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' | sort -t. -k1.2,1n -k2,2n -k3,3n | tail -1)
-          if [ "$TAG" != "$newest" ]; then
-            echo "::error::$TAG is not the newest release ($newest is); to roll back, tag the older commit with a new, higher version"
-            exit 1
-          fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.31.0
