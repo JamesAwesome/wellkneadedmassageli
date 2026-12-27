@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import logo from "../assets/logo-hands.jpg";
 import { business, canonicalUrl, path } from "../business";
 
 // The main navigation. Add a page here in the same pull request as the page.
@@ -13,7 +15,11 @@ const here = canonicalUrl(Astro.url.pathname);
 ---
 
 <header>
-  <a class="link name" href={path("home")}>{business.name}</a>
+  <a class="link name" href={path("home")}>
+    {/* The name beside it is the link's text. */}
+    <Image class="mark" src={logo} alt="" widths={[44, 88, 132]} sizes="44px" loading="eager" />
+    {business.name}
+  </a>
   <div class="row">
     {
       links.length > 0 && (
@@ -44,6 +50,25 @@ const here = canonicalUrl(Astro.url.pathname);
     font-size: var(--text-name);
     line-height: var(--leading-heading);
     text-decoration: none;
+  }
+
+  /* The logo sits before the name, and the pair is centred. On a phone it
+     reaches a little into the gutter, as the links do, to fit at 320px. The
+     file has a white margin of about an eighth each side: the blend hides the
+     white and the negative margin takes up the space it leaves. */
+  .name {
+    display: flex;
+    justify-content: center;
+    column-gap: var(--space-xs);
+    margin-inline: calc(-1 * var(--space-xs));
+  }
+
+  .mark {
+    flex: none;
+    width: var(--size-mark);
+    height: auto;
+    margin-left: calc(var(--size-mark) / -8);
+    mix-blend-mode: multiply;
   }
 
   .row,
@@ -95,6 +120,10 @@ const here = canonicalUrl(Astro.url.pathname);
   @media (min-width: 44rem) {
     .row {
       flex-direction: row;
+    }
+
+    .name {
+      margin-inline: 0;
     }
   }
 

@@ -221,6 +221,16 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     }
   });
 
+  it("has the logo in the header, inside the link home, with the name as the link's text", () => {
+    const home = doc.querySelector('header a[href="/"]')!;
+    const marks = [...doc.querySelectorAll("header img")];
+    expect(marks).toHaveLength(1);
+    expect(home.contains(marks[0])).toBe(true);
+    expect(marks[0].getAttribute("alt")).toBe("");
+    expect(marks[0].getAttribute("loading")).toBe("eager");
+    expect(clean(home)).toBe(business.name);
+  });
+
   it("gives every image alt text and dimensions", () => {
     for (const img of doc.querySelectorAll("img")) {
       expect(img.hasAttribute("alt")).toBe(true);

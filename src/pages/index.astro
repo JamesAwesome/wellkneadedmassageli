@@ -34,8 +34,8 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
       class="logo"
       src={logo}
       alt="The Well Kneaded Massage LI logo: two hands pressed together, painted in violet with gold line work"
-      widths={[80, 160, 280, 560]}
-      sizes="(min-width: 44rem) 280px, 80px"
+      widths={[280, 560]}
+      sizes="280px"
       loading="eager"
     />
     <div>
@@ -77,12 +77,11 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
     gap: var(--space-md);
   }
 
-  /* The file is a JPEG on white, with a white margin of about an eighth each
-   * side. The blend hides the white; the negative margin lines the drawing up
-   * with the text. */
+  /* On a phone the logo is in the header instead. The file is a JPEG on white;
+   * the blend hides the white. */
   .logo {
+    display: none;
     width: var(--size-logo);
-    margin-left: calc(var(--size-logo) / -8);
     mix-blend-mode: multiply;
   }
 
@@ -128,8 +127,8 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
     }
 
     .logo {
+      display: block;
       order: 1;
-      margin-left: 0;
       justify-self: center;
     }
 
