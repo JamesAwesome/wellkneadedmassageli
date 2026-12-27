@@ -48,4 +48,4 @@ Belongs on the cutover checklist, not done here: create the Cloudflare Web Analy
 
 - The owner's reading of the copy, her registered name, proof of the awards, what Table Talk Society is, and full-size originals of the two small photographs.
 - A manual AI-visibility baseline before the domain moves.
-- An "About us" page has been proposed. It waits on the owner's answers, and needs a design step of its own.
+- The About page is built, at `/about`. The footer of every page and the home page link to it. In the navigation it is in the footer only, because a fourth header link wraps at 320px. The story of why the owner opened the practice came from the maintainer; the owner has yet to read it, with the rest of the copy.

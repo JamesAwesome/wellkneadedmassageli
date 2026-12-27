@@ -75,6 +75,10 @@ describe("business facts", () => {
     expect(business.practitioners).toBe("licensed massage therapists");
   });
 
+  it("is an independent practice", () => {
+    expect(business.ownership).toBe("independent");
+  });
+
   it("says what a client gets: a tailored session, a therapist you know and the full time", () => {
     expect(business.practice).toEqual({
       tailored: "Each session is tailored to you.",

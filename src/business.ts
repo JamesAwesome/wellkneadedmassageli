@@ -162,6 +162,8 @@ export const business = {
   },
   // Source: maintainer, 2026-12-27.
   founder: { givenName: "Allison", role: "licensed massage therapist" },
+  // Source: maintainer, 2026-12-27.
+  ownership: "independent",
   // What a client gets. Source: maintainer, 2026-12-27.
   practice: {
     tailored: "Each session is tailored to you.",
@@ -183,6 +185,7 @@ export const business = {
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
   founder: { givenName: string; role: string };
+  ownership: "independent";
   practice: { tailored: string; requestTherapist: string; requestTherapistShort: string; timeOnTable: string };
   locations: readonly Location[];
   services: readonly Service[];

@@ -8,9 +8,9 @@ import BookingAction from "../components/BookingAction.astro";
 import Base from "../layouts/Base.astro";
 import { teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
-import { aboutHeading, count, list, phoneLabel, townsOf } from "../words";
+import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
-const { founder, locations, name, phone, practice, practitioners } = business;
+const { founder, locations, name, ownership, phone, practice, practitioners } = business;
 const towns = locations.map((l) => l.locality);
 const where = townsOf(locations.map((l) => l.slug));
 const wantagh = studio("wantagh");
@@ -19,8 +19,8 @@ const farmingdale = studio("farmingdale");
 
 <Base
   title={`${aboutHeading} | Massage in ${towns.join(" & ")}`}
-  description={`An independent massage practice in ${where}. ${practice.requestTherapistShort} ${practice.timeOnTable}`}
-  jsonLd={[aboutPageLd(), organizationLd()]}
+  description={`An ${ownership} massage practice in ${where}. ${practice.requestTherapistShort} ${practice.timeOnTable}`}
+  jsonLd={[aboutPageLd(), organizationLd({ pictures: false })]}
 >
   <h1>{aboutHeading}</h1>
   <p>
@@ -62,8 +62,8 @@ const farmingdale = studio("farmingdale");
       <div>
         <h3>A session of your own</h3>
         <p>
-          {practice.tailored} Whether you’re seeking pain relief, stress reduction or restorative self-care, we work on getting
-          to know you.
+          {practice.tailored} We take the time to get to know you and what you want from it, whether that is pain relief, stress
+          reduction or restorative self-care.
         </p>
       </div>
       <div>
@@ -76,9 +76,7 @@ const farmingdale = studio("farmingdale");
       </div>
       <div>
         <h3>Licensed and independent</h3>
-        <p>
-          We are an independent practice of {practitioners}, with {count(locations.length, "studio")}, in {list(towns)}.
-        </p>
+        <p>We are an {ownership} practice of {practitioners}.</p>
       </div>
     </div>
   </section>
@@ -90,7 +88,7 @@ const farmingdale = studio("farmingdale");
       <p>
         We have served {wantagh.areaServed} from our {wantagh.name} studio since {wantagh.opened}. It has {
           count(wantagh.rooms, "room")
-        }, a personalized, peaceful escape where every session is customized to your needs.
+        }: a quiet, personal space for your session.
       </p>
       <a class="link" href={path(wantagh.slug)}>See our {wantagh.name} studio</a>
     </div>
@@ -98,15 +96,16 @@ const farmingdale = studio("farmingdale");
       <h3>{farmingdale.name}</h3>
       <p>
         Our {farmingdale.name} studio opened in {farmingdale.opened} and has {count(farmingdale.rooms, "room")}. It brings
-        the same high standard of professionalism and personal attention to the athletes, busy parents and everyday Long
-        Islanders who need to press pause.
+        the same professionalism and personal attention to the athletes, busy parents and everyday Long Islanders who need to
+        press pause.
       </p>
       <a class="link" href={path(farmingdale.slug)}>See our {farmingdale.name} studio</a>
     </div>
   </section>
 
+  <p>Our goal is simple: to help every client feel better, move better and live better.</p>
+
   <p class="closing">
-    <span>Our goal is simple: to help every client feel better, move better and live better.</span>{" "}
     <a class="link" href={path("services")}>See all massage services</a>
   </p>
 </Base>
@@ -130,14 +129,6 @@ const farmingdale = studio("farmingdale");
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg) var(--space-2xl);
-  }
-
-  /* The link goes beneath the sentence, whole, where the two do not fit on one line. */
-  .closing {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-xs);
   }
 
   /* The headings share a column, each beside its text, so a reader can run down them. */

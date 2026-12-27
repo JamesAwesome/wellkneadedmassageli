@@ -74,12 +74,20 @@ describe("organizationLd", () => {
       logo: "https://wellkneadedmassageli.com/logo.jpg",
       telephone: "+15167498219",
       sameAs: ["https://facebook.com/108946857553568", "https://instagram.com/well.kneaded.massage.li"],
-      founder: { "@type": "Person", givenName: business.founder.givenName, jobTitle: "licensed massage therapist" },
+      founder: { "@type": "Person", givenName: business.founder.givenName },
       subOrganization: [
         { ...farmingdaleNode, image: "https://wellkneadedmassageli.com/studio-farmingdale.jpg" },
         { ...wantaghNode, image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" },
       ],
     });
+  });
+});
+
+describe("organizationLd without pictures", () => {
+  it("leaves out the logo and the studios' photographs, and nothing else", () => {
+    const { logo, ...rest } = organizationLd() as any;
+    expect(logo).toBeTruthy();
+    expect(organizationLd({ pictures: false })).toEqual({ ...rest, subOrganization: [farmingdaleNode, wantaghNode] });
   });
 });
 
