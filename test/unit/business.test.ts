@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { business, canonicalUrl } from "../../src/business";
+import { business, canonicalUrl, fullHours, path, servicePath, servicesAt, studio } from "../../src/business";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -40,5 +40,51 @@ describe("business facts", () => {
   it("has each location's town and ZIP", () => {
     const where = Object.fromEntries(business.locations.map((l) => [l.slug, `${l.locality} ${l.postalCode}`]));
     expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
+  });
+});
+
+describe("services and hours", () => {
+  it("lists ten services, each offered somewhere and booked one way", () => {
+    expect(business.services).toHaveLength(10);
+    for (const s of business.services) {
+      expect(s.studios.length).toBeGreaterThan(0);
+      expect(["online", "phone"]).toContain(s.booking);
+    }
+  });
+
+  it("offers couples massage at Farmingdale only, by phone", () => {
+    const c = business.services.find((s) => s.id === "couples-massage")!;
+    expect(c.studios).toEqual(["farmingdale"]);
+    expect(c.booking).toBe("phone");
+  });
+
+  it("offers the two sports services at Farmingdale only", () => {
+    expect(servicesAt("wantagh").map((s) => s.id)).not.toContain("pre-sports");
+    expect(servicesAt("farmingdale").map((s) => s.id)).toEqual(expect.arrayContaining(["pre-sports", "post-sports"]));
+  });
+
+  it("says who lymphatic drainage and prenatal massage are not for", () => {
+    for (const id of ["lymphatic-drainage", "prenatal"] as const)
+      expect(business.services.find((s) => s.id === id)!.restriction).toBeTruthy();
+  });
+
+  it("gives full hours only when all seven days are known", () => {
+    expect(fullHours(studio("farmingdale"))!.monday).toBe("closed");
+    expect(fullHours(studio("wantagh"))!.thursday).toBe("closed");
+    const partial = { ...studio("wantagh"), hours: { monday: "by-appointment" as const } };
+    expect(fullHours(partial)).toBeUndefined();
+    expect(fullHours({ ...studio("wantagh"), hours: undefined })).toBeUndefined();
+  });
+
+  it("builds service links with no trailing slash", () => {
+    const s = business.services[0];
+    expect(servicePath(s, true)).toBe(`/services/${s.id}`);
+    expect(servicePath(s, false)).toBe(`/services#${s.id}`);
+  });
+
+  it("builds page links with no trailing slash", () => {
+    expect(path("home")).toBe("/");
+    expect(path("farmingdale")).toBe("/farmingdale");
+    expect(path("table-talk-society")).toBe("/table-talk-society");
   });
 });

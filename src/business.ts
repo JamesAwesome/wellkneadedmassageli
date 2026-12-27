@@ -2,51 +2,180 @@
 // private/research/business-facts.md (kept on the maintainer's machine). Add a fact there, with its source, before
 // adding it here.
 
+export type StudioSlug = "farmingdale" | "wantagh";
+
+export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+export type DayHours = "closed" | "by-appointment" | { opens: string; closes: string }; // "09:00"
+
 export interface Location {
-  slug: "farmingdale" | "wantagh";
+  slug: StudioSlug;
   name: string;
+  displayName: string;
   streetAddress: string;
   locality: string;
   region: "NY";
   postalCode: string;
   inside: string;
   bookingUrl: string;
+  opened: string;
+  rooms: number;
+  parking: readonly string[];
+  hours?: Partial<Record<Day, DayHours>>;
 }
+
+export type ServiceId =
+  | "swedish"
+  | "deep-tissue"
+  | "hot-stone"
+  | "lymphatic-drainage"
+  | "prenatal"
+  | "buccal"
+  | "head-or-foot"
+  | "pre-sports"
+  | "post-sports"
+  | "couples-massage";
+
+export interface Service {
+  id: ServiceId;
+  name: string; // as the owner lists it
+  studios: readonly StudioSlug[]; // at least one
+  booking: "online" | "phone";
+  restriction?: string; // who it is not for, in one sentence
+}
+
+export const DAYS: readonly Day[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+const both: readonly StudioSlug[] = ["farmingdale", "wantagh"];
+const farmingdaleOnly: readonly StudioSlug[] = ["farmingdale"];
+
+const services: readonly Service[] = [
+  { id: "swedish", name: "Swedish Massage", studios: both, booking: "online" },
+  { id: "deep-tissue", name: "Deep Tissue Massage", studios: both, booking: "online" },
+  { id: "hot-stone", name: "Hot Stone Massage", studios: both, booking: "online" },
+  {
+    id: "lymphatic-drainage",
+    name: "Manual Lymphatic Drainage",
+    studios: both,
+    booking: "online",
+    restriction: "The standard service is not for post-operative clients. Please call first.",
+  },
+  {
+    id: "prenatal",
+    name: "Prenatal Massage",
+    studios: both,
+    booking: "online",
+    restriction: "Not available for high-risk pregnancies.",
+  },
+  { id: "buccal", name: "Buccal Massage", studios: both, booking: "online" },
+  { id: "head-or-foot", name: "Therapeutic Head or Foot Massage", studios: both, booking: "online" },
+  { id: "pre-sports", name: "Pre-Sports Massage", studios: farmingdaleOnly, booking: "online" },
+  { id: "post-sports", name: "Post-Sports Massage", studios: farmingdaleOnly, booking: "online" },
+  { id: "couples-massage", name: "Couples Massage", studios: farmingdaleOnly, booking: "phone" },
+];
+
+const locations: readonly Location[] = [
+  {
+    slug: "farmingdale",
+    name: "Farmingdale",
+    displayName: "Well Kneaded Massage Farmingdale",
+    streetAddress: "337 Main Street, Suites 403 + 404",
+    locality: "Farmingdale",
+    region: "NY",
+    postalCode: "11735",
+    inside: "Salon Culture Suites",
+    bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li",
+    opened: "August 2024",
+    rooms: 2,
+    parking: ["The lot is metered from 5pm, Monday to Saturday.", "Head-in parking only."],
+    hours: {
+      monday: "closed",
+      tuesday: "by-appointment",
+      wednesday: "by-appointment",
+      thursday: "by-appointment",
+      friday: "by-appointment",
+      saturday: "by-appointment",
+      sunday: "by-appointment",
+    },
+  },
+  {
+    slug: "wantagh",
+    name: "Wantagh",
+    displayName: "Well Kneaded Massage Wantagh",
+    streetAddress: "3001 Merrick Road, Suite 102",
+    locality: "Wantagh",
+    region: "NY",
+    postalCode: "11793",
+    inside: "Salon Culture Suites",
+    bookingUrl: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
+    opened: "2020",
+    rooms: 1,
+    parking: ["Valet parking on Saturdays."],
+    hours: {
+      monday: "by-appointment",
+      tuesday: "by-appointment",
+      wednesday: "by-appointment",
+      thursday: "closed",
+      friday: "by-appointment",
+      saturday: "by-appointment",
+      sunday: "by-appointment",
+    },
+  },
+];
 
 export const business = {
   name: "Well Kneaded Massage LI",
+  legalName: "Well Kneaded Massage LI, LLC",
   url: "https://wellkneadedmassageli.com",
   tagline: "It’s Nice to be Kneaded",
   phone: { display: "(516) 749-8219", e164: "+15167498219" },
-  locations: [
-    {
-      slug: "farmingdale",
-      name: "Farmingdale",
-      streetAddress: "337 Main Street, Suites 403 + 404",
-      locality: "Farmingdale",
-      region: "NY",
-      postalCode: "11735",
-      inside: "Salon Culture Suites",
-      bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li",
-    },
-    {
-      slug: "wantagh",
-      name: "Wantagh",
-      streetAddress: "3001 Merrick Road, Suite 102",
-      locality: "Wantagh",
-      region: "NY",
-      postalCode: "11793",
-      inside: "Salon Culture Suites",
-      bookingUrl: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
-    },
-  ],
+  social: {
+    facebook: "https://facebook.com/108946857553568",
+    instagram: "https://instagram.com/well.kneaded.massage.li",
+  },
+  policies: {
+    minors:
+      "Clients aged 13 to 17 must be female, with a parent or guardian in the room and a signed consent form.",
+    giftCertificates: "Gift certificates are sold through MassageBook and are non-refundable.",
+  },
+  locations,
+  services,
 } as const satisfies {
   name: string;
+  legalName: string;
   url: string;
   tagline: string;
   phone: { display: string; e164: string };
+  social: { facebook: string; instagram: string };
+  policies: { minors: string; giftCertificates: string };
   locations: readonly Location[];
+  services: readonly Service[];
 };
+
+export function studio(slug: StudioSlug): Location {
+  const found = locations.find((l) => l.slug === slug);
+  if (!found) throw new Error(`no studio: ${slug}`);
+  return found;
+}
+
+/** A studio's hours, or undefined unless all seven days are known. */
+export function fullHours(l: Location): Record<Day, DayHours> | undefined {
+  const { hours } = l;
+  if (!hours || !DAYS.every((day) => hours[day])) return undefined;
+  return hours as Record<Day, DayHours>;
+}
+
+export function servicesAt(slug: StudioSlug): readonly Service[] {
+  return services.filter((s) => s.studios.includes(slug));
+}
+
+export function path(page: "home" | StudioSlug | "services" | "table-talk-society"): string {
+  return page === "home" ? "/" : `/${page}`;
+}
+
+export function servicePath(s: Service, ownPage: boolean): string {
+  return `${path("services")}${ownPage ? "/" : "#"}${s.id}`;
+}
 
 /**
  * The canonical URL for a page, from its site path ("/table-talk-society") or
