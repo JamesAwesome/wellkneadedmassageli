@@ -39,10 +39,10 @@ describe("buildLlmsTxt", () => {
 
   it("gives each studio its rooms, its hours in a line and its parking", () => {
     expect(entry("Well Kneaded Massage Farmingdale")).toContain(
-      " Two rooms. By appointment, Tuesday to Sunday. Closed Monday. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
+      " Two rooms. By appointment. Closed Mondays. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
     );
     expect(entry("Well Kneaded Massage Wantagh")).toContain(
-      " One room. By appointment, Friday to Wednesday. Closed Thursday. Parking: Valet parking on Saturdays. ",
+      " One room. By appointment. Closed Thursdays. Parking: Valet parking on Saturdays. ",
     );
   });
 

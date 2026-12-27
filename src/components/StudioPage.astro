@@ -48,11 +48,15 @@ const others = business.locations.filter((l) => l.slug !== slug);
 const elsewhere = others
   .map((l) => ({ l, missing: servicesMissingAt(slug, l.slug) }))
   .filter(({ missing }) => missing.length > 0);
-// Each is the id of an h2 below.
+// In one line, the hours are in the studio's panel, above the services.
+const hoursInPanel = "summary" in hours;
+const hoursLink = { id: "hours", label: "Hours" };
+// Each is the id of a heading below, in the order of the page.
 const sections = [
+  ...(hoursInPanel ? [hoursLink] : []),
   { id: "services", label: "Services" },
   ...(couples ? [{ id: couples.id, label: sentenceCase(couples.name) }] : []),
-  { id: "hours", label: "Hours" },
+  ...(hoursInPanel ? [] : [hoursLink]),
   { id: "before-you-book", label: "Before you book" },
 ];
 ---
@@ -116,21 +120,21 @@ const sections = [
     )
   }
 
-  <section class="pair">
-    <div>
-      <h2 id="hours">Hours</h2>
-      {
-        "rows" in hours ? (
-          <Hours rows={hours.rows} labelledby="hours" />
-        ) : "summary" in hours ? (
-          <p>{hours.summary}</p>
-        ) : (
-          <p>
-            The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
-          </p>
-        )
-      }
-    </div>
+  <section class:list={{ pair: !hoursInPanel }}>
+    {
+      !("summary" in hours) && (
+        <div>
+          <h2 id="hours">Hours</h2>
+          {"rows" in hours ? (
+            <Hours rows={hours.rows} labelledby="hours" />
+          ) : (
+            <p>
+              The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
+            </p>
+          )}
+        </div>
+      )
+    }
     <div>
       <h2 id="before-you-book">Before you book</h2>
       <h3>How do I book?</h3>

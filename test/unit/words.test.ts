@@ -124,11 +124,11 @@ describe("hoursSummary", () => {
   const open = { opens: "09:00", closes: "17:00" };
 
   it("puts each studio's week in a line", () => {
-    expect(hoursSummary(studio("farmingdale"))).toBe("By appointment, Tuesday to Sunday. Closed Monday.");
-    expect(hoursSummary(wantagh)).toBe("By appointment, Friday to Wednesday. Closed Thursday.");
+    expect(hoursSummary(studio("farmingdale"))).toBe("By appointment. Closed Mondays.");
+    expect(hoursSummary(wantagh)).toBe("By appointment. Closed Thursdays.");
   });
 
-  it("groups the days of a mixed week, and names two in a row one by one", () => {
+  it("groups the days of a week with clock times, and names two in a row one by one", () => {
     const hours = {
       monday: "closed",
       tuesday: open,
@@ -139,25 +139,18 @@ describe("hoursSummary", () => {
       sunday: "closed",
     } as const;
     expect(hoursSummary({ ...wantagh, hours })).toBe(
-      "9am to 5pm, Tuesday to Thursday. By appointment, Friday and Saturday. Closed Sunday and Monday.",
+      "9am to 5pm, Tuesday to Thursday. By appointment, Friday and Saturday. Closed Monday and Sunday.",
     );
   });
 
-  it("runs a range on from Sunday to Monday, and leaves a day that stands alone where it falls", () => {
-    const hours = {
-      ...wantagh.hours,
-      tuesday: "closed",
-      wednesday: "by-appointment",
-      friday: "closed",
-    } as const;
-    expect(hoursSummary({ ...wantagh, hours })).toBe(
-      "By appointment, Wednesday and Saturday to Monday. Closed Tuesday, Thursday and Friday.",
-    );
+  it("names every closed day of a week by appointment", () => {
+    const hours = { ...wantagh.hours, monday: "closed" } as const;
+    expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment. Closed Mondays and Thursdays.");
   });
 
-  it("says every day where all seven are the same", () => {
+  it("says so where no day is closed", () => {
     const hours = Object.fromEntries(DAYS.map((day) => [day, "by-appointment" as const]));
-    expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment, every day.");
+    expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment, seven days a week.");
   });
 
   it("gives nothing when a day is unknown", () => {

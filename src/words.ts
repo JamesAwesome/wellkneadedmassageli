@@ -106,10 +106,7 @@ export function hoursRows(l: Location): HoursRow[] | undefined {
   return hours && DAYS.map((day) => ({ day: dayName(day), label: hoursLabel(hours[day]) }));
 }
 
-/**
- * "Monday to Wednesday and Friday". Three days or more in a row become a range,
- * which may run on past Sunday: "Friday to Wednesday".
- */
+/** "Monday to Wednesday and Friday". Three days or more in a row become a range. */
 function dayRanges(days: readonly Day[]): string {
   if (days.length === DAYS.length) return "every day";
   const runs: Day[][] = [];
@@ -118,9 +115,6 @@ function dayRanges(days: readonly Day[]): string {
     if (run && DAYS.indexOf(day) === DAYS.indexOf(run.at(-1)!) + 1) run.push(day);
     else runs.push([day]);
   }
-  if (runs.length > 1 && runs[0][0] === "monday" && runs.at(-1)!.at(-1) === "sunday") {
-    runs.at(-1)!.push(...runs.shift()!);
-  }
   return list(
     runs.flatMap((run) =>
       run.length > 2 ? [`${dayName(run[0])} to ${dayName(run.at(-1)!)}`] : run.map((day) => dayName(day)),
@@ -128,13 +122,21 @@ function dayRanges(days: readonly Day[]): string {
   );
 }
 
+/** Whether any day has an opening and a closing time. */
+const hasTimes = (hours: Record<Day, DayHours>) => DAYS.some((day) => typeof hours[day] === "object");
+
 /**
- * A studio's hours in a line, "By appointment, Tuesday to Sunday. Closed
- * Monday.", or undefined unless all seven days are known.
+ * A studio's hours in a line, "By appointment. Closed Mondays.", or undefined
+ * unless all seven days are known. A week with clock times names its open days
+ * too: "9am to 5pm, Tuesday to Sunday. Closed Monday."
  */
 export function hoursSummary(l: Location): string | undefined {
   const hours = fullHours(l);
   if (!hours) return undefined;
+  if (!hasTimes(hours)) {
+    const closedDays = DAYS.filter((day) => hours[day] === "closed").map((day) => `${dayName(day)}s`);
+    return closedDays.length > 0 ? `By appointment. Closed ${list(closedDays)}.` : "By appointment, seven days a week.";
+  }
   const daysByLabel = Map.groupBy(DAYS, (day) => hoursLabel(hours[day]));
   const closed = daysByLabel.get("Closed");
   daysByLabel.delete("Closed");
@@ -145,13 +147,13 @@ export function hoursSummary(l: Location): string | undefined {
 }
 
 /**
- * What a studio's page shows under "Hours": the table when any day has clock
- * times, one line when none has, or its booking page when a day is unknown,
- * since a missing day would read as closed.
+ * What a studio's page shows under "Hours". The table when any day has clock
+ * times, or its booking page when a day is unknown, since a missing day would
+ * read as closed: each in a section of its own. One line when no day has clock
+ * times: in the studio's panel, beside how to park.
  */
 export function hoursOrBooking(l: Location): { rows: HoursRow[] } | { summary: string } | { bookingUrl: string } {
   const hours = fullHours(l);
   if (!hours) return { bookingUrl: l.bookingUrl };
-  const hasTimes = DAYS.some((day) => typeof hours[day] === "object");
-  return hasTimes ? { rows: hoursRows(l)! } : { summary: hoursSummary(l)! };
+  return hasTimes(hours) ? { rows: hoursRows(l)! } : { summary: hoursSummary(l)! };
 }

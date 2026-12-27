@@ -537,17 +537,17 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(link!.classList.contains("link")).toBe(true);
   });
 
-  it("has jump links after the action row, one to each section, on the page itself", () => {
+  it("has jump links after the action row, one for each place, in the order of the page", () => {
     const nav = doc.querySelector('main nav[aria-label="On this page"]')!;
     expect(nav.previousElementSibling?.classList.contains("actions")).toBe(true);
     const links = [...nav.querySelectorAll("a.link")].map((a) => [clean(a), a.getAttribute("href")]);
     expect(links).toEqual([
+      ["Hours", "#hours"],
       ["Services", "#services"],
       ...(l.slug === "farmingdale" ? [["Couples massage", "#couples-massage"]] : []),
-      ["Hours", "#hours"],
       ["Before you book", "#before-you-book"],
     ]);
-    expect(links.map(([, href]) => href)).toEqual([...doc.querySelectorAll("main h2[id]")].map((h) => `#${h.id}`));
+    expect(links.map(([, href]) => href)).toEqual([...doc.querySelectorAll("main :is(h2, h3)[id]")].map((h) => `#${h.id}`));
   });
 
   it("lists exactly the services offered there", () => {
@@ -610,13 +610,23 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(text("main").includes(sentence)).toBe(Boolean(l.partition));
   });
 
-  it("gives this studio's hours in one line under their heading, and no table", () => {
-    const heading = doc.querySelector("main h2#hours");
-    expect(clean(heading)).toBe("Hours");
-    expect([...heading!.parentElement!.children].slice(1).map((e) => [e.tagName, clean(e)])).toEqual([
+  it("gives this studio's hours in one line in the studio's panel, just before how to park, and nowhere else", () => {
+    const heading = doc.querySelector("main .panel h3#hours");
+    const after = [heading, heading?.nextElementSibling, heading?.nextElementSibling?.nextElementSibling];
+    expect(after.map((e) => [e?.tagName, clean(e)])).toEqual([
+      ["H3", "Hours"],
       ["P", hoursLines[l.slug]],
+      ["H3", "Parking"],
     ]);
+    expect([...doc.querySelectorAll("main :is(h2, h3)")].filter((h) => clean(h) === "Hours")).toHaveLength(1);
+    expect(text("main").split(hoursLines[l.slug])).toHaveLength(2);
     expect(doc.querySelector("table")).toBeNull();
+  });
+
+  it("skips no level of heading", () => {
+    const levels = [...doc.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => Number(h.tagName[1]));
+    expect(levels[0]).toBe(1);
+    levels.slice(1).forEach((level, i) => expect(level - levels[i]).toBeLessThanOrEqual(1));
   });
 
   it("answers the policy questions in the facts' words", () => {
