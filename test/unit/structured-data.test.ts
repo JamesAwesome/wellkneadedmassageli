@@ -63,7 +63,7 @@ const wantaghNode = {
 };
 
 describe("organizationLd", () => {
-  it("names the practice, its phone and its social profiles", () => {
+  it("names the practice, its founder, its phone and its social profiles", () => {
     expect(ORG_ID).toBe("https://wellkneadedmassageli.com/#organization");
     expect(organizationLd()).toEqual({
       "@context": "https://schema.org",
@@ -74,6 +74,7 @@ describe("organizationLd", () => {
       logo: "https://wellkneadedmassageli.com/logo.jpg",
       telephone: "+15167498219",
       sameAs: ["https://facebook.com/108946857553568", "https://instagram.com/well.kneaded.massage.li"],
+      founder: { "@type": "Person", givenName: business.founder.givenName, jobTitle: "licensed massage therapist" },
       subOrganization: [
         { ...farmingdaleNode, image: "https://wellkneadedmassageli.com/studio-farmingdale.jpg" },
         { ...wantaghNode, image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" },

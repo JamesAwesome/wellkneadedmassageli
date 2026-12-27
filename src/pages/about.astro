@@ -1,6 +1,7 @@
 ---
-// What a client gets from the practice. The facts come from src/business.ts; the
-// rest is the owner's own published wording, lightly edited.
+// How the practice started and what a client gets from it. The facts come from
+// src/business.ts; the rest is the owner's own published wording, lightly
+// edited, and the maintainer's account of the start.
 import { Picture } from "astro:assets";
 import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
@@ -9,7 +10,7 @@ import { teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
 import { aboutHeading, count, list, phoneLabel, townsOf } from "../words";
 
-const { locations, phone, practice, practitioners } = business;
+const { founder, locations, name, phone, practice, practitioners } = business;
 const towns = locations.map((l) => l.locality);
 const where = townsOf(locations.map((l) => l.slug));
 const wantagh = studio("wantagh");
@@ -31,15 +32,29 @@ const farmingdale = studio("farmingdale");
     <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
   </div>
 
-  <Picture
-    src={teamPhotograph.image}
-    alt={teamPhotograph.imageAlt}
-    formats={["avif", "webp"]}
-    fallbackFormat="jpg"
-    widths={[320, 480, 768, 1120]}
-    sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
-    loading="eager"
-  />
+  <section class="story">
+    <div>
+      <h2>How we started</h2>
+      <p>
+        {founder.givenName} started {name} in {wantagh.locality} in {wantagh.opened}, after working as a massage therapist at
+        high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session
+        the time and attention it deserves.
+      </p>
+      <p>
+        That idea still shapes the practice. There is no long menu of spa services here. You come for a massage, and the time
+        is yours.
+      </p>
+    </div>
+    <Picture
+      src={teamPhotograph.image}
+      alt={teamPhotograph.imageAlt}
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      widths={[320, 480, 768, 1120]}
+      sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+      loading="eager"
+    />
+  </section>
 
   <section>
     <h2>What you can expect</h2>
@@ -47,8 +62,8 @@ const farmingdale = studio("farmingdale");
       <div>
         <h3>A session of your own</h3>
         <p>
-          {practice.tailored} We work on getting to know each individual, whether you’re seeking pain relief, stress reduction
-          or restorative self-care.
+          {practice.tailored} Whether you’re seeking pain relief, stress reduction or restorative self-care, we work on getting
+          to know you.
         </p>
       </div>
       <div>
@@ -91,7 +106,7 @@ const farmingdale = studio("farmingdale");
   </section>
 
   <p class="closing">
-    Our goal is simple: to help every client feel better, move better and live better.{" "}
+    <span>Our goal is simple: to help every client feel better, move better and live better.</span>{" "}
     <a class="link" href={path("services")}>See all massage services</a>
   </p>
 </Base>
@@ -110,10 +125,19 @@ const farmingdale = studio("farmingdale");
     border-top: var(--rule-hair) solid var(--color-rule);
   }
 
+  .story,
   .studios {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg) var(--space-2xl);
+  }
+
+  /* The link goes beneath the sentence, whole, where the two do not fit on one line. */
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-xs);
   }
 
   /* The headings share a column, each beside its text, so a reader can run down them. */
@@ -129,8 +153,13 @@ const farmingdale = studio("farmingdale");
       margin: 0;
     }
 
+    .story,
     .studios {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .story {
+      align-items: center;
     }
 
     .studios h2 {

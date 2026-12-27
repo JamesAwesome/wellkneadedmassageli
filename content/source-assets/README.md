@@ -8,7 +8,7 @@ Originals saved from the GoDaddy site on 2026-12-27, at the largest size GoDaddy
 | `og-image-IMG_9637.jpg` | The team: five people in black uniforms in a corridor (2560x1643) | `og:image` on both pages |
 | `logo-hands-IMG-0041.jpg` | Logo: purple hands in a circle (773x1000, JPEG, white background) | Header |
 
-`src/assets/team.jpg`, on the About page, is the team photograph at 1600px wide, as a JPEG at quality 82.
+`src/assets/team.jpg`, on the About page, is the team photograph without the strip of white wall at its right edge (the first 2476px kept), at 1600px wide, as a JPEG at quality 82.
 
 Copies for the structured data, which needs addresses that stay the same from one build to the next: `public/logo.jpg` is the logo above, `public/studio-farmingdale.jpg` the first room above at 1600px wide, and `public/studio-wantagh.jpg` the Wantagh room below, as JPEGs at quality 82. Make them again when an original is replaced.
 

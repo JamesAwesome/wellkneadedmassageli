@@ -298,6 +298,16 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
   });
 });
 
+it("names the founder in structured data only on a page whose text does", () => {
+  const { givenName, role } = business.founder;
+  const naming = htmlFiles.filter((f) => jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "founder"));
+  expect(naming.sort()).toEqual(["about.html", "index.html"]);
+  for (const file of naming) {
+    expect(clean(load(file).querySelector("main")), file).toContain(givenName);
+    expect(clean(load(file).querySelector("main")), file).toContain(role);
+  }
+});
+
 it("puts structured data, with this site's own URLs in it, on every page about the business", () => {
   const without = htmlFiles.filter((f) => !jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "url"));
   expect(without.sort()).toEqual(["404.html", "table-talk-society.html"]);
@@ -447,6 +457,7 @@ describe("the home page", () => {
   it("links to the About page, after the booking buttons", () => {
     const hrefs = [...doc.querySelectorAll("main .hero a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([...business.locations.map((l) => l.bookingUrl), "/about"]);
+    expect(clean(doc.querySelector('main a[href="/about"]'))).toBe(`how ${business.founder.givenName} started the practice`);
   });
 
   it("says which services only one studio offers", () => {
@@ -910,12 +921,32 @@ describe("the About page", () => {
     expect(main().querySelector("figcaption, figure")).toBeNull();
   });
 
+  it("tells how the practice started: the founder's name from the facts, the year and the town", () => {
+    const { givenName } = business.founder;
+    const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "How we started");
+    const story = clean(heading?.closest("section"));
+    expect(givenName).toBeTruthy();
+    expect(story).toContain(`${givenName} started Well Kneaded Massage LI in Wantagh in 2020, after working`);
+    expect(story).toContain("at high-end day spas.");
+    expect(clean(main())).toContain("licensed massage therapists");
+    // Before what to expect.
+    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 2)).toEqual(["How we started", "What you can expect"]);
+  });
+
+  it("says nothing of the pandemic", () => {
+    expect(readFileSync(join(dist, "about.html"), "utf8")).not.toMatch(/covid|pandemic/i);
+  });
+
+  it("does not say who anyone in the photograph is", () => {
+    expect(main().querySelector("img")!.getAttribute("alt")).not.toContain(business.founder.givenName);
+  });
+
   it("uses no honorific or title for anyone, and compares the practice with no other", () => {
     const texts = [spaced(main()), ...[...main().querySelectorAll("img")].map((img) => img.getAttribute("alt")!)];
     expect(texts.length).toBeGreaterThan(1);
     for (const text of texts) {
       expect(text).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
-      expect(text).not.toMatch(/chain|franchise|membership|competitor/i);
+      expect(text).not.toMatch(/franchise|chain|membership|competitor/i);
     }
   });
 

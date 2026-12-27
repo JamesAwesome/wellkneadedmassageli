@@ -89,7 +89,7 @@ On a page for one service the `h1` is the service and every town that offers it,
 
 ## The About page
 
-It opens like any inner page, with both booking buttons and the phone button in its action row. What a client can expect is a list of `h3`s, each with a sentence or two: a `--color-rule` hairline above each, the heading in the left third and its text in the other two from the breakpoint up, stacked on a phone, as on the services page. The two studios stand side by side from the breakpoint up, each with a link to its page.
+It opens like any inner page, with both booking buttons and the phone button in its action row. How the practice started comes next, beside the team's photograph, which has no caption and names nobody. What a client can expect is a list of `h3`s, each with a sentence or two: a `--color-rule` hairline above each, the heading in the left third and its text in the other two from the breakpoint up, stacked on a phone, as on the services page. The two studios stand side by side from the breakpoint up, each with a link to its page.
 
 ## The 404 page
 

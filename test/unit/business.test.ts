@@ -83,6 +83,13 @@ describe("business facts", () => {
     });
   });
 
+  it("has the founder's given name and role", () => {
+    expect(business.founder).toEqual({
+      givenName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      role: "licensed massage therapist",
+    });
+  });
+
   it("gives an area served for Wantagh only", () => {
     expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
     expect(studio("farmingdale").areaServed).toBeUndefined();

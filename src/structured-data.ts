@@ -38,6 +38,7 @@ function studioNode(l: Location): object {
 /** The studio's photograph, for the pages that show it. */
 const studioImage = (l: Location) => ({ image: file(`studio-${l.slug}.jpg`) });
 
+/** The practice, for the pages that name its founder. */
 export function organizationLd(): object {
   return {
     "@context": context,
@@ -48,6 +49,7 @@ export function organizationLd(): object {
     logo: file("logo.jpg"),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
+    founder: { "@type": "Person", givenName: business.founder.givenName, jobTitle: business.founder.role },
     subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...studioImage(l) })),
   };
 }

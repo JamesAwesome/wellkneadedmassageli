@@ -21,6 +21,9 @@ function studioLine(l: Location): string {
     .join(" ");
 }
 
+/** The practice began with its Wantagh studio. */
+const founded = `- Founded in ${studio("wantagh").opened} by ${business.founder.givenName}, a ${business.founder.role}.`;
+
 /** How to book a service, for the end of "Offered in Farmingdale; ". */
 function howToBook({ booking, callFirst }: ServiceEntry): string {
   const { display } = business.phone;
@@ -46,6 +49,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "## About",
     "",
     link(aboutHeading, canonicalUrl(path("about"))),
+    founded,
     ...Object.values(business.practice).map((fact) => `- ${fact}`),
     "",
     "## Studios",
