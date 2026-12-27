@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
+import { business } from "../../src/business";
 
 const dist = join(import.meta.dirname, "../../dist");
 const origin = "https://wellkneadedmassageli.com";
@@ -11,6 +12,7 @@ const htmlFiles = (readdirSync(dist, { recursive: true }) as string[]).filter((f
 const urlPath = (file: string) => (file === "index.html" ? "/" : "/" + file.replace(/\.html$/, ""));
 const load = (file: string) => parseHTML(readFileSync(join(dist, file), "utf8")).document;
 const indexable = htmlFiles.filter((f) => f !== "404.html");
+const phoneNumbers = (text: string) => text.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? [];
 
 describe("the build", () => {
   it("keeps the two URLs the old site had", () => {
@@ -33,10 +35,39 @@ describe("the build", () => {
 });
 
 describe("llms.txt", () => {
+  const text = readFileSync(join(dist, "llms.txt"), "utf8");
+
   it("is built, with both booking links", () => {
-    const text = readFileSync(join(dist, "llms.txt"), "utf8");
     expect(text).toContain("https://www.massagebook.com/biz/well-kneaded-massage-li");
     expect(text).toContain("https://www.massagebook.com/therapists/WellKneadedMassageLI");
+  });
+
+  it("names every service", () => {
+    for (const { name } of business.services) expect(text).toContain(name);
+  });
+
+  it("states no phone number but the business's", () => {
+    const numbers = phoneNumbers(text);
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const number of numbers) expect(number).toBe(business.phone.display);
+  });
+
+  it("links to the site's URLs without .html or a trailing slash", () => {
+    expect(text).not.toContain(".html");
+    const urls = text.match(/https:\/\/wellkneadedmassageli\.com[^\s)]*/g) ?? [];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls.filter((u) => u !== `${origin}/`)) expect(url).not.toMatch(/\/$/);
+  });
+});
+
+describe("service copy", () => {
+  const services = join(import.meta.dirname, "../../src/content/services");
+  const files = readdirSync(services).filter((f) => f.endsWith(".md"));
+
+  it.each(files)("%s states no phone number but the business's", (file) => {
+    for (const number of phoneNumbers(readFileSync(join(services, file), "utf8"))) {
+      expect(number).toBe(business.phone.display);
+    }
   });
 });
 
