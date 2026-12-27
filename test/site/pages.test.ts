@@ -263,6 +263,14 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     }
   });
 
+  it("labels every phone button for calls and texts, and texts nobody by itself", () => {
+    for (const a of doc.querySelectorAll("a.button.tel")) {
+      expect(a.textContent!.trim()).toBe(`Call or text ${business.phone.display}`);
+      expect(a.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
+    }
+    expect(doc.querySelectorAll('a[href^="sms:"]').length).toBe(0);
+  });
+
   it("claims no rating, review, price or offer in its structured data", () => {
     const keys = jsonLd(doc).flatMap(entriesOf).map(([key]) => key);
     for (const key of ["aggregateRating", "review", "price", "priceRange", "offers"]) expect(keys).not.toContain(key);
@@ -442,7 +450,7 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("offers the phone in an outlined button beside it", () => {
     const call = doc.querySelector(`main .actions a[href="tel:${business.phone.e164}"]`);
-    expect(clean(call)).toBe(`Call ${business.phone.display}`);
+    expect(clean(call)).toBe(`Call or text ${business.phone.display}`);
     expect(call?.classList.contains("outline")).toBe(true);
   });
 
@@ -489,7 +497,7 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("gives couples massage by phone where it is offered", () => {
     const offered = servicesAt(l.slug).some((s) => s.id === "couples-massage");
-    const sentences = [...doc.querySelectorAll("main p")].filter((p) => /couples massage by phone/.test(clean(p)));
+    const sentences = [...doc.querySelectorAll("main p")].filter((p) => /couples massage by phone or text/.test(clean(p)));
     expect(sentences.length).toBe(offered ? 1 : 0);
     for (const p of sentences) expect(p.querySelector("a")?.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
   });
@@ -530,6 +538,12 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(text("body")).toContain(business.phone.display);
     expect(ld.url).toBe(`${origin}/${l.slug}`);
   });
+});
+
+it.each(["services.html", ...business.locations.map((l) => `${l.slug}.html`)])("%s says that online booking is preferred", (file) => {
+  const text = load(file).querySelector("main")!.textContent!.replace(/\s+/g, " ");
+  const sentence = `We prefer online booking. You can also call or text ${business.phone.display}.`;
+  expect(text.split(sentence)).toHaveLength(2);
 });
 
 describe("the service lists", () => {
@@ -604,7 +618,7 @@ describe.each(business.services)("service $id", (s) => {
 
   it.runIf(s.booking === "phone")("says in words that it is booked by phone, and gives the number", () => {
     for (const scope of scopes()) {
-      expect(clean(scope)).toContain("by phone");
+      expect(clean(scope)).toContain("by phone or text");
       expect(clean(scope)).toContain(business.phone.display);
     }
   });
@@ -619,7 +633,7 @@ describe.each(business.services)("service $id", (s) => {
         expect(calls).toHaveLength(s.restriction ? 1 : 0);
         if (!s.restriction) continue;
         expect(buttons.at(-1)).toBe(calls[0]); // after the booking buttons
-        expect(clean(calls[0])).toBe(`Call ${business.phone.display}`);
+        expect(clean(calls[0])).toBe(`Call or text ${business.phone.display}`);
         expect(calls[0].classList.contains("outline")).toBe(true);
       }
     }
@@ -639,7 +653,7 @@ describe.each(business.services)("service $id", (s) => {
 
   it("says where it is offered, once, with a link to each studio", () => {
     const towns = s.studios.map((slug) => studio(slug).locality);
-    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.${s.booking === "phone" ? " Booked by phone." : ""}`;
+    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.${s.booking === "phone" ? " Booked by phone or text." : ""}`;
     for (const scope of scopes()) {
       const lines = [...scope.querySelectorAll("p")].filter((p) => clean(p).startsWith("Offered in "));
       expect(lines.map(clean)).toEqual([where]);
@@ -693,7 +707,7 @@ describe("the two service pages", () => {
     const buttons = [...load("services/couples-massage.html").querySelectorAll("main .button")];
     expect(buttons.length).toBeGreaterThan(0);
     for (const b of buttons) {
-      expect(b.textContent?.trim()).toBe(`Call ${business.phone.display}`);
+      expect(b.textContent?.trim()).toBe(`Call or text ${business.phone.display}`);
       expect(b.classList.contains("outline")).toBe(false);
     }
   });

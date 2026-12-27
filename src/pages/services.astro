@@ -1,11 +1,12 @@
 ---
 import { business } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import BookingPreference from "../components/BookingPreference.astro";
 import ServiceSection from "../components/ServiceSection.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
 import { servicesListLd } from "../structured-data";
-import { count, list } from "../words";
+import { byPhone, count, list } from "../words";
 
 const { locations, name, practitioners } = business;
 const services = await getServices();
@@ -14,13 +15,13 @@ const towns = list(locations.map((l) => l.name));
 
 <Base
   title="Massage Services & What to Expect | Well Kneaded Massage LI"
-  description={`What each massage service at ${name} is, whether our ${towns} studios offer it, and how to book it online or by phone.`}
+  description={`What each massage service at ${name} is, whether our ${towns} studios offer it, and how to book it online or ${byPhone}.`}
   jsonLd={servicesListLd(services)}
 >
   <h1>Massage services</h1>
   <p>
     Our {practitioners} work at {count(locations.length, "Long Island studio")}, in {towns}, and each service below says
-    where it is offered.
+    where it is offered. <BookingPreference />
   </p>
   <div class="actions">
     {locations.map((l) => <BookingAction studio={l.slug} />)}

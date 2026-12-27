@@ -6,8 +6,9 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { count, hoursOrBooking } from "../words";
+import { count, hoursOrBooking, phoneLabel } from "../words";
 import BookingAction from "./BookingAction.astro";
+import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import Hours from "./Hours.astro";
 import SecondRoom from "./SecondRoom.astro";
@@ -36,7 +37,7 @@ const others = business.locations.filter((l) => l.slug !== slug);
   <p>Book a massage with the {practitioners} at {displayName}.</p>
   <div class="actions">
     <BookingAction studio={slug} variant="solid" />
-    <a class="button outline tel" href={`tel:${phone.e164}`}>Call {phone.display}</a>
+    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
   </div>
 
   <div class="bleed">
@@ -76,6 +77,8 @@ const others = business.locations.filter((l) => l.slug !== slug);
     </div>
     <div>
       <h2>Before you book</h2>
+      <h3>How do I book?</h3>
+      <p><BookingPreference /></p>
       <h3>Can minors have a massage?</h3>
       <p>{policies.minors}</p>
       <h3>Do you sell gift certificates?</h3>

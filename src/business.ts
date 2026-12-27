@@ -136,7 +136,9 @@ export const business = {
   url: "https://wellkneadedmassageli.com",
   tagline: "It’s Nice to be Kneaded",
   practitioners: "licensed massage therapists",
-  phone: { display: "(516) 749-8219", e164: "+15167498219" },
+  // Source for acceptsText and preferredBooking: maintainer, 2026-12-27.
+  phone: { display: "(516) 749-8219", e164: "+15167498219", acceptsText: true },
+  preferredBooking: "online",
   social: {
     facebook: "https://facebook.com/108946857553568",
     instagram: "https://instagram.com/well.kneaded.massage.li",
@@ -154,7 +156,8 @@ export const business = {
   url: string;
   tagline: string;
   practitioners: string;
-  phone: { display: string; e164: string };
+  phone: { display: string; e164: string; acceptsText: boolean };
+  preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
   locations: readonly Location[];

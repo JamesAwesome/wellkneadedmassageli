@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { business, DAYS, studio } from "../../src/business";
-import { count, dayName, hoursOrBooking, hoursRows, list, sentenceCase } from "../../src/words";
+import { byPhone, count, dayName, hoursOrBooking, hoursRows, list, phoneLabel, sentenceCase } from "../../src/words";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -27,6 +27,13 @@ describe("list", () => {
 describe("sentenceCase", () => {
   it("keeps only the first capital", () => {
     expect(sentenceCase("Manual Lymphatic Drainage")).toBe("Manual lymphatic drainage");
+  });
+});
+
+describe("the phone's words", () => {
+  it("say that the number takes calls and texts", () => {
+    expect(phoneLabel).toBe("Call or text (516) 749-8219");
+    expect(byPhone).toBe("by phone or text");
   });
 });
 

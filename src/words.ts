@@ -1,5 +1,5 @@
 // Turns facts into the words a sentence needs.
-import { DAYS, fullHours, type Day, type DayHours, type Location } from "./business";
+import { business, DAYS, fullHours, type Day, type DayHours, type Location } from "./business";
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
@@ -17,6 +17,14 @@ export function list(names: readonly string[]): string {
 export function sentenceCase(name: string): string {
   return name[0] + name.slice(1).toLowerCase();
 }
+
+const { acceptsText, display } = business.phone;
+
+/** "Call or text (516) 749-8219", the phone button's label. */
+export const phoneLabel = `${acceptsText ? "Call or text" : "Call"} ${display}`;
+
+/** "by phone or text": how a service that is not booked online is booked. */
+export const byPhone = acceptsText ? "by phone or text" : "by phone";
 
 /** "Monday". */
 export function dayName(day: Day): string {

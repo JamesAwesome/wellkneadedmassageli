@@ -1,6 +1,6 @@
 ---
 title: "Couples Massage in Farmingdale, NY | Well Kneaded Massage LI"
-description: "Couples massage in Farmingdale, NY: two massages side by side in the same room, each with your own therapist. Book by phone at (516) 749-8219."
+description: "Couples massage in Farmingdale, NY: two massages side by side in the same room, each with your own therapist. Book by phone or text at (516) 749-8219."
 summary: "Couples massage at Well Kneaded Massage LI is two massages at the same time, side by side in the same room, each with your own massage therapist."
 ownPage: true
 ---

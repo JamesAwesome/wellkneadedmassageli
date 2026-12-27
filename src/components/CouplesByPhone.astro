@@ -3,6 +3,7 @@
 // studio does not offer it, or once it is no longer booked by phone. It has no
 // element of its own, so it goes inside a paragraph.
 import { business, couplesByPhone, type StudioSlug } from "../business";
+import { byPhone } from "../words";
 
 interface Props {
   studio: StudioSlug;
@@ -18,7 +19,7 @@ const couples = couplesByPhone(studio);
 {
   couples && (
     <>
-      {intro ? "Two people can have massages side by side in the same room: book" : "Book"} {couples.name.toLowerCase()} by phone at{" "}
+      {intro ? "Two people can have massages side by side in the same room: book" : "Book"} {couples.name.toLowerCase()} {byPhone} at{" "}
       <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
     </>
   )

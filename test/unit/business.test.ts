@@ -38,7 +38,12 @@ describe("canonicalUrl", () => {
 // (private/research/business-facts.md), so a slip in src/business.ts fails.
 describe("business facts", () => {
   it("has the phone number in both forms", () => {
-    expect(business.phone).toEqual({ display: "(516) 749-8219", e164: "+15167498219" });
+    expect(business.phone).toEqual({ display: "(516) 749-8219", e164: "+15167498219", acceptsText: true });
+  });
+
+  it("takes texts at that number, and prefers online booking", () => {
+    expect(business.phone.acceptsText).toBe(true);
+    expect(business.preferredBooking).toBe("online");
   });
 
   it("sends each location to its own MassageBook listing", () => {
