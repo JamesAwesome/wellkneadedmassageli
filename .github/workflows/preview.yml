@@ -32,6 +32,8 @@ jobs:
     environment:
       name: preview
       url: ${{ steps.preview.outputs.url }}
+    outputs:
+      url: ${{ steps.preview.outputs.url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -55,6 +57,26 @@ jobs:
           url=$(jq -er '.preview.urls[0]' preview.json)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # Posts the preview address on the pull request, in one comment that later
+  # pushes update. Its own job: the token that can write to pull requests never
+  # reaches a job that runs the pull request's code.
+  comment:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ needs.deploy.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          gh pr comment "$PR" --edit-last --create-if-none \
+            --body "Preview: $URL (built from ${SHA:0:7})"
 
   remove:
     if: >-
