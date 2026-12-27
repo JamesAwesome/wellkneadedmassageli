@@ -369,6 +369,11 @@ describe.each(business.locations)("the $name page", (l) => {
     for (const p of sentences) expect(p.querySelector("a")?.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
   });
 
+  it("says that a partition between its rooms opens for couples massage, where one does", () => {
+    const sentence = "with a partition between them, which opens for a couples massage.";
+    expect(text("main").includes(sentence)).toBe(Boolean(l.partition));
+  });
+
   it("has a table of all seven days, with this studio's hours", () => {
     const rows = [...doc.querySelectorAll("main table tr")];
     expect(rows.map((r) => clean(r.querySelector('th[scope="row"]')))).toEqual(DAYS.map(dayName));
@@ -479,8 +484,7 @@ describe.each(business.services)("service $id", (s) => {
     }
   });
 
-  it("offers the call beside online booking only where it has a restriction", () => {
-    if (s.booking === "phone") return;
+  it.skipIf(s.booking === "phone")("offers the call beside online booking only where it has a restriction", () => {
     for (const scope of scopes()) {
       const rows = [...scope.querySelectorAll(".actions")];
       expect(rows.length).toBeGreaterThan(0);
@@ -496,10 +500,16 @@ describe.each(business.services)("service $id", (s) => {
     }
   });
 
-  it("states its restriction once, where there is one", () => {
-    for (const scope of scopes()) {
-      if (s.restriction) expect(clean(scope).split(s.restriction)).toHaveLength(2);
-    }
+  it.runIf(s.restriction)("states its restriction once", () => {
+    for (const scope of scopes()) expect(clean(scope).split(s.restriction!)).toHaveLength(2);
+  });
+
+  it.skipIf(own)("gives its whole description on the services page", () => {
+    const file = readFileSync(join(import.meta.dirname, `../../src/content/services/${s.id}.md`), "utf8");
+    const paragraphs = file.split(/^---$/m)[2].trim().split(/\n\n+/);
+    expect(paragraphs[0].length).toBeGreaterThan(0);
+    const shown = [...section().querySelectorAll("p")].map(clean);
+    for (const p of paragraphs) expect(shown).toContain(p.replace(/'/g, "’").replace(/\s+/g, " "));
   });
 
   it("says where it is offered, once, with a link to each studio", () => {
@@ -538,6 +548,20 @@ describe("the two service pages", () => {
   it("name the town where one studio offers the service, and Long Island where both do", () => {
     expect(h1("services/couples-massage.html")).toBe("Couples massage in Farmingdale");
     expect(h1("services/lymphatic-drainage.html")).toBe("Manual lymphatic drainage on Long Island");
+  });
+
+  it("say that couples share one room, here and wherever couples massage is mentioned", () => {
+    expect(load("services/couples-massage.html").querySelector("main")!.textContent).toContain("same room");
+    for (const file of [...htmlFiles, "llms.txt"]) {
+      expect(readFileSync(join(dist, file), "utf8")).not.toMatch(/massages? in two rooms/i);
+    }
+  });
+
+  it("outline the couples call button on the services page, which also offers booking", () => {
+    const section = load("services.html").getElementById("couples-massage")!.closest("section")!;
+    const buttons = [...section.querySelectorAll(".button")];
+    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([`tel:${business.phone.e164}`]);
+    expect(buttons[0].classList.contains("outline")).toBe(true);
   });
 
   it("make the phone the couples page's only action, in solid buttons", () => {

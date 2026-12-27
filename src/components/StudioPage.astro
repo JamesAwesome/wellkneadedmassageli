@@ -21,7 +21,7 @@ interface Props {
 
 const { studio: slug, description } = Astro.props;
 const location = studio(slug);
-const { name, displayName, locality, region, bookingUrl, rooms } = location;
+const { name, displayName, locality, region, bookingUrl, rooms, partition } = location;
 const { phone, policies, practitioners } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const roomCount = count(rooms, "room");
@@ -51,7 +51,11 @@ const others = business.locations.filter((l) => l.slug !== slug);
     (secondRooms[slug] || couples) && (
       <SecondRoom studio={slug}>
         <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
-        <p>{couples ? <CouplesByPhone studio={slug} /> : `Our ${name} studio has ${roomCount}.`}</p>
+        <p>
+          Our {name} studio has {roomCount}
+          {couples && partition && " with a partition between them, which opens for a couples massage"}.{" "}
+          <CouplesByPhone studio={slug} intro={!partition} />
+        </p>
       </SecondRoom>
     )
   }

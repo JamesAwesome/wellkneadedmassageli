@@ -6,16 +6,19 @@ import { business, couplesByPhone, type StudioSlug } from "../business";
 
 interface Props {
   studio: StudioSlug;
+  /** Say first what couples massage is. Off where the text before it already does. */
+  intro?: boolean;
 }
 
+const { studio, intro = true } = Astro.props;
 const { phone } = business;
-const couples = couplesByPhone(Astro.props.studio);
+const couples = couplesByPhone(studio);
 ---
 
 {
   couples && (
     <>
-      Two people can have massages at the same time: book {couples.name.toLowerCase()} by phone at{" "}
+      {intro ? "Two people can have massages side by side in the same room: book" : "Book"} {couples.name.toLowerCase()} by phone at{" "}
       <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
     </>
   )

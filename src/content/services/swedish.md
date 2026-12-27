@@ -5,4 +5,4 @@ summary: "Swedish massage is a classic massage that uses smooth, gliding strokes
 ownPage: false
 ---
 
-Your therapist works with massage oil or cream. Please tell your therapist about any allergies to oils, creams or other products.
+Your therapist works with massage oil or cream. Please tell them about any allergies to oils, creams or other products.

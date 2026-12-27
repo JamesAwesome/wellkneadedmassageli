@@ -5,4 +5,4 @@ summary: "Deep tissue massage works on the muscles and connective tissue below t
 ownPage: false
 ---
 
-It may help with range of motion and recovery. Tell your therapist where you are holding tension and about any injury.
+Deep tissue massage may help with range of motion and recovery. Tell your therapist where you are holding tension and about any injury.

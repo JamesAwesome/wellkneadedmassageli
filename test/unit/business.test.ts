@@ -96,6 +96,11 @@ describe("services and hours", () => {
     expect(couplesByPhone("wantagh")).toBeUndefined();
   });
 
+  it("has a partition between Farmingdale's two rooms, and none at Wantagh", () => {
+    expect(studio("farmingdale")).toMatchObject({ rooms: 2, partition: true });
+    expect(studio("wantagh").partition).toBeUndefined();
+  });
+
   it("offers the two sports services at Farmingdale only", () => {
     expect(servicesAt("wantagh").map((s) => s.id)).not.toContain("pre-sports");
     expect(servicesAt("farmingdale").map((s) => s.id)).toEqual(expect.arrayContaining(["pre-sports", "post-sports"]));

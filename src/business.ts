@@ -21,6 +21,7 @@ export interface Location {
   bookingUrl: string;
   opened: string;
   rooms: number;
+  partition?: true; // between its rooms; it opens to make one room for a couples massage
   parking: readonly string[];
   areaServed?: string;
   hours?: Partial<Record<Day, DayHours>>;
@@ -90,6 +91,7 @@ const locations: readonly Location[] = [
     bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li",
     opened: "August 2024",
     rooms: 2,
+    partition: true,
     parking: ["The lot is metered from 5pm, Monday to Saturday.", "Head-in parking only."],
     hours: {
       monday: "closed",

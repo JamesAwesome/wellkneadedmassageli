@@ -5,8 +5,8 @@ summary: "Pre-sports massage is a clothed massage of a targeted area, designed t
 ownPage: false
 ---
 
-Your therapist uses a variety of massage techniques, also designed to help you prepare mentally.
+Your therapist uses a variety of massage techniques, designed to help you prepare mentally.
 
 Please wear flexible, breathable, yoga-style clothing.
 
-This is not a full-body massage, so tell your therapist what you are preparing for and which area you want to work on.
+Pre-sports massage is not a full-body massage, so tell your therapist what you are preparing for and which area you want to work on.

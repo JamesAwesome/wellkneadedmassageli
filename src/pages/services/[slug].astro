@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const studios = entry.studios.map(studio);
 const place = studios.length === 1 ? `in ${studios[0].locality}` : "on Long Island";
-// The second room is what makes couples massage possible, so its page shows it.
+// Farmingdale's two rooms open into one for a couples massage, so its page shows the second.
 const showRoom = entry.id === "couples-massage";
 ---
 

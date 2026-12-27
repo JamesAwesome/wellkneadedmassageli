@@ -5,10 +5,10 @@ summary: "Manual lymphatic drainage (MLD) is a gentle massage intended to encour
 ownPage: true
 ---
 
-The lymph carries waste products away from the tissues and back toward the heart.
+Lymph carries waste products away from the tissues and back toward the heart.
 
 Each session is for a targeted area of the body. Let your therapist know which area you would like them to work on.
 
-If you are booking after surgery, please do not book this service online.
+If you are booking after surgery, please do not book this service online; call us first.
 
 Some medical conditions can mean that lymphatic drainage is not suitable for you. If you have a medical condition, please ask us about contraindications before your appointment.
