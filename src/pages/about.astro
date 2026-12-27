@@ -10,7 +10,7 @@ import { teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
 import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
-const { founder, locations, name, ownership, phone, practice, practitioners } = business;
+const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
 const towns = locations.map((l) => l.locality);
 const where = townsOf(locations.map((l) => l.slug));
 const wantagh = studio("wantagh");
@@ -43,6 +43,10 @@ const farmingdale = studio("farmingdale");
       <p>
         That idea still shapes the practice. Massage is our whole focus, with <a href={path("services")}>a full range of styles</a> to
         choose from, and the time you book is yours.
+      </p>
+      <p>
+        {founder.givenName} was a winner at the {recognition.event} in {recognition.years.join(" and ")}, most recently in
+        the {recognition.category} category.
       </p>
     </div>
     <Picture

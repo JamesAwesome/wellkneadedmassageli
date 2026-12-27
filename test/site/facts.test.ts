@@ -195,7 +195,11 @@ const barred: [what: string, pattern: RegExp][] = [
   ["a star rating", /[★⭐]|\b(\d(\.\d)?|one|two|three|four|five)[\s-]stars?\b|\brat(ed|ings?)\b/i],
   ["reviews", /\breviews?\b/i],
 ];
-const claimsIn = (text: string) => barred.flatMap(([what, pattern]) => (pattern.test(text) ? [what] : []));
+// The one recognition on record is named by its event, which has the barred word in it.
+const claimsIn = (text: string) => {
+  const rest = text.replaceAll(business.recognition.event, "");
+  return barred.flatMap(([what, pattern]) => (pattern.test(rest) ? [what] : []));
+};
 
 describe("claims", () => {
   const prose = join(import.meta.dirname, "../../src/content/services");

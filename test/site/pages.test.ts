@@ -945,6 +945,14 @@ describe("the About page", () => {
     expect(main().querySelector("figcaption, figure")).toBeNull();
   });
 
+  it("states the recognition on record, with its event, years and category from the facts", () => {
+    const { event, years, category } = business.recognition;
+    const line = [...main().querySelectorAll("p")].map(clean).find((p) => p.includes(event));
+    expect(line).toBe(
+      `${business.founder.givenName} was a winner at the ${event} in ${years.join(" and ")}, most recently in the ${category} category.`,
+    );
+  });
+
   it("tells how the practice started: the founder's name from the facts, the year and the town", () => {
     const { givenName } = business.founder;
     const { opened } = studio("wantagh");
@@ -953,6 +961,7 @@ describe("the About page", () => {
     expect([...heading!.closest("section")!.querySelectorAll("p")].map(clean)).toEqual([
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
+      `${givenName} was a winner at the Long Island Beauty Awards in 2024 and 2025, most recently in the Massage Therapist category.`,
     ]);
     // Before what to expect.
     expect([...main().querySelectorAll("h2")].map(clean).slice(0, 2)).toEqual(["How we started", "What you can expect"]);
