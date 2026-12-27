@@ -54,7 +54,9 @@
   --size-tap: 2.75rem;
   --size-button: 3rem;
   --size-table: 24rem; /* the widest a two-column table gets */
-  --size-logo: 5rem;
+  --size-logo: 17.5rem; /* the home page's logo, shown from the breakpoint up */
+  --size-jump: 16rem; /* a column of jump links: the longest service name fits one line */
+  --size-mark: 2.75rem; /* the logo beside the name in a phone's header */
   --size-studio: 18.25em; /* the least width of a studio beside another: its full name fits one line. In em, for the text around it */
   --crop-farmingdale: 68% 50%; /* the point of each photograph a crop keeps */
   --crop-wantagh: 50% 50%;
@@ -73,6 +75,5 @@
 @media (min-width: 44rem) {
   :root {
     --page-gutter: var(--space-xl);
-    --size-logo: 17.5rem;
   }
 }
