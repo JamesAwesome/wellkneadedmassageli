@@ -6,6 +6,7 @@ import { business, canonicalUrl, path } from "../business";
 const links: { href: string; label: string }[] = [
   { href: path("services"), label: "Services" },
   ...business.locations.map((l) => ({ href: path(l.slug), label: l.name })),
+  { href: path("about"), label: "About" },
 ];
 
 const here = canonicalUrl(Astro.url.pathname);
@@ -53,9 +54,24 @@ const here = canonicalUrl(Astro.url.pathname);
     column-gap: var(--space-lg);
   }
 
-  /* A link too many for the window goes to a second line, never off the side. */
+  /* A link too many for the window goes to a second line, never off the side.
+     On a narrow phone the four links share the row's width, and the row reaches
+     a little into the gutter so that they fit at 320px. */
   nav {
     flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-xs);
+    width: calc(100% + 2 * var(--space-xs));
+    margin-inline: calc(-1 * var(--space-xs));
+  }
+
+  @media (min-width: 25rem) {
+    nav {
+      justify-content: center;
+      column-gap: var(--space-lg);
+      width: auto;
+      margin-inline: 0;
+    }
   }
 
   /* On a phone the links have a row to themselves, with the phone number beneath. */
