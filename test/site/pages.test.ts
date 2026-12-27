@@ -32,6 +32,25 @@ describe("the build", () => {
   });
 });
 
+describe("_headers", () => {
+  const headers = readFileSync(join(dist, "_headers"), "utf8");
+  const rules = headers
+    .split(/\n(?=\S)/)
+    .filter((block) => !block.startsWith("#"))
+    .map((block) => block.replace(/^#.*\n/gm, ""));
+
+  it("marks workers.dev hosts noindex", () => {
+    const rule = rules.find((r) => r.startsWith("https://:worker.:account.workers.dev/*"));
+    expect(rule).toMatch(/X-Robots-Tag: noindex/);
+  });
+
+  it("puts noindex on no other host or path", () => {
+    for (const rule of rules.filter((r) => /noindex/i.test(r))) {
+      expect(rule.split("\n")[0]).toMatch(/\.workers\.dev\/\*$/);
+    }
+  });
+});
+
 describe.each(indexable)("%s", (file) => {
   const doc = load(file);
 

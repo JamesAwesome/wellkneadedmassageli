@@ -2,3 +2,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+
+# Production before the domain moves, and every pull request preview, is served
+# from a workers.dev host. Keep all of them out of search results.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
