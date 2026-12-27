@@ -494,6 +494,20 @@ describe.each(business.locations)("the $name page", (l) => {
     }
   });
 
+  it("says what is near it in the studio section, or nothing at all", () => {
+    const sentence = "Bethpage State Park and its golf courses are also in Farmingdale.";
+    const inPanel = [...doc.querySelectorAll("main .panel p")].map(clean);
+    if (l.slug === "farmingdale") expect(inPanel).toContain(sentence);
+    else expect(clean(doc.documentElement)).not.toContain("Bethpage");
+    expect([...doc.querySelectorAll("main p")].filter((p) => clean(p) === "")).toEqual([]);
+  });
+
+  it("keeps the park out of its title, its h1 and its structured data", () => {
+    for (const e of doc.querySelectorAll('title, h1, script[type="application/ld+json"]')) {
+      expect(e.textContent).not.toContain("Bethpage");
+    }
+  });
+
   it("shows its own rooms only, each named in its alt text, the first at once", () => {
     const images = [...doc.querySelectorAll("main img")];
     expect(images.map((img) => img.getAttribute("loading"))).toEqual(

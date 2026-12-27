@@ -46,6 +46,13 @@ describe("buildLlmsTxt", () => {
     );
   });
 
+  it("says what is near the Farmingdale studio, and nothing of the kind for Wantagh", () => {
+    expect(entry("Well Kneaded Massage Farmingdale")).toContain(
+      " Near Bethpage State Park’s golf courses, also in Farmingdale. ",
+    );
+    expect(entry("Well Kneaded Massage Wantagh")).not.toMatch(/near|undefined/i);
+  });
+
   it("gives both policies", () => {
     for (const policy of Object.values(business.policies)) expect(lines).toContain(`- ${policy}`);
   });

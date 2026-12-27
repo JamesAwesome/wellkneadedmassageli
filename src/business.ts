@@ -8,6 +8,13 @@ export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "
 
 export type DayHours = "closed" | "by-appointment" | { opens: string; closes: string }; // "09:00"
 
+/** A well-known place in the studio's own town. The business has no tie to it. */
+export interface NearbyPlace {
+  name: string;
+  has: string; // what people go there for, in the plural: "golf courses"
+  locality: string;
+}
+
 export interface Location {
   slug: StudioSlug;
   name: string;
@@ -24,6 +31,7 @@ export interface Location {
   partition?: true; // between its rooms; it opens to make one room for a couples massage
   parking: readonly string[];
   areaServed?: string;
+  nearby?: readonly NearbyPlace[];
   hours?: Partial<Record<Day, DayHours>>;
 }
 
@@ -95,6 +103,8 @@ const locations: readonly Location[] = [
     rooms: 2,
     partition: true,
     parking: ["The lot is metered from 5pm, Monday to Saturday.", "Head-in parking only."],
+    // Source: New York State Parks, https://parks.ny.gov/parks/108 (99 Quaker Meeting House Road, Farmingdale, NY 11735).
+    nearby: [{ name: "Bethpage State Park", has: "golf courses", locality: "Farmingdale" }],
     hours: {
       monday: "closed",
       tuesday: "by-appointment",

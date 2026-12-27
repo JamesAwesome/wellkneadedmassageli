@@ -13,6 +13,7 @@ function studioLine(l: Location): string {
     `${sentenceCase(count(l.rooms, "room"))}.`,
     hoursSummary(l),
     `Parking: ${l.parking.join(" ")}`,
+    ...(l.nearby ?? []).map((place) => `Near ${place.name}’s ${place.has}, also in ${place.locality}.`),
     `Phone ${business.phone.display}.`,
     `Book online: ${l.bookingUrl}`,
   ]

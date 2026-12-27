@@ -36,7 +36,7 @@ const {
   mirror = false,
   ownPage = false,
 } = Astro.props;
-const { name, inside, opened, rooms, areaServed, parking } = studio(slug);
+const { name, inside, opened, rooms, areaServed, nearby = [], parking } = studio(slug);
 if (image && !(imageAlt && imageCrop)) throw new Error(`the ${name} panel's image needs imageAlt and imageCrop`);
 // A small photograph is never drawn larger than its own size, across or down.
 const imageStyle =
@@ -68,6 +68,11 @@ const imageStyle =
       {
         ownPage ? (
           <>
+            {nearby.map((place) => (
+              <p>
+                {place.name} and its {place.has} are also in {place.locality}.
+              </p>
+            ))}
             <h3>Parking</h3>
             <p>{parking.join(" ")}</p>
           </>

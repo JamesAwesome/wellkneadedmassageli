@@ -13,6 +13,7 @@ import {
   servicesOnlyAt,
   studio,
   tableTalkSociety,
+  type Location,
 } from "../../src/business";
 import { dayName, hoursRows } from "../../src/words";
 import { schedules } from "../schedules";
@@ -180,5 +181,13 @@ describe("services and hours", () => {
     expect(path("home")).toBe("/");
     expect(path("farmingdale")).toBe("/farmingdale");
     expect(path("table-talk-society")).toBe("/table-talk-society");
+  });
+});
+
+describe("what is near a studio", () => {
+  it("is in the studio's own town, as the sentences about it say", () => {
+    const places = business.locations.flatMap((l: Location) => (l.nearby ?? []).map((place) => ({ l, place })));
+    expect(places.map(({ place }) => place.name)).toEqual(["Bethpage State Park"]);
+    for (const { l, place } of places) expect(place.locality).toBe(l.locality);
   });
 });
