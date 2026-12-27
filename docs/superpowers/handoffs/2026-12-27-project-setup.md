@@ -1,12 +1,12 @@
 # Handoff: project setup
 
-Updated 2026-12-27. The Astro scaffold, tests, CI, production deploys and pull request previews are in place. The pages are bare placeholders with confirmed facts only; there is no design yet. The live domain still points at the old host; production is on a workers.dev address for now.
+Updated 2026-12-27, after release v0.1.0. The Astro scaffold, tests, CI, production deploys and pull request previews are in place and each has run for real. The pages are bare placeholders with confirmed facts only; there is no design yet. The live domain still points at the old host; production is on a workers.dev address for now.
 
 ## Start here
 
 1. Read `AGENTS.md`.
 2. Research, the business facts register and the fuller handoff are kept out of this repository, in the maintainer's `private/` folder (`private/research/`, `private/handoffs/`). If you are working on his machine, read `private/handoffs/` next. If you are not, ask him for what you need; do not guess business facts.
-3. The next phase is the site design: a spec in `docs/superpowers/specs/`, approved by the maintainer, then a plan in `docs/superpowers/plans/`.
+3. The design phase has started: a spec in `docs/superpowers/specs/`, approved by the maintainer, then a plan in `docs/superpowers/plans/`. The owner's answers to the open business questions are still coming; until they arrive the maintainer makes placeholder calls, and each one is marked as a placeholder in the facts register.
 
 ## Decided
 
@@ -17,7 +17,11 @@ Updated 2026-12-27. The Astro scaffold, tests, CI, production deploys and pull r
 
 ## Deploys
 
-See README, "Where it runs" and "Deploying". Both Workers exist and were first deployed from the maintainer's terminal on 2026-12-27; the rulesets and both GitHub environments are set up. No release tag has been pushed yet.
+See README, "Where it runs" and "Deploying". Proven on 2026-12-27:
+
+- v0.1.0 was tagged and CI deployed it to the production Worker's workers.dev address.
+- Pull request #4 got a preview at its `pr-4` address, and the preview was removed when it merged.
+- Each GitHub environment holds a Cloudflare token scoped to its own Worker with the Editor role. That role was enough for `wrangler deploy`, `wrangler preview` and `wrangler preview delete`.
 
 ## Not done
 
