@@ -942,7 +942,7 @@ describe("the About page", () => {
     expect(givenName).toBeTruthy();
     expect([...heading!.closest("section")!.querySelectorAll("p")].map(clean)).toEqual([
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
-      "That idea still shapes the practice. There is no long menu of spa services here. You come for a massage, and the time is yours.",
+      "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
     ]);
     // Before what to expect.
     expect([...main().querySelectorAll("h2")].map(clean).slice(0, 2)).toEqual(["How we started", "What you can expect"]);
