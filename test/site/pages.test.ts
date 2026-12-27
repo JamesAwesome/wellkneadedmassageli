@@ -3,7 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { addressLine, business } from "../../src/business";
+import { addressLine, business, DAYS, servicesAt } from "../../src/business";
+import { dayName } from "../../src/words";
 
 const dist = join(import.meta.dirname, "../../dist");
 const origin = "https://wellkneadedmassageli.com";
@@ -250,6 +251,93 @@ describe("the home page", () => {
   it("carries the organisation's structured data, matching the facts", () => {
     const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
     expect(JSON.stringify(ld)).toContain(business.phone.e164);
+  });
+});
+
+describe.each(business.locations)("the $name page", (l) => {
+  const doc = load(`${l.slug}.html`);
+  const other = business.locations.find((o) => o.slug !== l.slug)!;
+  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+  const text = (selector: string) => clean(doc.querySelector(selector));
+  const hrefs = (selector: string) => [...doc.querySelectorAll(selector)].map((a) => a.getAttribute("href"));
+
+  it("names its town in the title and the h1", () => {
+    expect(text("title")).toBe(`Massage Therapy in ${l.locality}, NY | Well Kneaded Massage LI`);
+    expect(text("h1")).toBe(`Massage therapy in ${l.locality}, NY`);
+  });
+
+  it("leads with its own booking page, in a solid button, and offers no other studio's", () => {
+    const first = doc.querySelector("main a[href^='https://www.massagebook.com']");
+    expect(first?.getAttribute("href")).toBe(l.bookingUrl);
+    expect(first?.classList.contains("button")).toBe(true);
+    expect(first?.classList.contains("outline")).toBe(false);
+    expect(hrefs("main a")).not.toContain(other.bookingUrl);
+  });
+
+  it("offers the phone in an outlined button beside it", () => {
+    const call = doc.querySelector(`main .actions a[href="tel:${business.phone.e164}"]`);
+    expect(clean(call)).toBe(`Call ${business.phone.display}`);
+    expect(call?.classList.contains("outline")).toBe(true);
+  });
+
+  it("shows the address exactly as the facts have it", () => {
+    expect(text("main")).toContain(l.streetAddress);
+    expect(text("main")).toContain(`${l.locality}, ${l.region} ${l.postalCode}`);
+  });
+
+  it("says where it is, when it opened, how to park and which area it serves", () => {
+    expect(text("main")).toContain(l.displayName);
+    expect(text("main")).toContain(l.inside);
+    expect(text("main")).toContain(l.opened);
+    for (const sentence of l.parking) expect(text("main")).toContain(sentence);
+    if (l.areaServed) expect(text("main")).toContain(l.areaServed);
+    else expect(text("main")).not.toContain("South Shore");
+  });
+
+  it("lists exactly the services offered there", () => {
+    const names = [...doc.querySelectorAll("main .run-in li")].map(clean);
+    expect(names).toEqual(servicesAt(l.slug).map((s) => s.name));
+    if (l.slug === "wantagh") expect(text("main")).not.toMatch(/sports|couples/i);
+  });
+
+  it("gives couples massage by phone where it is offered", () => {
+    const offered = servicesAt(l.slug).some((s) => s.id === "couples-massage");
+    const sentences = [...doc.querySelectorAll("main p")].filter((p) => /couples massage by phone/.test(clean(p)));
+    expect(sentences.length).toBe(offered ? 1 : 0);
+    for (const p of sentences) expect(p.querySelector("a")?.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
+  });
+
+  it("has a table of all seven days, with the right one closed", () => {
+    const rows = [...doc.querySelectorAll("main table tr")];
+    expect(rows.map((r) => clean(r.querySelector('th[scope="row"]')))).toEqual(DAYS.map(dayName));
+    const closed = rows.filter((r) => clean(r.querySelector("td")) === "Closed");
+    const expected = DAYS.filter((day) => l.hours![day] === "closed").map(dayName);
+    expect(expected.length).toBe(1);
+    expect(closed.map((r) => clean(r.querySelector("th")))).toEqual(expected);
+    const label = doc.querySelector("main table")!.getAttribute("aria-labelledby")!;
+    expect(doc.getElementById(label)?.textContent).toBe("Hours");
+  });
+
+  it("answers the policy questions in the facts' words", () => {
+    for (const answer of Object.values(business.policies)) expect(text("main")).toContain(answer);
+  });
+
+  it("links to the other studio's page", () => {
+    expect(hrefs("main a")).toContain(`/${other.slug}`);
+  });
+
+  it("marks its own link in the header as the current page, and no other", () => {
+    expect(hrefs("header nav a")).toEqual(expect.arrayContaining(business.locations.map((s) => `/${s.slug}`)));
+    expect(hrefs('header a[aria-current="page"]')).toEqual([`/${l.slug}`]);
+  });
+
+  it("has structured data whose address and phone are also on the page", () => {
+    const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(text("body")).toContain(ld.address.streetAddress);
+    expect(ld.address.addressCountry).toBe(l.country);
+    expect(ld.telephone).toBe(business.phone.e164);
+    expect(text("body")).toContain(business.phone.display);
+    expect(ld.url).toBe(`${origin}/${l.slug}`);
   });
 });
 

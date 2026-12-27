@@ -1,0 +1,12 @@
+---
+import { addressLine, business, studio } from "../business";
+import StudioPage from "../components/StudioPage.astro";
+
+const l = studio("farmingdale");
+---
+
+<StudioPage
+  studio="farmingdale"
+  title="Massage Therapy in Farmingdale, NY | Well Kneaded Massage LI"
+  description={`Massage therapy at ${addressLine(l)}, inside ${l.inside}. Book online or call ${business.phone.display}.`}
+/>

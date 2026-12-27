@@ -1,0 +1,22 @@
+---
+// One sentence: how to book couples massage at a studio. Nothing where the
+// studio does not offer it, or once it is no longer booked by phone. It has no
+// element of its own, so it goes inside a paragraph.
+import { business, couplesByPhone, type StudioSlug } from "../business";
+
+interface Props {
+  studio: StudioSlug;
+}
+
+const { phone } = business;
+const couples = couplesByPhone(Astro.props.studio);
+---
+
+{
+  couples && (
+    <>
+      Two people can have massages at the same time: book {couples.name.toLowerCase()} by phone at{" "}
+      <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
+    </>
+  )
+}

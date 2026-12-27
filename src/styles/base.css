@@ -41,7 +41,7 @@ main {
     [full-end];
   align-content: start;
   row-gap: var(--space-md);
-  padding-block: var(--space-xl) var(--space-2xl);
+  padding-block: var(--space-lg) var(--space-2xl);
 }
 
 main > * {
@@ -104,6 +104,7 @@ main > h3 {
 }
 
 main > * + section,
+main > * + .bleed,
 main > section + * {
   margin-top: var(--space-xl);
 }
@@ -116,6 +117,11 @@ main [id] {
 :where(p, ul, ol, address) {
   margin: 0;
   max-width: var(--measure);
+}
+
+/* No single word left on the last line. */
+p {
+  text-wrap: pretty;
 }
 
 ul,

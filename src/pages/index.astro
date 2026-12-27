@@ -1,12 +1,13 @@
 ---
-import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
-import farmingdaleRoom from "../assets/farmingdale-room.jpg";
 import logo from "../assets/logo-hands.jpg";
-import { business, servicesAt, servicesOnlyAt, type StudioSlug } from "../business";
+import { business, servicesOnlyAt } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import CouplesByPhone from "../components/CouplesByPhone.astro";
+import ServiceList from "../components/ServiceList.astro";
 import StudioPanel from "../components/StudioPanel.astro";
 import Base from "../layouts/Base.astro";
+import { photographs } from "../photographs";
 import { getServices } from "../services";
 import { organizationLd } from "../structured-data";
 import { count, list } from "../words";
@@ -20,21 +21,9 @@ const description = `Massage therapy at ${count(locations.length, "Long Island s
 
 const services = await getServices();
 
-// Couples massage at a studio that offers it, while it is booked by phone.
-const couplesByPhone = (slug: StudioSlug) =>
-  servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
-
 const oneStudioOnly = locations
   .map(({ slug, name }) => ({ name, only: servicesOnlyAt(slug).map((s) => s.name) }))
   .filter(({ only }) => only.length > 0);
-
-const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: string }>> = {
-  farmingdale: {
-    image: farmingdaleRoom,
-    imageAlt:
-      "A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural",
-  },
-};
 ---
 
 <Base
@@ -47,8 +36,8 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
       class="logo"
       src={logo}
       alt="The Well Kneaded Massage LI logo: two hands pressed together, painted in violet with gold line work"
-      widths={[112, 224, 336, 560]}
-      sizes="(min-width: 44rem) 280px, 112px"
+      widths={[80, 160, 280, 560]}
+      sizes="(min-width: 44rem) 280px, 80px"
       loading="eager"
     />
     <div>
@@ -64,36 +53,17 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
 
   <div class="bleed">
     {
-      locations.map(({ slug, areaServed }, i) => {
-        const couples = couplesByPhone(slug);
-        return (
-          <StudioPanel studio={slug} {...photographs[slug]} mirror={i % 2 === 1}>
-            {couples && (
-              <>
-                Two people can have massages at the same time: book {couples.name.toLowerCase()} by phone at{" "}
-                <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
-              </>
-            )}{" "}
-            {areaServed && <>We serve {areaServed}.</>}
-          </StudioPanel>
-        );
-      })
+      locations.map(({ slug }, i) => (
+        <StudioPanel studio={slug} {...photographs[slug]} mirror={i % 2 === 1}>
+          <CouplesByPhone studio={slug} />
+        </StudioPanel>
+      ))
     }
   </div>
 
   <section class="services">
     <h2>Massage services</h2>
-    <ul class="run-in" role="list">
-      {
-        services.map((s) => (
-          <li>
-            {/* Once /services exists, make this <a href={s.path}>. `.run-in a` in base.css then
-                gives each name the taller row a link needs on a phone, so the list grows there. */}
-            <span>{s.name}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <ServiceList services={services} />
     {
       oneStudioOnly.map(({ name, only }) => (
         <p>
@@ -150,13 +120,9 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
     color: var(--color-muted);
   }
 
-  .services :is(ul, p) {
-    margin-top: var(--space-md);
-  }
-
   .services p {
+    margin-top: var(--space-md);
     color: var(--color-muted);
-    text-wrap: pretty;
   }
 
   @media (min-width: 44rem) {

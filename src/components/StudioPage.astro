@@ -1,0 +1,110 @@
+---
+// The whole of a studio's page. The two pages differ only in their facts, their
+// photograph and the title and description each one gives.
+import { business, couplesByPhone, fullHours, path, studio, type StudioSlug } from "../business";
+import Base from "../layouts/Base.astro";
+import { photographs } from "../photographs";
+import { getServices } from "../services";
+import { studioLd } from "../structured-data";
+import BookingAction from "./BookingAction.astro";
+import CouplesByPhone from "./CouplesByPhone.astro";
+import Hours from "./Hours.astro";
+import ServiceList from "./ServiceList.astro";
+import StudioPanel from "./StudioPanel.astro";
+
+interface Props {
+  studio: StudioSlug;
+  title: string;
+  description: string;
+}
+
+const { studio: slug, title, description } = Astro.props;
+const location = studio(slug);
+const { name, displayName, locality, region, bookingUrl } = location;
+const { phone, policies, practitioners } = business;
+const services = (await getServices()).filter((s) => s.studios.includes(slug));
+const others = business.locations.filter((l) => l.slug !== slug);
+---
+
+<Base title={title} description={description} jsonLd={studioLd(slug)}>
+  <h1>Massage therapy in {locality}, {region}</h1>
+  <p>Book a massage with the {practitioners} at {displayName}.</p>
+  <div class="actions">
+    <BookingAction studio={slug} variant="solid" />
+    <a class="button outline tel" href={`tel:${phone.e164}`}>Call {phone.display}</a>
+  </div>
+
+  <div class="bleed">
+    <StudioPanel studio={slug} {...photographs[slug]} ownPage />
+  </div>
+
+  <section>
+    <h2>Massage services in {name}</h2>
+    <ServiceList services={services} />
+    {
+      couplesByPhone(slug) && (
+        <p class="couples">
+          <CouplesByPhone studio={slug} />
+        </p>
+      )
+    }
+  </section>
+
+  <section class="visit">
+    <div>
+      <h2 id="hours">Hours</h2>
+      {
+        fullHours(location) ? (
+          <Hours location={location} labelledby="hours" />
+        ) : (
+          <p>
+            The <a href={bookingUrl}>{name} booking page</a> shows the times available.
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <h2>Before you book</h2>
+      <h3>Can minors have a massage?</h3>
+      <p>{policies.minors}</p>
+      <h3>Do you sell gift certificates?</h3>
+      <p>{policies.giftCertificates}</p>
+    </div>
+  </section>
+
+  {
+    others.map((l) => (
+      <p class="other">
+        We also have a studio in {l.locality}: <a href={path(l.slug)}>{l.displayName}</a>.
+      </p>
+    ))
+  }
+</Base>
+
+<style>
+  /* Hallmark · page: studio · macrostructure: Split Studio, inner page · design-system: design.md */
+
+  .couples {
+    margin-top: var(--space-md);
+    color: var(--color-muted);
+  }
+
+  .visit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .other {
+    padding-top: var(--space-lg);
+    border-top: var(--rule-hair) solid var(--color-ornament);
+    max-width: none;
+  }
+
+  @media (min-width: 44rem) {
+    .visit {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-2xl);
+    }
+  }
+</style>
