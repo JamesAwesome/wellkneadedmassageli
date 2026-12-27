@@ -1,6 +1,6 @@
 # Handoff: project setup
 
-Updated 2026-12-27. The Astro scaffold, tests and CI are in place. The pages are bare placeholders with confirmed facts only; there is no design yet. The live domain still points at the old host, and `wrangler.jsonc` has no route.
+Updated 2026-12-27. The Astro scaffold, tests, CI, production deploys and pull request previews are in place. The pages are bare placeholders with confirmed facts only; there is no design yet. The live domain still points at the old host; production is on a workers.dev address for now.
 
 ## Start here
 
@@ -15,10 +15,15 @@ Updated 2026-12-27. The Astro scaffold, tests and CI are in place. The pages are
 - Pull requests only; releases are annotated `v*.*.*` tags on `main`.
 - Gemini Neon evaluates SEO; Codex is the antagonist.
 
+## Deploys
+
+See README, "Where it runs" and "Deploying". Both Workers exist and were first deployed from the maintainer's terminal on 2026-12-27; the rulesets and both GitHub environments are set up. No release tag has been pushed yet.
+
 ## Not done
 
-- GitHub settings the deploy job depends on. Do these **before** adding any Cloudflare token, because the workflow runs as it stands in the tagged commit and cannot protect itself: a ruleset restricting who can create `v*` tags and blocking their update and deletion; a ruleset protecting `main`; the `production` environment limited to `v*.*.*` tags, holding `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as environment secrets (not repository secrets).
-- The design, the real content, structured data, and the cutover from the old host.
+- The design, the real content, structured data.
+- The cutover from the old host. It needs the owner's explicit approval, a custom domain in `wrangler.jsonc`, and removal of the workers.dev noindex rule's effect on the real domain (it only matches workers.dev hosts, so nothing to change there).
+- Optional: Cloudflare Access on previews, if they should not be public.
 
 ## Tooling notes
 
@@ -26,3 +31,4 @@ Updated 2026-12-27. The Astro scaffold, tests and CI are in place. The pages are
 - `.nvmrc` pins an exact Node release and Dependabot does not update it. Check it when touching dependencies.
 - With `build.format: "file"`, `Astro.url.pathname` ends in `.html`. `canonicalUrl()` strips it.
 - `agy -p` in headless mode silently produces nothing if the model tries a shell command. `scripts/seo-eval.sh` inlines its inputs and tells it not to.
+- Previews use `wrangler preview` (Worker Previews, open beta), aimed at the second Worker with `--worker-name`. Its JSON gives the URL at `.preview.urls[0]`; checked against a real deploy.
