@@ -1,6 +1,6 @@
 ---
 // The whole of a studio's page. The two pages differ only in their facts, their
-// photograph and the title and description each one gives.
+// photograph and the description each one gives.
 import { Picture } from "astro:assets";
 import { business, couplesByPhone, fullHours, path, studio, type StudioSlug } from "../business";
 import Base from "../layouts/Base.astro";
@@ -16,17 +16,18 @@ import StudioPanel from "./StudioPanel.astro";
 
 interface Props {
   studio: StudioSlug;
-  title: string;
   description: string;
 }
 
-const { studio: slug, title, description } = Astro.props;
+const { studio: slug, description } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, bookingUrl, rooms } = location;
 const { phone, policies, practitioners } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const secondRoom = secondRooms[slug];
 const roomCount = count(rooms, "room");
+const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
+const couples = couplesByPhone(slug);
 const others = business.locations.filter((l) => l.slug !== slug);
 ---
 
@@ -48,12 +49,12 @@ const others = business.locations.filter((l) => l.slug !== slug);
   </section>
 
   {
-    couplesByPhone(slug) && (
+    (secondRoom || couples) && (
       <section class="pair rooms">
         <div>
           <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
           <p>
-            <CouplesByPhone studio={slug} />
+            {couples ? <CouplesByPhone studio={slug} /> : `Our ${name} studio has ${roomCount}.`}
           </p>
         </div>
         {secondRoom && (

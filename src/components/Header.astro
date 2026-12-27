@@ -1,11 +1,10 @@
 ---
-import { business, canonicalUrl, path, studio, type StudioSlug } from "../business";
+import { business, canonicalUrl, path } from "../business";
 
 // The main navigation. Add a page here in the same pull request as the page.
 // /services goes last, once it exists.
-const studios: StudioSlug[] = ["farmingdale", "wantagh"];
 const links: { href: string; label: string }[] = [
-  ...studios.map((slug) => ({ href: path(slug), label: studio(slug).name })),
+  ...business.locations.map((l) => ({ href: path(l.slug), label: l.name })),
 ];
 
 const here = canonicalUrl(Astro.url.pathname);
@@ -51,6 +50,11 @@ const here = canonicalUrl(Astro.url.pathname);
     align-items: center;
     justify-content: center;
     column-gap: var(--space-lg);
+  }
+
+  /* A link too many for the window goes to a second line, never off the side. */
+  nav {
+    flex-wrap: wrap;
   }
 
   /* On a phone the links have a row to themselves, with the phone number beneath. */

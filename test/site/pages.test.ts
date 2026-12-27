@@ -3,8 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { addressLine, business, DAYS, servicesAt } from "../../src/business";
-import { dayName } from "../../src/words";
+import { addressLine, business, DAYS, servicesAt, studio } from "../../src/business";
+import { dayName, hoursRows } from "../../src/words";
 
 const dist = join(import.meta.dirname, "../../dist");
 const origin = "https://wellkneadedmassageli.com";
@@ -222,10 +222,10 @@ describe("the home page", () => {
   });
 
   it("gives the area served in Wantagh's panel only", () => {
-    const area = business.locations.find((l) => l.slug === "wantagh")!.areaServed;
-    expect(area).toBeTruthy();
+    const area = studio("wantagh").areaServed;
+    expect(area).toBeDefined();
     expect(panel("Wantagh").textContent).toContain(area);
-    expect(panel("Farmingdale").textContent).not.toContain("South Shore");
+    expect(panel("Farmingdale").textContent).not.toContain(area);
   });
 
   it("describes the therapists as the facts do", () => {
@@ -300,7 +300,11 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(text("main")).toContain(l.opened);
     for (const sentence of l.parking) expect(text("main")).toContain(sentence);
     if (l.areaServed) expect(text("main")).toContain(l.areaServed);
-    else expect(text("main")).not.toContain("South Shore");
+    else {
+      const area = studio("wantagh").areaServed;
+      expect(area).toBeDefined();
+      expect(text("main")).not.toContain(area);
+    }
   });
 
   it("shows its own rooms only, each named in its alt text, the first at once", () => {
@@ -314,7 +318,7 @@ describe.each(business.locations)("the $name page", (l) => {
     }
   });
 
-  it("links to the other studio by a short name that keeps to one line", () => {
+  it("links to the other studio by its short name, with the standalone link class", () => {
     const link = [...doc.querySelectorAll("main a")].find((a) => a.getAttribute("href") === `/${other.slug}`);
     expect(clean(link!)).toBe(`See our ${other.name} studio`);
     expect(link!.classList.contains("link")).toBe(true);
@@ -333,23 +337,19 @@ describe.each(business.locations)("the $name page", (l) => {
     for (const p of sentences) expect(p.querySelector("a")?.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
   });
 
-  it("has a table of all seven days, with the right one closed", () => {
+  it("has a table of all seven days, with this studio's hours", () => {
     const rows = [...doc.querySelectorAll("main table tr")];
     expect(rows.map((r) => clean(r.querySelector('th[scope="row"]')))).toEqual(DAYS.map(dayName));
-    const closed = rows.filter((r) => clean(r.querySelector("td")) === "Closed");
-    const expected = DAYS.filter((day) => l.hours![day] === "closed").map(dayName);
-    expect(expected.length).toBe(1);
-    expect(closed.map((r) => clean(r.querySelector("th")))).toEqual(expected);
+    const expected = hoursRows(l);
+    expect(expected).toHaveLength(DAYS.length);
+    const cells = rows.map((r) => ({ day: clean(r.querySelector("th")), label: clean(r.querySelector("td")) }));
+    expect(cells).toEqual(expected);
     const label = doc.querySelector("main table")!.getAttribute("aria-labelledby")!;
     expect(doc.getElementById(label)?.textContent).toBe("Hours");
   });
 
   it("answers the policy questions in the facts' words", () => {
     for (const answer of Object.values(business.policies)) expect(text("main")).toContain(answer);
-  });
-
-  it("links to the other studio's page", () => {
-    expect(hrefs("main a")).toContain(`/${other.slug}`);
   });
 
   it("marks its own link in the header as the current page, and no other", () => {
@@ -359,6 +359,9 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("has structured data whose address and phone are also on the page", () => {
     const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(ld.name).toBe(l.displayName);
+    expect(ld.address.streetAddress).toBe(l.streetAddress);
+    expect(ld.address.postalCode).toBe(l.postalCode);
     expect(text("body")).toContain(ld.address.streetAddress);
     expect(ld.address.addressCountry).toBe(l.country);
     expect(ld.telephone).toBe(business.phone.e164);
