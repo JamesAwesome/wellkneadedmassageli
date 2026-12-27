@@ -1,24 +1,36 @@
 ---
-import { business } from "../business";
+import { business, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import BookingPreference from "../components/BookingPreference.astro";
 import ServiceSection from "../components/ServiceSection.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
 import { servicesListLd } from "../structured-data";
-import { byPhone, count, list } from "../words";
+import { count, list, massageTypes, townsOf } from "../words";
 
-const { locations, name, practitioners } = business;
+// The services the description names, all offered at every studio. With the
+// towns and the phone, more would pass 160 characters.
+const headline: readonly ServiceId[] = [
+  "swedish",
+  "deep-tissue",
+  "hot-stone",
+  "lymphatic-drainage",
+  "prenatal",
+  "buccal",
+];
+
+const { locations, name, phone, practitioners } = business;
+const where = townsOf(locations.map((l) => l.slug));
 const services = await getServices();
 const towns = list(locations.map((l) => l.name));
 ---
 
 <Base
-  title="Massage Services & What to Expect | Well Kneaded Massage LI"
-  description={`What each massage service at ${name} is, whether our ${towns} studios offer it, and how to book it online or ${byPhone}.`}
+  title={`Massage Services: ${locations.map((l) => l.locality).join(" & ")} | ${name}`}
+  description={`${massageTypes(services.filter((s) => headline.includes(s.id)))} in ${where}. Book online or call ${phone.display}.`}
   jsonLd={servicesListLd(services)}
 >
-  <h1>Massage services</h1>
+  <h1>Massage services in {where}</h1>
   <p>
     Our {practitioners} work at {count(locations.length, "Long Island studio")}, in {towns}, and each service below says
     where it is offered. <BookingPreference />

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
 import { addressLine, business, DAYS, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
 import { dayName, hoursRows } from "../../src/words";
-import { dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
+import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
 
 const indexable = htmlFiles.filter((f) => f !== "404.html");
 const paths = htmlFiles.map(urlPath);
@@ -257,6 +257,11 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
   it("names only built pages of this site in its structured data", () => {
     for (const [key, value] of jsonLd(doc).flatMap(entriesOf)) {
       if (typeof value !== "string" || !URL.canParse(value) || new URL(value).origin !== origin) continue;
+      if (key === "image" || key === "logo") {
+        expect(existsSync(join(dist, new URL(value).pathname)), value).toBe(true);
+        expect(value, "a resized image's address changes with the build").not.toContain("/_astro/");
+        continue;
+      }
       // An @id's fragment names a thing, not a place on the page.
       expectBuilt(new URL(value), `${file}, ${key}`, { anchor: key !== "@id" });
     }
@@ -321,6 +326,15 @@ describe.each(indexable)("%s", (file) => {
     expect(hrefs).toContain(`tel:${business.phone.e164}`);
   });
 
+  it("links each studio's name in the footer to its page", () => {
+    const links = [...doc.querySelectorAll("footer .studio a")];
+    expect(links.map((a) => [clean(a), a.getAttribute("href")])).toEqual(
+      business.locations.map((l) => [l.displayName, `/${l.slug}`]),
+    );
+    const current = links.filter((a) => a.hasAttribute("aria-current")).map((a) => a.getAttribute("href"));
+    expect(current).toEqual(business.locations.map((l) => `/${l.slug}`).filter((href) => href === urlPath(file)));
+  });
+
   it("has a share image that is in the build", () => {
     const image = new URL(doc.querySelector('meta[property="og:image"]')!.getAttribute("content")!);
     expect(image.origin).toBe(origin);
@@ -377,6 +391,16 @@ describe("the home page", () => {
   const panel = (town: string) =>
     [...doc.querySelectorAll("main .panel")].find((p) => p.querySelector("h2")?.textContent === town)!;
 
+  it("links each studio's panel to its page, after the booking button", () => {
+    for (const l of business.locations) {
+      const links = [...panel(l.name).querySelectorAll(".actions a")];
+      expect(links.map((a) => [clean(a), a.getAttribute("href")])).toEqual([
+        [`Book ${l.name}`, l.bookingUrl],
+        [`${l.name} hours and parking`, `/${l.slug}`],
+      ]);
+    }
+  });
+
   it("offers couples massage by phone in Farmingdale's panel, and not in Wantagh's", () => {
     const couples = business.services.find((s) => s.id === "couples-massage")!.name.toLowerCase();
     const farmingdale = panel("Farmingdale");
@@ -430,7 +454,6 @@ describe("the home page", () => {
 describe.each(business.locations)("the $name page", (l) => {
   const doc = load(`${l.slug}.html`);
   const other = business.locations.find((o) => o.slug !== l.slug)!;
-  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
   const text = (selector: string) => clean(doc.querySelector(selector));
   const hrefs = (selector: string) => [...doc.querySelectorAll(selector)].map((a) => a.getAttribute("href"));
 
@@ -483,15 +506,58 @@ describe.each(business.locations)("the $name page", (l) => {
   });
 
   it("links to the other studio by its short name, with the standalone link class", () => {
-    const link = [...doc.querySelectorAll("main a")].find((a) => a.getAttribute("href") === `/${other.slug}`);
+    const link = [...doc.querySelectorAll("main .closing a")].find((a) => a.getAttribute("href") === `/${other.slug}`);
     expect(clean(link!)).toBe(`See our ${other.name} studio`);
     expect(link!.classList.contains("link")).toBe(true);
   });
 
   it("lists exactly the services offered there", () => {
-    const names = [...doc.querySelectorAll("main .run-in li")].map(clean);
+    const names = [...doc.querySelectorAll("main li a")].map(clean);
     expect(names).toEqual(servicesAt(l.slug).map((s) => s.name));
-    if (l.slug === "wantagh") expect(text("main")).not.toMatch(/sports|couples/i);
+  });
+
+  it("describes each service it lists in the words of its summary", () => {
+    for (const li of doc.querySelectorAll("main li")) {
+      const s = business.services.find((x) => x.name === clean(li.querySelector("a")))!;
+      const file = readFileSync(join(import.meta.dirname, `../../src/content/services/${s.id}.md`), "utf8");
+      expect(clean(li.querySelector("p"))).toBe(file.match(/^summary: "(.*)"$/m)![1]);
+    }
+  });
+
+  it("links to all the services after its own", () => {
+    const section = doc.querySelector("main li")!.closest("section")!;
+    expect([...section.querySelectorAll("a")].at(-1)!.getAttribute("href")).toBe("/services");
+  });
+
+  it("says which services only one studio offers, and sends Wantagh's readers to it for them", () => {
+    const only = "Pre-Sports Massage, Post-Sports Massage and Couples Massage are offered";
+    const sentences = [...doc.querySelectorAll("main p")].filter((p) => clean(p).startsWith(only));
+    expect(sentences.map(clean)).toEqual([
+      l.slug === "farmingdale" ? `${only} in Farmingdale only.` : `${only} at our Farmingdale studio.`,
+    ]);
+    if (l.slug === "farmingdale") return;
+    expect(sentences[0].querySelector("a")?.getAttribute("href")).toBe("/farmingdale");
+    // Nothing else on the page suggests that they are offered here.
+    expect(text("main").replace(clean(sentences[0]), "")).not.toMatch(/sports massage|couples/i);
+  });
+
+  it("heads its couples massage section with the town, and links to the couples page", () => {
+    const heading = [...doc.querySelectorAll("main h2")].find((h) => /couples/i.test(clean(h)));
+    const offered = servicesAt(l.slug).some((s) => s.id === "couples-massage");
+    expect(clean(heading)).toBe(offered ? `Couples massage in ${l.locality}` : "");
+    if (offered) {
+      const links = [...heading!.parentElement!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+      expect(links).toEqual([`tel:${business.phone.e164}`, "/services/couples-massage"]);
+    }
+  });
+
+  it("describes itself by services offered there, its address and its phone", () => {
+    const description = doc.querySelector('meta[name="description"]')!.getAttribute("content")!;
+    expect(description).toBe(
+      l.slug === "farmingdale"
+        ? "Swedish, deep tissue, hot stone, prenatal and couples massage at 337 Main Street, Suites 403 + 404, Farmingdale, NY 11735. Book online or call (516) 749-8219."
+        : "Swedish, deep tissue, hot stone and prenatal massage at 3001 Merrick Road, Suite 102, Wantagh, NY 11793. Book online or call (516) 749-8219.",
+    );
   });
 
   it("gives couples massage by phone where it is offered", () => {
@@ -547,10 +613,10 @@ it.each(["services.html", ...business.locations.map((l) => `${l.slug}.html`)])("
 
 describe("the service lists", () => {
   it.each(["index.html", ...business.locations.map((l) => `${l.slug}.html`)])("%s links every name it lists", (file) => {
-    const items = [...load(file).querySelectorAll("main .run-in li")];
+    const items = [...load(file).querySelectorAll("main li")];
     expect(items.length).toBeGreaterThan(0);
     for (const li of items) {
-      const service = business.services.find((s) => s.name === li.textContent?.trim())!;
+      const service = business.services.find((s) => s.name === clean(li.querySelector("a")))!;
       const own = existsSync(join(dist, `services/${service.id}.html`));
       expect(li.querySelector("a")?.getAttribute("href")).toBe(servicePath(service, own));
     }
@@ -562,11 +628,14 @@ describe("the services page", () => {
   const page = () => load("services.html");
   const ids = business.services.map((s) => s.id);
 
-  it("has its title and h1", () => {
+  it("names both towns in its title, h1 and description, and the main services in the last", () => {
     expect(page().querySelector("title")?.textContent).toBe(
-      "Massage Services & What to Expect | Well Kneaded Massage LI",
+      "Massage Services: Farmingdale & Wantagh | Well Kneaded Massage LI",
     );
-    expect(page().querySelector("h1")?.textContent).toBe("Massage services");
+    expect(page().querySelector("h1")?.textContent).toBe("Massage services in Farmingdale and Wantagh, NY");
+    expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+      "Swedish, deep tissue, hot stone, prenatal and buccal massage and manual lymphatic drainage in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219.",
+    );
   });
 
   it("has one h2 for each service, in the order of the facts, each an anchor", () => {
@@ -600,7 +669,6 @@ describe.each(business.services)("service $id", (s) => {
   // Its section on /services, and its own page where it has one.
   const scopes = () => (own ? [section(), load(ownFile).querySelector("main")!] : [section()]);
   const hrefs = (scope: Element) => [...scope.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
 
   it("offers the right way to book and no other", () => {
     for (const scope of scopes()) {
@@ -671,6 +739,24 @@ describe.each(business.services)("service $id", (s) => {
     const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
     expect(ld).toMatchObject({ "@type": "Service", name: s.name, url: `${origin}/services/${s.id}` });
   });
+
+  it.runIf(own)("names on its own page, in the title too, the towns that offer it and no other", () => {
+    const title = clean(load(ownFile).querySelector("title"));
+    for (const l of business.locations) expect(title.includes(l.locality), title).toBe(s.studios.includes(l.slug));
+  });
+
+  it.runIf(own)("gives on its own page the address, hours and parking of each studio that offers it", () => {
+    const heading = [...load(ownFile).querySelectorAll("main h2")].find((h) => clean(h) === "Address, hours and parking");
+    const items = [...heading!.closest("section")!.querySelectorAll("li")];
+    const hours = {
+      farmingdale: "By appointment, Tuesday to Sunday. Closed Monday.",
+      wantagh: "By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday.",
+    };
+    expect(items.map((li) => [...li.children].map(clean))).toEqual(
+      s.studios.map(studio).map((l) => [l.displayName, addressLine(l), hours[l.slug], l.parking.join(" ")]),
+    );
+    expect(items.map((li) => li.querySelector("a")?.getAttribute("href"))).toEqual(s.studios.map((slug) => `/${slug}`));
+  });
 });
 
 it("gives exactly the two services their own page", () => {
@@ -683,9 +769,18 @@ it("gives exactly the two services their own page", () => {
 describe("the two service pages", () => {
   const h1 = (file: string) => load(file).querySelector("h1")?.textContent;
 
-  it("name the town where one studio offers the service, and Long Island where both do", () => {
-    expect(h1("services/couples-massage.html")).toBe("Couples massage in Farmingdale");
-    expect(h1("services/lymphatic-drainage.html")).toBe("Manual lymphatic drainage on Long Island");
+  it("name every town that offers the service in the h1", () => {
+    expect(h1("services/couples-massage.html")).toBe("Couples massage in Farmingdale, NY");
+    expect(h1("services/lymphatic-drainage.html")).toBe("Manual lymphatic drainage in Farmingdale and Wantagh, NY");
+  });
+
+  it("link the kinds of massage that couples may choose to their descriptions", () => {
+    const links = [...load("services/couples-massage.html").querySelectorAll("main .prose p a")];
+    expect(links.map((a) => [clean(a), a.getAttribute("href")])).toEqual([
+      ["our massage services", "/services"],
+      ["Swedish massage", "/services#swedish"],
+      ["deep tissue massage", "/services#deep-tissue"],
+    ]);
   });
 
   it("say that couples share one room, here and wherever couples massage is mentioned", () => {
@@ -714,7 +809,6 @@ describe("the two service pages", () => {
 
 describe("table-talk-society.html", () => {
   const doc = load("table-talk-society.html");
-  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
 
   it("lists each event by name, with its schedule where it has one, and nothing else", () => {
     const items = [...doc.querySelectorAll("main li")].map((li) => [...li.children].map(clean));

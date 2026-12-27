@@ -2,20 +2,36 @@
 // format of llmstxt.org. Generated from the facts, never typed by hand.
 import { addressLine, business, canonicalUrl, path, studio, tableTalkSociety, type Location } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { byPhone } from "./words";
+import { byPhone, count, hoursSummary, list, sentenceCase } from "./words";
 
 const link = (name: string, url: string) => `- [${name}](${url})`;
 
 function studioLine(l: Location): string {
   const address = `${addressLine(l)} (inside ${l.inside})`;
-  return `${link(l.displayName, canonicalUrl(path(l.slug)))}: ${address}. Phone ${business.phone.display}. Book online: ${l.bookingUrl}`;
+  return [
+    `${link(l.displayName, canonicalUrl(path(l.slug)))}: ${address}.`,
+    `${sentenceCase(count(l.rooms, "room"))}.`,
+    hoursSummary(l),
+    `Parking: ${l.parking.join(" ")}`,
+    `Phone ${business.phone.display}.`,
+    `Book online: ${l.bookingUrl}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** How to book a service, for the end of "Offered in Farmingdale; ". */
+function howToBook({ booking, callFirst }: ServiceEntry): string {
+  const { display } = business.phone;
+  if (booking === "phone") return `book ${byPhone}, ${display}.`;
+  if (!callFirst) return "book online.";
+  return `book the standard service online. ${sentenceCase(callFirst)} should call ${display} first.`;
 }
 
 function serviceLine(entry: ServiceEntry): string {
-  const towns = entry.studios.map((slug) => studio(slug).locality).join(" and ");
-  const booking = entry.booking === "online" ? "book online" : `book ${byPhone}, ${business.phone.display}`;
+  const towns = list(entry.studios.map((slug) => studio(slug).locality));
   // The summary carries the service's restriction, word for word; a test holds it to that.
-  return `${link(entry.name, serviceUrl(entry))}: ${entry.prose.summary} Offered in ${towns}; ${booking}.`;
+  return `${link(entry.name, serviceUrl(entry))}: ${entry.prose.summary} Offered in ${towns}; ${howToBook(entry)}`;
 }
 
 export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
@@ -33,6 +49,10 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "## Services",
     "",
     ...entries.map(serviceLine),
+    "",
+    "## Policies",
+    "",
+    ...Object.values(business.policies).map((policy) => `- ${policy}`),
     "",
     "## Other",
     "",

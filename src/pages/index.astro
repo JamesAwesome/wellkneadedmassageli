@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/logo-hands.jpg";
-import { business, servicesOnlyAt } from "../business";
+import { business } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import CouplesByPhone from "../components/CouplesByPhone.astro";
 import ServiceList from "../components/ServiceList.astro";
@@ -10,7 +10,7 @@ import Base from "../layouts/Base.astro";
 import { photographs } from "../photographs";
 import { getServices } from "../services";
 import { organizationLd } from "../structured-data";
-import { count, list } from "../words";
+import { count, list, offeredOnlyAt } from "../words";
 
 const { tagline, phone, practitioners, locations } = business;
 // The tagline's last word carries the accent.
@@ -21,9 +21,7 @@ const description = `Massage therapy at ${count(locations.length, "Long Island s
 
 const services = await getServices();
 
-const oneStudioOnly = locations
-  .map(({ slug, name }) => ({ name, only: servicesOnlyAt(slug).map((s) => s.name) }))
-  .filter(({ only }) => only.length > 0);
+const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((sentence) => sentence !== undefined);
 ---
 
 <Base
@@ -64,13 +62,7 @@ const oneStudioOnly = locations
   <section class="services">
     <h2>Massage services</h2>
     <ServiceList services={services} />
-    {
-      oneStudioOnly.map(({ name, only }) => (
-        <p>
-          {list(only)} {only.length === 1 ? "is" : "are"} offered in {name} only.
-        </p>
-      ))
-    }
+    {oneStudioOnly.map((sentence) => <p>{sentence}</p>)}
   </section>
 </Base>
 

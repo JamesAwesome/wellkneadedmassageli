@@ -9,6 +9,7 @@ import {
   path,
   servicePath,
   servicesAt,
+  servicesMissingAt,
   servicesOnlyAt,
   studio,
   tableTalkSociety,
@@ -132,11 +133,19 @@ describe("services and hours", () => {
   it("lists what one studio offers and the other does not", () => {
     expect(servicesOnlyAt("farmingdale").map((s) => s.id)).toEqual(["pre-sports", "post-sports", "couples-massage"]);
     expect(servicesOnlyAt("wantagh")).toEqual([]);
+    expect(servicesMissingAt("wantagh", "farmingdale")).toEqual(servicesOnlyAt("farmingdale"));
+    expect(servicesMissingAt("farmingdale", "wantagh")).toEqual([]);
   });
 
   it("says who lymphatic drainage and prenatal massage are not for", () => {
     for (const id of ["lymphatic-drainage", "prenatal"] as const)
       expect(business.services.find((s) => s.id === id)!.restriction).toBeTruthy();
+  });
+
+  it("names who should call first in the words of the restriction", () => {
+    const callFirst = business.services.filter((s) => s.callFirst);
+    expect(callFirst.map((s) => s.id)).toEqual(["lymphatic-drainage"]);
+    for (const s of callFirst) expect(s.restriction).toContain(s.callFirst);
   });
 
   const words = { Closed: "closed", "By appointment": "by-appointment" };

@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { business, DAYS, studio } from "../../src/business";
-import { byPhone, count, dayName, hoursOrBooking, hoursRows, list, phoneLabel, sentenceCase } from "../../src/words";
+import {
+  byPhone,
+  count,
+  dayName,
+  hoursOrBooking,
+  hoursRows,
+  hoursSummary,
+  list,
+  massageTypes,
+  offeredOnlyAt,
+  phoneLabel,
+  sentenceCase,
+  townsOf,
+} from "../../src/words";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -25,7 +38,8 @@ describe("list", () => {
 });
 
 describe("sentenceCase", () => {
-  it("keeps only the first capital", () => {
+  it("capitalises the first letter and no other", () => {
+    expect(sentenceCase("two rooms")).toBe("Two rooms");
     expect(sentenceCase("Manual Lymphatic Drainage")).toBe("Manual lymphatic drainage");
   });
 });
@@ -34,6 +48,37 @@ describe("the phone's words", () => {
   it("say that the number takes calls and texts", () => {
     expect(phoneLabel).toBe("Call or text (516) 749-8219");
     expect(byPhone).toBe("by phone or text");
+  });
+});
+
+describe("townsOf", () => {
+  it("names the towns and their state", () => {
+    expect(townsOf(["farmingdale"])).toBe("Farmingdale, NY");
+    expect(townsOf(["farmingdale", "wantagh"])).toBe("Farmingdale and Wantagh, NY");
+  });
+});
+
+describe("massageTypes", () => {
+  const of = (...ids: string[]) => massageTypes(business.services.filter((s) => ids.includes(s.id)));
+
+  it("says massage once, after the kinds of it", () => {
+    expect(of("swedish")).toBe("Swedish massage");
+    expect(of("swedish", "deep-tissue", "couples-massage")).toBe("Swedish, deep tissue and couples massage");
+  });
+
+  it("puts a service that is not named as a massage last", () => {
+    expect(of("swedish", "lymphatic-drainage", "prenatal")).toBe(
+      "Swedish and prenatal massage and manual lymphatic drainage",
+    );
+  });
+});
+
+describe("offeredOnlyAt", () => {
+  it("names what one studio offers and the other does not", () => {
+    expect(offeredOnlyAt("farmingdale")).toBe(
+      "Pre-Sports Massage, Post-Sports Massage and Couples Massage are offered in Farmingdale only.",
+    );
+    expect(offeredOnlyAt("wantagh")).toBeUndefined();
   });
 });
 
@@ -71,6 +116,42 @@ describe("hoursRows", () => {
   it("gives nothing when a day or all hours are unknown", () => {
     expect(hoursRows({ ...wantagh, hours: { ...wantagh.hours, friday: undefined } })).toBeUndefined();
     expect(hoursRows({ ...wantagh, hours: undefined })).toBeUndefined();
+  });
+});
+
+describe("hoursSummary", () => {
+  const wantagh = studio("wantagh");
+  const open = { opens: "09:00", closes: "17:00" };
+
+  it("puts each studio's week in a line", () => {
+    expect(hoursSummary(studio("farmingdale"))).toBe("By appointment, Tuesday to Sunday. Closed Monday.");
+    expect(hoursSummary(wantagh)).toBe(
+      "By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday.",
+    );
+  });
+
+  it("groups the days of a mixed week, and names two in a row one by one", () => {
+    const hours = {
+      monday: "closed",
+      tuesday: open,
+      wednesday: open,
+      thursday: open,
+      friday: "by-appointment",
+      saturday: "by-appointment",
+      sunday: "closed",
+    } as const;
+    expect(hoursSummary({ ...wantagh, hours })).toBe(
+      "9am to 5pm, Tuesday to Thursday. By appointment, Friday and Saturday. Closed Monday and Sunday.",
+    );
+  });
+
+  it("says every day where all seven are the same", () => {
+    const hours = Object.fromEntries(DAYS.map((day) => [day, "by-appointment" as const]));
+    expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment, every day.");
+  });
+
+  it("gives nothing when a day is unknown", () => {
+    expect(hoursSummary({ ...wantagh, hours: { ...wantagh.hours, friday: undefined } })).toBeUndefined();
   });
 });
 

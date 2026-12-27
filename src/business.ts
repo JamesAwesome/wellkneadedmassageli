@@ -45,6 +45,7 @@ export interface Service {
   studios: readonly StudioSlug[]; // at least one
   booking: "online" | "phone";
   restriction?: string; // who it is not for, in one sentence
+  callFirst?: string; // who the restriction asks to call, in its own words
 }
 
 export const DAYS: readonly Day[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -62,6 +63,7 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     restriction: "The standard service is not for post-operative clients. Please call first.",
+    callFirst: "post-operative clients",
   },
   {
     id: "prenatal",
@@ -184,6 +186,11 @@ export function fullHours(l: Location): Record<Day, DayHours> | undefined {
 
 export function servicesAt(slug: StudioSlug): readonly Service[] {
   return services.filter((s) => s.studios.includes(slug));
+}
+
+/** What the other studio offers and this one does not. */
+export function servicesMissingAt(slug: StudioSlug, other: StudioSlug): readonly Service[] {
+  return servicesAt(other).filter((s) => !s.studios.includes(slug));
 }
 
 /** What this studio offers and no other studio does. */

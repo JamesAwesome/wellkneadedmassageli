@@ -1,38 +1,56 @@
 ---
-// The whole of a studio's page. The two pages differ only in their facts, their
-// photograph and the description each one gives.
-import { business, couplesByPhone, path, studio, type StudioSlug } from "../business";
+// The whole of a studio's page. The two pages differ only in their facts and
+// their photographs.
+import {
+  addressLine,
+  business,
+  couplesByPhone,
+  path,
+  servicesMissingAt,
+  studio,
+  type ServiceId,
+  type StudioSlug,
+} from "../business";
 import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { count, hoursOrBooking, phoneLabel } from "../words";
+import { count, hoursOrBooking, list, massageTypes, offeredOnlyAt, phoneLabel, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import Hours from "./Hours.astro";
 import SecondRoom from "./SecondRoom.astro";
-import ServiceList from "./ServiceList.astro";
+import ServiceSummaries from "./ServiceSummaries.astro";
 import StudioPanel from "./StudioPanel.astro";
 
 interface Props {
   studio: StudioSlug;
-  description: string;
 }
 
-const { studio: slug, description } = Astro.props;
+// The services the description names, where the studio offers them. With the
+// address and the phone, more would pass 160 characters.
+const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "hot-stone", "prenatal", "couples-massage"];
+
+const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
 const { phone, policies, practitioners } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
+const inDescription = massageTypes(services.filter((s) => headline.includes(s.id)));
+const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
 const roomCount = count(rooms, "room");
 const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
 const hours = hoursOrBooking(location);
 const couples = couplesByPhone(slug);
+const couplesPath = services.find((s) => s.id === couples?.id)?.path;
 const others = business.locations.filter((l) => l.slug !== slug);
+const elsewhere = others
+  .map((l) => ({ l, missing: servicesMissingAt(slug, l.slug).map((s) => s.name) }))
+  .filter(({ missing }) => missing.length > 0);
 ---
 
-<Base title={title} description={description} jsonLd={studioLd(slug)}>
+<Base title={title} description={description} jsonLd={studioLd(slug, services)}>
   <h1>Massage therapy in {locality}, {region}</h1>
   <p>Book a massage with the {practitioners} at {displayName}.</p>
   <div class="actions">
@@ -46,18 +64,33 @@ const others = business.locations.filter((l) => l.slug !== slug);
 
   <section>
     <h2>Massage services in {name}</h2>
-    <ServiceList services={services} />
+    <ServiceSummaries services={services} />
+    {offeredOnlyAt(slug) && <p>{offeredOnlyAt(slug)}</p>}
+    {
+      elsewhere.map(({ l, missing }) => (
+        <p>
+          {list(missing)} {missing.length === 1 ? "is" : "are"} offered at{" "}
+          <a href={path(l.slug)}>our {l.name} studio</a>.
+        </p>
+      ))
+    }
+    <a class="link" href={path("services")}>See all massage services</a>
   </section>
 
   {
     (secondRooms[slug] || couples) && (
       <SecondRoom studio={slug}>
-        <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
+        <h2>{couples ? `${sentenceCase(couples.name)} in ${locality}` : sentenceCase(roomCount)}</h2>
         <p>
           Our {name} studio has {roomCount}
           {couples && partition && " with a partition between them, which opens for a couples massage"}.{" "}
           <CouplesByPhone studio={slug} intro={!partition} />
         </p>
+        {couples && (
+          <a class="link" href={couplesPath}>
+            More about {couples.name.toLowerCase()}
+          </a>
+        )}
       </SecondRoom>
     )
   }

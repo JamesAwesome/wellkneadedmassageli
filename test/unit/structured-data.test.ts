@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the builders return plain objects, read freely here */
 import { describe, expect, it } from "vitest";
-import { business, studio, type Location, type ServiceId } from "../../src/business";
+import { business, servicesAt, studio, type Location, type ServiceId, type StudioSlug } from "../../src/business";
 import { joinServices, type ServiceEntry } from "../../src/services";
 import {
   ORG_ID,
@@ -19,13 +19,47 @@ function joinedFixture(id: ServiceId): ServiceEntry {
     id: s.id,
     title: "t".repeat(20),
     description: "d".repeat(60),
-    summary: "s",
+    summary: `Summary of ${s.id}.`,
     ownPage: ownPages.includes(s.id),
   }));
   const found = joinServices(business.services, prose).find((s) => s.id === id);
   if (!found) throw new Error(`no service: ${id}`);
   return found;
 }
+
+const at = (slug: StudioSlug) => servicesAt(slug).map((s) => joinedFixture(s.id));
+
+const farmingdaleNode = {
+  "@type": "HealthAndBeautyBusiness",
+  "@id": "https://wellkneadedmassageli.com/farmingdale#studio",
+  name: "Well Kneaded Massage Farmingdale",
+  url: "https://wellkneadedmassageli.com/farmingdale",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "337 Main Street, Suites 403 + 404",
+    addressLocality: "Farmingdale",
+    addressRegion: "NY",
+    postalCode: "11735",
+    addressCountry: "US",
+  },
+  telephone: "+15167498219",
+};
+
+const wantaghNode = {
+  "@type": "HealthAndBeautyBusiness",
+  "@id": "https://wellkneadedmassageli.com/wantagh#studio",
+  name: "Well Kneaded Massage Wantagh",
+  url: "https://wellkneadedmassageli.com/wantagh",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "3001 Merrick Road, Suite 102",
+    addressLocality: "Wantagh",
+    addressRegion: "NY",
+    postalCode: "11793",
+    addressCountry: "US",
+  },
+  telephone: "+15167498219",
+};
 
 describe("organizationLd", () => {
   it("names the practice, its phone and its social profiles", () => {
@@ -36,21 +70,12 @@ describe("organizationLd", () => {
       "@id": ORG_ID,
       name: "Well Kneaded Massage LI",
       url: "https://wellkneadedmassageli.com/",
+      logo: "https://wellkneadedmassageli.com/logo.jpg",
       telephone: "+15167498219",
       sameAs: ["https://facebook.com/108946857553568", "https://instagram.com/well.kneaded.massage.li"],
       subOrganization: [
-        {
-          "@type": "HealthAndBeautyBusiness",
-          "@id": "https://wellkneadedmassageli.com/farmingdale#studio",
-          name: "Well Kneaded Massage Farmingdale",
-          url: "https://wellkneadedmassageli.com/farmingdale",
-        },
-        {
-          "@type": "HealthAndBeautyBusiness",
-          "@id": "https://wellkneadedmassageli.com/wantagh#studio",
-          name: "Well Kneaded Massage Wantagh",
-          url: "https://wellkneadedmassageli.com/wantagh",
-        },
+        { ...farmingdaleNode, image: "https://wellkneadedmassageli.com/studio-farmingdale.jpg" },
+        { ...wantaghNode, image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" },
       ],
     });
   });
@@ -58,7 +83,7 @@ describe("organizationLd", () => {
 
 describe("studioLd", () => {
   it("marks each studio up as its own business under the organisation", () => {
-    const f = studioLd("farmingdale") as any;
+    const f = studioLd("farmingdale", at("farmingdale")) as any;
     expect(f["@type"]).toBe("HealthAndBeautyBusiness");
     expect(f.name).toBe("Well Kneaded Massage Farmingdale");
     expect(f.parentOrganization["@id"]).toBe(ORG_ID);
@@ -68,7 +93,7 @@ describe("studioLd", () => {
   });
 
   it("gives a studio its id, postal address and booking action", () => {
-    expect(studioLd("wantagh")).toMatchObject({
+    expect(studioLd("wantagh", at("wantagh"))).toMatchObject({
       "@context": "https://schema.org",
       "@id": "https://wellkneadedmassageli.com/wantagh#studio",
       address: {
@@ -87,8 +112,21 @@ describe("studioLd", () => {
     expect(studioId("wantagh")).toBe("https://wellkneadedmassageli.com/wantagh#studio");
   });
 
+  it("gives a studio its photograph, at an address that outlives a build", () => {
+    expect(studioLd("wantagh", [])).toMatchObject({ image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" });
+  });
+
+  it("lists the studio's services, each as its own entry says, and no price", () => {
+    const { hasOfferCatalog } = studioLd("wantagh", at("wantagh")) as any;
+    expect(hasOfferCatalog["@type"]).toBe("OfferCatalog");
+    expect(hasOfferCatalog.name).toBe("Massage services in Wantagh");
+    const services = (servicesListLd(at("wantagh")) as any).itemListElement.map((e: any) => e.item);
+    expect(services).toHaveLength(7);
+    expect(hasOfferCatalog.itemListElement).toEqual(services.map((s: any) => ({ "@type": "Offer", itemOffered: s })));
+  });
+
   it("leaves hours out when they are by appointment", () => {
-    expect(studioLd("farmingdale")).not.toHaveProperty("openingHoursSpecification");
+    expect(studioLd("farmingdale", at("farmingdale"))).not.toHaveProperty("openingHoursSpecification");
   });
 });
 
@@ -127,16 +165,20 @@ describe("openingHoursLd", () => {
 });
 
 describe("serviceLd", () => {
-  it("names only the studios that offer a service", () => {
-    const couples = joinedFixture("couples-massage");
-    expect((serviceLd(couples) as any).provider).toEqual([{ "@id": studioId("farmingdale") }]);
+  it("describes only the studios that offer a service, in full", () => {
+    expect((serviceLd(joinedFixture("couples-massage")) as any).provider).toEqual([farmingdaleNode]);
   });
 
-  it("names every studio that offers a service", () => {
-    expect((serviceLd(joinedFixture("swedish")) as any).provider).toEqual([
-      { "@id": studioId("farmingdale") },
-      { "@id": studioId("wantagh") },
-    ]);
+  it("describes every studio that offers a service", () => {
+    expect((serviceLd(joinedFixture("swedish")) as any).provider).toEqual([farmingdaleNode, wantaghNode]);
+  });
+
+  it("says what a service is and which towns it is offered in", () => {
+    expect(serviceLd(joinedFixture("swedish"))).toMatchObject({
+      description: "Summary of swedish.",
+      areaServed: ["Farmingdale, NY", "Wantagh, NY"],
+    });
+    expect(serviceLd(joinedFixture("couples-massage"))).toMatchObject({ areaServed: ["Farmingdale, NY"] });
   });
 
   it("links a service with its own page to that page", () => {
@@ -161,13 +203,18 @@ describe("servicesListLd", () => {
     expect(ld.itemListElement.map((e: any) => e.position)).toEqual(entries.map((_, i) => i + 1));
     ld.itemListElement.forEach((e: any, i: number) => {
       expect(e["@type"]).toBe("ListItem");
-      expect({ "@context": "https://schema.org", ...e.item }).toEqual(serviceLd(entries[i]));
+      // The list names each studio by its id alone; a service's own page describes it.
+      expect(e.item.provider).toEqual(entries[i].studios.map((slug) => ({ "@id": studioId(slug) })));
+      expect({ ...(serviceLd(entries[i]) as any), provider: e.item.provider }).toEqual({
+        "@context": "https://schema.org",
+        ...e.item,
+      });
       expect(e.item).not.toHaveProperty("@context"); // the list's own covers it
     });
   });
 });
 
 it("never emits a URL ending in .html, a rating or a price", () => {
-  const all = JSON.stringify([organizationLd(), studioLd("wantagh"), servicesListLd([joinedFixture("swedish")])]);
+  const all = JSON.stringify([organizationLd(), studioLd("wantagh", at("wantagh")), servicesListLd([joinedFixture("swedish")])]);
   expect(all).not.toMatch(/\.html|aggregateRating|review|price/i);
 });

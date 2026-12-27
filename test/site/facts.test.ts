@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { addressLine, business, servicePath, studio, type Location } from "../../src/business";
+import { addressLine, business, servicePath, servicesAt, studio, type Location } from "../../src/business";
 import { schedules } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
 
@@ -111,12 +111,14 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
         },
         potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
       };
-      // A studio's own page says all of it; another page may say less, and nothing different.
-      const said = file === `${l.slug}.html` ? facts : Object.fromEntries(Object.entries(facts).filter(([k]) => k in node));
-      expect(node).toMatchObject({ name: facts.name, url: facts.url, ...said });
+      // Only a studio's own page is about booking there.
+      const { potentialAction, ...always } = facts;
+      expect(node).toMatchObject(always);
+      expect(node.potentialAction).toEqual(file === `${l.slug}.html` ? potentialAction : undefined);
     }
     const own = locations.find((l) => file === `${l.slug}.html`);
     if (own) expect(ofType("HealthAndBeautyBusiness").map((n) => n["@id"])).toEqual([idOf(own)]);
+    if (file === "index.html") expect(ofType("HealthAndBeautyBusiness").map((n) => n["@id"])).toEqual(locations.map(idOf));
   });
 
   it("gives no opening times: both studios work by appointment", () => {
@@ -135,9 +137,30 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
       expect(node.url).toBe(origin + servicePath(s, own));
       const providers = [node.provider].flat() as Node[];
       expect(providers.map((p) => p["@id"])).toEqual(s.studios.map((slug) => idOf(studio(slug))));
+      expect(node.areaServed).toEqual(s.studios.map((slug) => `${studio(slug).locality}, NY`));
+      // On its own page a service describes its studios, rather than pointing to them.
+      if (file.startsWith("services/")) expect(providers.map((p) => p.name)).toEqual(s.studios.map((slug) => studio(slug).displayName));
     }
     if (file === "services.html") expect(ofType("Service").map((n) => n.name)).toEqual(services.map((s) => s.name));
     if (file.startsWith("services/")) expect(ofType("Service").map((n) => n.url)).toEqual([origin + urlPath(file)]);
+    const own = locations.find((l) => file === `${l.slug}.html`);
+    if (own) expect(ofType("Service").map((n) => n.name)).toEqual(servicesAt(own.slug).map((s) => s.name));
+  });
+
+  it("offers a service and says nothing else of the offer", () => {
+    for (const node of ofType("Offer")) expect(Object.keys(node).sort()).toEqual(["@type", "itemOffered"]);
+  });
+
+  it("says nothing that the page does not", () => {
+    // Case aside: a heading has "Couples massage" where the facts have "Couples Massage".
+    const text = clean(doc.body).toLowerCase();
+    const visible = ["name", "description", "streetAddress", "addressLocality", "postalCode", "areaServed"];
+    for (const [key, value] of nodes.flatMap(Object.entries).filter(([key]) => visible.includes(key))) {
+      for (const words of [value].flat()) expect(text, key).toContain(String(words).toLowerCase());
+    }
+    for (const { sameAs = [] } of nodes) {
+      for (const url of sameAs as string[]) expect(doc.querySelector(`a[href="${url}"]`), url).not.toBeNull();
+    }
   });
 });
 

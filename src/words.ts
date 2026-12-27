@@ -1,5 +1,16 @@
 // Turns facts into the words a sentence needs.
-import { business, DAYS, fullHours, type Day, type DayHours, type Location } from "./business";
+import {
+  business,
+  DAYS,
+  fullHours,
+  servicesOnlyAt,
+  studio,
+  type Day,
+  type DayHours,
+  type Location,
+  type Service,
+  type StudioSlug,
+} from "./business";
 
 const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
@@ -13,9 +24,9 @@ export function list(names: readonly string[]): string {
   return new Intl.ListFormat("en-GB").format(names); // en-GB: no comma before "and"
 }
 
-/** "Couples Massage" as "Couples massage", for a heading. */
+/** "Couples Massage" as "Couples massage", for a heading; "two rooms" as "Two rooms". */
 export function sentenceCase(name: string): string {
-  return name[0] + name.slice(1).toLowerCase();
+  return name[0].toUpperCase() + name.slice(1).toLowerCase();
 }
 
 const { acceptsText, display } = business.phone;
@@ -25,6 +36,32 @@ export const phoneLabel = `${acceptsText ? "Call or text" : "Call"} ${display}`;
 
 /** "by phone or text": how a service that is not booked online is booked. */
 export const byPhone = acceptsText ? "by phone or text" : "by phone";
+
+/** "Farmingdale and Wantagh, NY": the towns of these studios, for a heading. */
+export function townsOf(slugs: readonly StudioSlug[]): string {
+  const studios = slugs.map(studio);
+  return `${list(studios.map((l) => l.locality))}, ${studios[0].region}`;
+}
+
+/**
+ * "Swedish, deep tissue and couples massage", for a meta description. A name
+ * that does not end in "Massage" follows the ones that do. Only the first
+ * letter is a capital, so Swedish goes first.
+ */
+export function massageTypes(services: readonly Service[]): string {
+  const names = services.map((s) => s.name.toLowerCase());
+  const kinds = names.filter((n) => n.endsWith(" massage")).map((n) => n.replace(/ massage$/, ""));
+  const others = names.filter((n) => !n.endsWith(" massage"));
+  const text = [...(kinds.length > 0 ? [`${list(kinds)} massage`] : []), ...others].join(" and ");
+  return text[0].toUpperCase() + text.slice(1);
+}
+
+/** "Couples Massage is offered in Farmingdale only.", or undefined where nothing is. */
+export function offeredOnlyAt(slug: StudioSlug): string | undefined {
+  const only = servicesOnlyAt(slug).map((s) => s.name);
+  if (only.length === 0) return undefined;
+  return `${list(only)} ${only.length === 1 ? "is" : "are"} offered in ${studio(slug).name} only.`;
+}
 
 /** "Monday". */
 export function dayName(day: Day): string {
@@ -54,6 +91,38 @@ export interface HoursRow {
 export function hoursRows(l: Location): HoursRow[] | undefined {
   const hours = fullHours(l);
   return hours && DAYS.map((day) => ({ day: dayName(day), label: hoursLabel(hours[day]) }));
+}
+
+/** "Monday to Wednesday and Friday". Three days or more in a row become a range. */
+function dayRanges(days: readonly Day[]): string {
+  if (days.length === DAYS.length) return "every day";
+  const runs: Day[][] = [];
+  for (const day of days) {
+    const run = runs.at(-1);
+    if (run && DAYS.indexOf(day) === DAYS.indexOf(run.at(-1)!) + 1) run.push(day);
+    else runs.push([day]);
+  }
+  return list(
+    runs.flatMap((run) =>
+      run.length > 2 ? [`${dayName(run[0])} to ${dayName(run.at(-1)!)}`] : run.map((day) => dayName(day)),
+    ),
+  );
+}
+
+/**
+ * A studio's hours in a line, "By appointment, Tuesday to Sunday. Closed
+ * Monday.", or undefined unless all seven days are known.
+ */
+export function hoursSummary(l: Location): string | undefined {
+  const hours = fullHours(l);
+  if (!hours) return undefined;
+  const daysByLabel = Map.groupBy(DAYS, (day) => hoursLabel(hours[day]));
+  const closed = daysByLabel.get("Closed");
+  daysByLabel.delete("Closed");
+  return [
+    ...[...daysByLabel].map(([label, days]) => `${label}, ${dayRanges(days)}.`),
+    ...(closed ? [`Closed ${dayRanges(closed)}.`] : []),
+  ].join(" ");
 }
 
 /**

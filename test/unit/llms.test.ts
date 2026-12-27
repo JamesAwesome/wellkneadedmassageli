@@ -24,7 +24,7 @@ describe("buildLlmsTxt", () => {
   });
 
   it("has its sections in order", () => {
-    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## Studios", "## Services", "## Other"]);
+    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## Studios", "## Services", "## Policies", "## Other"]);
   });
 
   it("gives each studio its address, phone, booking URL and page URL", () => {
@@ -35,6 +35,26 @@ describe("buildLlmsTxt", () => {
       expect(line).toContain("(516) 749-8219");
       expect(line).toContain(l.bookingUrl);
     }
+  });
+
+  it("gives each studio its rooms, its hours in a line and its parking", () => {
+    expect(entry("Well Kneaded Massage Farmingdale")).toContain(
+      " Two rooms. By appointment, Tuesday to Sunday. Closed Monday. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
+    );
+    expect(entry("Well Kneaded Massage Wantagh")).toContain(
+      " One room. By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday. Parking: Valet parking on Saturdays. ",
+    );
+  });
+
+  it("gives both policies", () => {
+    for (const policy of Object.values(business.policies)) expect(lines).toContain(`- ${policy}`);
+  });
+
+  it("tells post-operative clients to call before a lymphatic drainage, and others to book online", () => {
+    expect(entry("Manual Lymphatic Drainage")).toMatch(
+      /; book the standard service online\. Post-operative clients should call \(516\) 749-8219 first\.$/,
+    );
+    expect(entry("Prenatal Massage")).toMatch(/; book online\.$/);
   });
 
   it("says that online booking is preferred, and that the number takes calls and texts", () => {
