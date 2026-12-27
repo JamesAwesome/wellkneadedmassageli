@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { business } from "../../src/business";
+import { addressLine, business } from "../../src/business";
 
 const dist = join(import.meta.dirname, "../../dist");
 const origin = "https://wellkneadedmassageli.com";
@@ -170,6 +170,54 @@ describe.each(indexable)("%s", (file) => {
       if (target.origin !== origin) continue; // tel:, mailto: and other sites
       expect(paths, `broken link "${href}" in ${file}`).toContain(target.pathname);
     }
+  });
+});
+
+describe("the home page", () => {
+  const doc = load("index.html");
+  const text = (selector: string) => (doc.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  it("leads with Farmingdale's booking page, then Wantagh's", () => {
+    const main = [...doc.querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    const [f, w] = business.locations.map((l) => main.indexOf(l.bookingUrl));
+    expect(f).toBeGreaterThanOrEqual(0);
+    expect(w).toBeGreaterThan(f);
+  });
+
+  it("makes Farmingdale's booking buttons solid and Wantagh's outlined, footer included", () => {
+    for (const l of business.locations) {
+      const buttons = [...doc.querySelectorAll("a.button")].filter((a) => a.getAttribute("href") === l.bookingUrl);
+      expect(buttons.length).toBeGreaterThan(1);
+      for (const b of buttons) expect(b.classList.contains("outline")).toBe(l.slug === "wantagh");
+    }
+  });
+
+  it("uses the descriptive line as its h1, not the tagline", () => {
+    expect(text("h1")).toBe("Massage therapy in Farmingdale and Wantagh");
+    expect(text("main")).toContain(business.tagline);
+  });
+
+  it("gives both studios' addresses as the facts write them", () => {
+    for (const l of business.locations) expect(text("main")).toContain(addressLine(l));
+  });
+
+  it("gives the phone number as a link", () => {
+    expect(text(`main a[href="tel:${business.phone.e164}"]`)).toBe(business.phone.display);
+  });
+
+  it("names every service", () => {
+    for (const { name } of business.services) expect(text("main")).toContain(name);
+  });
+
+  it("does not lazy-load an image", () => {
+    const images = [...doc.querySelectorAll("main img")];
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) expect(img.getAttribute("loading")).not.toBe("lazy");
+  });
+
+  it("carries the organisation's structured data, matching the facts", () => {
+    const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(JSON.stringify(ld)).toContain(business.phone.e164);
   });
 });
 

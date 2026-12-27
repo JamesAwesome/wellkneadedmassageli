@@ -1,0 +1,156 @@
+---
+// One studio: its name, address, a few facts and its booking page. With an
+// image, the photograph fills one side. Without one, the address does, in
+// display type under a gold rule.
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import { studio, type StudioSlug } from "../business";
+import Address from "./Address.astro";
+import BookingAction from "./BookingAction.astro";
+
+interface Props {
+  studio: StudioSlug;
+  /** Leave out for the studio's usual button. */
+  variant?: "solid" | "outline";
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** Put the text on the left on a wide screen. The second panel of a pair does. */
+  mirror?: boolean;
+}
+
+const { studio: slug, variant, image, imageAlt, mirror = false } = Astro.props;
+const { name, inside, opened, rooms } = studio(slug);
+const roomCount = ["one room", "two rooms"][rooms - 1] ?? `${rooms} rooms`;
+if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no imageAlt`);
+---
+
+<section class:list={["panel", image ? "with-image" : "with-type", { mirror }]}>
+  {
+    image && (
+      <Picture
+        src={image}
+        alt={imageAlt!}
+        formats={["avif", "webp"]}
+        widths={[480, 768, 1120, 1600]}
+        sizes="(min-width: 64rem) 55vw, 100vw"
+        priority
+      />
+    )
+  }
+  <div class="text">
+    <h2>{name}</h2>
+    <Address studio={slug} />
+    <div class="details">
+      <p>Our studio inside {inside} opened in {opened} and has {roomCount}. <slot /></p>
+      <BookingAction studio={slug} variant={variant} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .panel {
+    background: var(--color-paper-2);
+  }
+
+  .panel + .panel {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .panel :global(picture) {
+    display: block;
+  }
+
+  .panel :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--crop-room);
+  }
+
+  .text {
+    padding: var(--space-xl) var(--page-gutter);
+  }
+
+  .details {
+    margin-top: var(--space-sm);
+    color: var(--color-muted);
+  }
+
+  .details :global(.button) {
+    margin-top: var(--space-lg);
+  }
+
+  .with-type :global(address) {
+    margin-block: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-ornament);
+    font-family: var(--font-display);
+    font-size: var(--text-address);
+    line-height: var(--leading-heading);
+  }
+
+  @media (min-width: 44rem) {
+    .with-image {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .with-image.mirror {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .with-image.mirror :global(picture) {
+      order: 1;
+    }
+
+    .with-image .text {
+      align-self: center;
+    }
+
+    /* The same two columns, with the address where the photograph would be. */
+    .with-type .text {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      column-gap: var(--space-2xl);
+      padding-block: var(--space-3xl);
+      padding-inline: max(var(--page-gutter), (100% - var(--page-width)) / 2);
+    }
+
+    .with-type.mirror .text {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    /* The address may be the taller side: keep the name and the facts together. */
+    .with-type h2 {
+      align-self: end;
+    }
+
+    .with-type .details {
+      grid-row: 2;
+    }
+
+    .with-type :global(address) {
+      grid-row: 1 / 3;
+      align-self: center;
+      margin-block: 0;
+      padding-block: var(--space-lg);
+      border-bottom: var(--rule-hair) solid var(--color-ornament);
+    }
+
+    .with-type.mirror :is(h2, .details) {
+      grid-column: 1;
+    }
+
+    .with-type.mirror :global(address) {
+      grid-column: 2;
+    }
+
+    .with-type:not(.mirror) :is(h2, .details) {
+      grid-column: 2;
+    }
+
+    .with-type:not(.mirror) :global(address) {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
-import { addressLine, business, canonicalUrl, path, type Location } from "../business";
+import { business, canonicalUrl, path } from "../business";
+import Address from "./Address.astro";
 import BookingAction from "./BookingAction.astro";
 
 interface Props {
@@ -9,8 +10,6 @@ interface Props {
 
 const { booking = true } = Astro.props;
 const society = path("table-talk-society");
-// The address breaks between its parts, never inside "Suites 403 + 404".
-const addressParts = (l: Location) => addressLine(l).split(/(?<=,) /);
 const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
 ---
 
@@ -25,8 +24,8 @@ const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
         business.locations.map((l) => (
           <li>
             <p class="studio">{l.displayName}</p>
-            <address>{addressParts(l).map((part, i) => <>{i > 0 && " "}<span>{part}</span></>)}</address>
-            {booking && <BookingAction studio={l.slug} variant={l.slug === "farmingdale" ? "solid" : "outline"} />}
+            <Address studio={l.slug} />
+            {booking && <BookingAction studio={l.slug} />}
           </li>
         ))
       }
@@ -77,13 +76,9 @@ const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
     font-weight: var(--weight-bold);
   }
 
-  address {
+  .studios :global(address) {
     margin-top: var(--space-2xs);
     color: var(--color-muted);
-  }
-
-  address span {
-    white-space: nowrap;
   }
 
   .studios :global(.button) {

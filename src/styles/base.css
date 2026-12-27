@@ -146,6 +146,7 @@ a:active {
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .button {

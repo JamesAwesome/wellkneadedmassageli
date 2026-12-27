@@ -1,0 +1,19 @@
+---
+// A studio's one-line address. It breaks between its parts, never inside
+// "Suites 403 + 404".
+import { addressLine, studio, type StudioSlug } from "../business";
+
+interface Props {
+  studio: StudioSlug;
+}
+
+const parts = addressLine(studio(Astro.props.studio)).split(/(?<=,) /);
+---
+
+<address>{parts.map((part, i) => <>{i > 0 && " "}<span>{part}</span></>)}</address>
+
+<style>
+  span {
+    white-space: nowrap;
+  }
+</style>

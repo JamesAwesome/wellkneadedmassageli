@@ -1,31 +1,171 @@
 ---
-import Base from "../layouts/Base.astro";
+import { Image } from "astro:assets";
+import farmingdaleRoom from "../assets/farmingdale-room.jpg";
+import logo from "../assets/logo-hands.jpg";
 import { business } from "../business";
+import BookingAction from "../components/BookingAction.astro";
+import StudioPanel from "../components/StudioPanel.astro";
+import Base from "../layouts/Base.astro";
+import { getServices } from "../services";
+import { organizationLd } from "../structured-data";
+
+const { tagline, phone } = business;
+// The tagline's last word carries the accent.
+const lastSpace = tagline.lastIndexOf(" ") + 1;
+
+const services = await getServices();
 ---
 
 <Base
-  title="Well Kneaded Massage LI | Massage in Farmingdale and Wantagh, NY"
+  title="Well Kneaded Massage LI | Massage in Farmingdale & Wantagh, NY"
   description="Massage therapy at two Long Island studios, in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219."
+  jsonLd={organizationLd()}
 >
-  <h1>{business.name}</h1>
-  <p>{business.tagline}</p>
+  <section class="hero">
+    <Image
+      class="logo"
+      src={logo}
+      alt="The Well Kneaded Massage LI logo: two hands pressed together, painted in violet with gold line work"
+      widths={[112, 224, 336, 560]}
+      sizes="(min-width: 44rem) 280px, 112px"
+      loading="eager"
+    />
+    <div>
+      <p class="tagline">{tagline.slice(0, lastSpace)}<span>{tagline.slice(lastSpace)}</span></p>
+      <h1>Massage therapy in Farmingdale and Wantagh</h1>
+      <div class="book">
+        <BookingAction studio="farmingdale" />
+        <BookingAction studio="wantagh" />
+      </div>
+      <p class="practice">We are licensed massage therapists with two studios on Long Island.</p>
+    </div>
+  </section>
 
-  <h2>Two locations</h2>
-  {
-    business.locations.map((location) => (
-      <section>
-        <h3>{location.name}</h3>
-        <address>
-          {location.streetAddress}
-          <br />
-          {location.locality}, {location.region} {location.postalCode}
-          <br />
-          Inside {location.inside}
-        </address>
-        <p>
-          <a href={location.bookingUrl}>Book at {location.name}</a>
-        </p>
-      </section>
-    ))
-  }
+  <div class="bleed">
+    <StudioPanel
+      studio="farmingdale"
+      image={farmingdaleRoom}
+      imageAlt="A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural"
+    >
+      Two people can have massages at the same time: book couples massage by phone at
+      <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
+    </StudioPanel>
+    <StudioPanel studio="wantagh" mirror>We serve Long Island’s South Shore.</StudioPanel>
+  </div>
+
+  <section class="services">
+    <h2>Massage services</h2>
+    <ul>
+      {
+        services.map((s) => (
+          <li>
+            {/* Once /services exists, make this <a class="service" href={s.path}>. Nothing else changes. */}
+            <span class="service">{s.name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>
+
+<style>
+  /* Hallmark · page: home · macrostructure: Split Studio · design-system: design.md */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    padding-bottom: var(--space-xl);
+  }
+
+  /* The file is a JPEG on white, with a white margin of about an eighth each
+   * side. The blend hides the white; the negative margin lines the drawing up
+   * with the text. */
+  .logo {
+    width: var(--size-logo);
+    margin-left: calc(var(--size-logo) / -8);
+    mix-blend-mode: multiply;
+  }
+
+  .tagline {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .tagline span {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-ornament);
+    text-decoration-thickness: var(--rule-focus);
+    text-underline-offset: var(--space-2xs);
+  }
+
+  /* Smaller than a page's usual h1: the tagline above it is the largest line. */
+  h1 {
+    margin-top: var(--space-sm);
+    font-size: var(--text-lg);
+    line-height: var(--leading-heading);
+    letter-spacing: normal;
+  }
+
+  .book {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  .practice {
+    margin-top: var(--space-lg);
+    color: var(--color-muted);
+  }
+
+  .services {
+    padding-top: var(--space-xl);
+  }
+
+  .services ul {
+    max-width: none;
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--text-run-in);
+  }
+
+  .service {
+    white-space: nowrap;
+  }
+
+  @media (min-width: 44rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-xl);
+    }
+
+    .logo {
+      order: 1;
+      margin-left: 0;
+      justify-self: center;
+    }
+
+    h1 {
+      font-size: var(--text-xl);
+    }
+
+    /* On a phone the names stand one to a line, and need no dots. */
+    .services li {
+      display: inline;
+    }
+
+    .services li:not(:last-child)::after {
+      content: "\00a0· ";
+      color: var(--color-ornament);
+    }
+  }
+</style>

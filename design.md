@@ -46,9 +46,11 @@ Two families, self-hosted from Fontsource. There is no third.
 | Token | Size | Use |
 |---|---|---|
 | `--text-display` | 40 to 80px | One line on the home page, the tagline |
-| `--text-title` | 36 to 56px | `h1` |
+| `--text-title` | 36 to 56px | `h1`, except on the home page, where it sits under the tagline at `--text-lg` (phone) or `--text-xl` |
+| `--text-address` | 24 to 48px | The address in a studio panel that has no photograph |
 | `--text-xl` | 32px | `h2` |
-| `--text-lg` | 24px | `h3`, run-in lists |
+| `--text-lg` | 24px | `h3` |
+| `--text-run-in` | 15 to 24px | Run-in lists |
 | `--text-name` | 18 to 24px | Business name in the header |
 | `--text-md` | 18px | Body |
 | `--text-sm` | 15px | Buttons, header and footer |
@@ -65,14 +67,14 @@ A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 6
 
 ## Components
 
-- **Buttons.** `.button` is solid violet; `.button.outline` is an ink outline. 48px tall, 3px corners, bold 15px label. For a studio's booking page use `BookingAction`. **Farmingdale's is solid and Wantagh's is outlined** where the two appear together, Farmingdale first. Labels are two or three words and never wrap: "Book Farmingdale".
+- **Buttons.** `.button` is solid violet; `.button.outline` is an ink outline. 48px tall, 3px corners, bold 15px label. For a studio's booking page use `BookingAction`. **Farmingdale's is solid and Wantagh's is outlined** where the two appear together, Farmingdale first; `BookingAction` applies that rule, so do not repeat it. Labels are two or three words and never wrap: "Book Farmingdale".
 - **Links.** Violet and underlined in running text. A link standing alone in the header or footer takes `.link`, which gives it a 44px touch height on one line. The phone takes `.tel` as well.
 - **Focus ring.** 2px `--color-focus`, 3px away, on every link and button. It appears at once.
 - **Header.** Centred business name, one row of links and the phone, gold double rule. It scrolls with the page. Navigation links go in the `links` list in `Header.astro`.
 - **Footer.** Business name and phone, both studios with address and booking, then a gold hairline and the small links. `booking={false}` on `Base` drops the booking links, for Table Talk Society only.
-- **Panels.** `--color-paper-2`, square corners, no shadow, no border but a `--color-rule` hairline between two that touch. A photograph fills one side; text sits beside it on a wide screen and beneath it on a phone. The second panel of a pair is mirrored. Never a panel inside a panel.
+- **Panels.** `--color-paper-2`, square corners, no shadow, no border but a `--color-rule` hairline between two that touch. A photograph fills one side; text sits beside it on a wide screen and beneath it on a phone. The second panel of a pair is mirrored. A studio with no photograph gets its address on that side instead, in display type between gold hairlines. Use `StudioPanel`. Never a panel inside a panel.
 - **Rules.** Gold double (`--rule-double`) under the header only. Gold hairline or `--color-rule` hairline elsewhere, between things that need separating.
-- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. Anything longer is a plain list with bullets. No icon tiles, no grid of cards.
+- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. On a phone they stand one to a line, without dots. Anything longer is a plain list with bullets. No icon tiles, no grid of cards.
 - **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through, and give it real `alt` text.
 - **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never a Farmingdale room standing in for Wantagh's.
 
