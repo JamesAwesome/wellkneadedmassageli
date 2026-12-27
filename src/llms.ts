@@ -50,7 +50,9 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     link(aboutHeading, canonicalUrl(path("about"))),
     founded,
-    ...Object.values(business.practice).map((fact) => `- ${fact}`),
+    ...[business.practice.tailored, business.practice.requestTherapist, business.practice.timeOnTable].map(
+      (fact) => `- ${fact}`,
+    ),
     "",
     "## Studios",
     "",

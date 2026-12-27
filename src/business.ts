@@ -165,7 +165,9 @@ export const business = {
   // What a client gets. Source: maintainer, 2026-12-27.
   practice: {
     tailored: "Each session is tailored to you.",
-    requestTherapist: "You can request a therapist you know.",
+    requestTherapist: "Once you find a therapist you like, you can ask for them each time you book.",
+    // The same fact, short enough for a search description.
+    requestTherapistShort: "You can ask for a therapist you like.",
     timeOnTable: "A 60-minute massage is 60 minutes on the table.",
   },
   locations,
@@ -181,7 +183,7 @@ export const business = {
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
   founder: { givenName: string; role: string };
-  practice: { tailored: string; requestTherapist: string; timeOnTable: string };
+  practice: { tailored: string; requestTherapist: string; requestTherapistShort: string; timeOnTable: string };
   locations: readonly Location[];
   services: readonly Service[];
 };

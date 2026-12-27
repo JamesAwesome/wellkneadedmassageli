@@ -78,7 +78,8 @@ describe("business facts", () => {
   it("says what a client gets: a tailored session, a therapist you know and the full time", () => {
     expect(business.practice).toEqual({
       tailored: "Each session is tailored to you.",
-      requestTherapist: "You can request a therapist you know.",
+      requestTherapist: "Once you find a therapist you like, you can ask for them each time you book.",
+      requestTherapistShort: "You can ask for a therapist you like.",
       timeOnTable: "A 60-minute massage is 60 minutes on the table.",
     });
   });

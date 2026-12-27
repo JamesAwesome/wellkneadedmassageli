@@ -884,7 +884,7 @@ describe("the About page", () => {
   // Typed out here on purpose, so that a slip in src/business.ts fails.
   it.each([
     "Each session is tailored to you.",
-    "You can request a therapist you know.",
+    "Once you find a therapist you like, you can ask for them each time you book.",
     "A 60-minute massage is 60 minutes on the table.",
   ])("states: %s", (fact) => {
     expect(clean(main())).toContain(fact);
@@ -892,7 +892,7 @@ describe("the About page", () => {
 
   it("describes the practice by its towns, a therapist you know and the full time", () => {
     expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "An independent massage practice in Farmingdale and Wantagh, NY. You can request a therapist you know. A 60-minute massage is 60 minutes on the table.",
+      "An independent massage practice in Farmingdale and Wantagh, NY. You can ask for a therapist you like. A 60-minute massage is 60 minutes on the table.",
     );
   });
 
