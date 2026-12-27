@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { addressLine, business, DAYS, servicePath, servicesAt, studio } from "../../src/business";
+import { hex } from "../../scripts/token-colors";
+import { addressLine, business, DAYS, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
 import { dayName, hoursRows } from "../../src/words";
 
 const dist = join(import.meta.dirname, "../../dist");
@@ -13,12 +14,90 @@ const htmlFiles = (readdirSync(dist, { recursive: true }) as string[]).filter((f
 const urlPath = (file: string) => (file === "index.html" ? "/" : "/" + file.replace(/\.html$/, ""));
 const load = (file: string) => parseHTML(readFileSync(join(dist, file), "utf8")).document;
 const indexable = htmlFiles.filter((f) => f !== "404.html");
+const paths = htmlFiles.map(urlPath);
+
+/** Fails unless a URL on this site is a built page, and its #anchor, if it has one, a place on that page. */
+function expectBuilt(url: URL, where: string, { anchor = true } = {}) {
+  expect(url.origin, where).toBe(origin);
+  expect(paths, `no page for "${url}" in ${where}`).toContain(url.pathname);
+  if (!anchor || !url.hash) return;
+  const page = load(htmlFiles[paths.indexOf(url.pathname)]);
+  expect(page.getElementById(url.hash.slice(1)), `no place for "${url}" in ${where}`).not.toBeNull();
+}
+
+/** Every address a stylesheet, or a style attribute, asks the browser to fetch. */
+const cssUrls = (css: string) =>
+  [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)|@import\s+["']([^"']+)["']/g)].map((m) => m[1] ?? m[2]);
+
+/** Every address a page asks the browser to fetch. Links the reader follows are not among them. */
+function requestedBy(doc: Document): string[] {
+  const attributes = ["src", "poster", "data"].flatMap((name) =>
+    [...doc.querySelectorAll(`[${name}]`)].map((e) => e.getAttribute(name)!),
+  );
+  const links = [...doc.querySelectorAll("link[href]")].map((e) => e.getAttribute("href")!);
+  const sets = [...doc.querySelectorAll("[srcset], [imagesrcset]")].flatMap((e) =>
+    (e.getAttribute("srcset") ?? e.getAttribute("imagesrcset")!).split(/,\s+/).map((c) => c.trim().split(/\s+/)[0]),
+  );
+  const styles = [
+    ...[...doc.querySelectorAll("[style]")].map((e) => e.getAttribute("style")!),
+    ...[...doc.querySelectorAll("style")].map((e) => e.textContent!),
+  ].flatMap(cssUrls);
+  return [...attributes, ...links, ...sets, ...styles];
+}
+
+/** Fails if an address, as written in the file at this URL, is on another host. "//host" counts as one. */
+function expectOwnHost(address: string, fileUrl: string) {
+  if (address.startsWith("data:")) return;
+  expect(new URL(address, fileUrl).origin, `"${address}" in ${fileUrl}`).toBe(origin);
+}
+
+/** Every key and value in structured data, however deep. */
+function entriesOf(value: unknown): [string, unknown][] {
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).flatMap(([key, v]) => [[key, v] as [string, unknown], ...entriesOf(v)]);
+}
+const jsonLd = (doc: Document) =>
+  [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent!) as unknown);
+
 const phoneNumbers = (text: string) => text.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? [];
 
 describe("the build", () => {
   it("keeps the two URLs the old site had", () => {
     expect(htmlFiles).toContain("index.html");
     expect(htmlFiles).toContain("table-talk-society.html");
+  });
+
+  it("builds exactly the seven pages and the 404", () => {
+    expect([...htmlFiles].sort()).toEqual(
+      [
+        "404.html",
+        "farmingdale.html",
+        "index.html",
+        "services.html",
+        "services/couples-massage.html",
+        "services/lymphatic-drainage.html",
+        "table-talk-society.html",
+        "wantagh.html",
+      ].sort(),
+    );
+  });
+
+  it("hosts its own fonts: no stylesheet asks another host for anything", () => {
+    const sheets = (readdirSync(dist, { recursive: true }) as string[]).filter((f) => f.endsWith(".css"));
+    expect(sheets.length).toBeGreaterThan(0);
+    const urls = sheets.flatMap((f) =>
+      cssUrls(readFileSync(join(dist, f), "utf8")).map((url) => ({ url, sheet: `${origin}/${f}` })),
+    );
+    expect(urls.filter(({ url }) => url.includes(".woff2")).length).toBeGreaterThan(0);
+    for (const { url, sheet } of urls) {
+      expectOwnHost(url, sheet);
+      if (!url.startsWith("data:")) expect(existsSync(join(dist, new URL(url, sheet).pathname)), url).toBe(true);
+    }
+  });
+
+  it("draws the favicon in the design's own colours", () => {
+    const fills = [...readFileSync(join(dist, "favicon.svg"), "utf8").matchAll(/fill="([^"]+)"/g)].map((m) => m[1]);
+    expect(fills).toEqual([hex("paper"), hex("accent")]);
   });
 
   it("lists every indexable page in the sitemap, by its canonical URL, and nothing else", () => {
@@ -58,6 +137,12 @@ describe("llms.txt", () => {
     const urls = text.match(/https:\/\/wellkneadedmassageli\.com[^\s)]*/g) ?? [];
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls.filter((u) => u !== `${origin}/`)) expect(url).not.toMatch(/\/$/);
+  });
+
+  it("links only to pages, and places on them, that exist", () => {
+    const urls = text.match(/https:\/\/wellkneadedmassageli\.com[^\s)]*/g) ?? [];
+    expect(urls.length).toBeGreaterThan(business.services.length);
+    for (const url of urls) expectBuilt(new URL(url), "llms.txt");
   });
 
   it("says nothing twice about a service", () => {
@@ -111,6 +196,84 @@ describe("_headers", () => {
   });
 });
 
+// Every page, the 404 included.
+describe.each(htmlFiles)("%s, like every page,", (file) => {
+  const doc = load(file);
+  const pageUrl = origin + urlPath(file);
+
+  it("ships no script, so the content is readable without JavaScript", () => {
+    expect(doc.querySelectorAll("script:not([type='application/ld+json'])").length).toBe(0);
+  });
+
+  it("gives every image alt text and dimensions", () => {
+    for (const img of doc.querySelectorAll("img")) {
+      expect(img.hasAttribute("alt")).toBe(true);
+      expect(img.getAttribute("width")).toBeTruthy();
+      expect(img.getAttribute("height")).toBeTruthy();
+    }
+  });
+
+  it("requests nothing from another host", () => {
+    const requested = requestedBy(doc);
+    expect(requested.length).toBeGreaterThan(0);
+    for (const address of requested) expectOwnHost(address, pageUrl);
+  });
+
+  it("links the favicon, which is in the build", () => {
+    const icons = [...doc.querySelectorAll('link[rel="icon"]')].map((l) => l.getAttribute("href"));
+    expect(icons).toEqual(["/favicon.svg"]);
+    expect(existsSync(join(dist, "favicon.svg"))).toBe(true);
+  });
+
+  it("links only to internal pages, and places on them, that exist", () => {
+    let internal = 0;
+    for (const a of doc.querySelectorAll("a[href]")) {
+      const href = a.getAttribute("href")!;
+      const target = new URL(href, pageUrl);
+      if (target.origin !== origin) continue; // tel:, mailto: and other sites
+      internal++;
+      // From the root, so that it also works on the 404 page, which is served at any depth.
+      expect(href).toMatch(/^[/#]/);
+      expect(target.pathname).not.toMatch(/\.html$|.\/$/);
+      expectBuilt(target, file);
+    }
+    expect(internal).toBeGreaterThan(0);
+  });
+
+  it("has no placeholder wording or empty section", () => {
+    // Tags become spaces: textContent runs neighbouring blocks together, "studioComing soon".
+    expect(doc.body.innerHTML.replace(/<[^>]+>/g, " ")).not.toMatch(/\b(TBD|TODO|lorem|coming soon|placeholder)\b/i);
+    for (const el of doc.querySelectorAll("section, ul, ol, li, table")) expect(el.textContent!.trim()).not.toBe("");
+  });
+
+  it("has structured data that parses and uses the facts' values", () => {
+    for (const s of doc.querySelectorAll('script[type="application/ld+json"]')) {
+      const text = s.textContent!;
+      expect(() => JSON.parse(text)).not.toThrow();
+      expect(text).not.toMatch(/\.html/);
+      for (const m of text.matchAll(/"telephone":"([^"]+)"/g)) expect(m[1]).toBe(business.phone.e164);
+    }
+  });
+
+  it("names only built pages of this site in its structured data", () => {
+    for (const [key, value] of jsonLd(doc).flatMap(entriesOf)) {
+      if (typeof value !== "string" || !URL.canParse(value) || new URL(value).origin !== origin) continue;
+      // An @id's fragment names a thing, not a place on the page.
+      expectBuilt(new URL(value), `${file}, ${key}`, { anchor: key !== "@id" });
+    }
+  });
+
+  it("claims no rating, review, price or offer in its structured data", () => {
+    const keys = jsonLd(doc).flatMap(entriesOf).map(([key]) => key);
+    for (const key of ["aggregateRating", "review", "price", "priceRange", "offers"]) expect(keys).not.toContain(key);
+  });
+});
+
+it("puts structured data, with this site's own URLs in it, on every page about the business", () => {
+  const without = htmlFiles.filter((f) => !jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "url"));
+  expect(without.sort()).toEqual(["404.html", "table-talk-society.html"]);
+});
+
 describe.each(indexable)("%s", (file) => {
   const doc = load(file);
 
@@ -144,10 +307,6 @@ describe.each(indexable)("%s", (file) => {
     expect(names.filter((n) => n === "robots" || n.endsWith("bot"))).toEqual([]);
   });
 
-  it("ships no script, so the content is readable without JavaScript", () => {
-    expect(doc.querySelectorAll("script:not([type='application/ld+json'])").length).toBe(0);
-  });
-
   // Table Talk Society is for a different audience (spec section 4).
   it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
     const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
@@ -155,31 +314,10 @@ describe.each(indexable)("%s", (file) => {
     expect(hrefs).toContain(`tel:${business.phone.e164}`);
   });
 
-  it("gives every image alt text and dimensions", () => {
-    for (const img of doc.querySelectorAll("img")) {
-      expect(img.hasAttribute("alt")).toBe(true);
-      expect(img.getAttribute("width")).toBeTruthy();
-      expect(img.getAttribute("height")).toBeTruthy();
-    }
-  });
-
-  it("requests nothing from another host", () => {
-    const urls = [...doc.querySelectorAll("link[href], img[src], script[src], source[srcset]")].map(
-      (e) => e.getAttribute("href") ?? e.getAttribute("src") ?? e.getAttribute("srcset") ?? "",
-    );
-    for (const u of urls.filter((u) => /^https?:/.test(u))) expect(u.startsWith(origin)).toBe(true);
-  });
-
-  it("has a share image", () => {
-    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toMatch(
-      /^https:\/\/wellkneadedmassageli\.com\//,
-    );
-  });
-
-  it("uses no internal link with a trailing slash or .html", () => {
-    for (const a of doc.querySelectorAll('a[href^="/"]')) {
-      expect(a.getAttribute("href")).toMatch(/^\/$|^\/[^.]*[^/.]$|^\/[^.]*#/);
-    }
+  it("has a share image that is in the build", () => {
+    const image = new URL(doc.querySelector('meta[property="og:image"]')!.getAttribute("content")!);
+    expect(image.origin).toBe(origin);
+    expect(existsSync(join(dist, image.pathname)), image.href).toBe(true);
   });
 
   it("lists Services, Farmingdale and Wantagh in the header, and marks only the current page", () => {
@@ -191,19 +329,6 @@ describe.each(indexable)("%s", (file) => {
     expect(current).toEqual(links.map((a) => a.getAttribute("href")).filter((href) => href === urlPath(file)));
   });
 
-  it("links only to internal pages, and places on them, that exist", () => {
-    const paths = htmlFiles.map(urlPath);
-    const pageUrl = origin + urlPath(file);
-    for (const a of doc.querySelectorAll("a[href]")) {
-      const href = a.getAttribute("href")!;
-      const target = new URL(href, pageUrl);
-      if (target.origin !== origin) continue; // tel:, mailto: and other sites
-      expect(paths, `broken link "${href}" in ${file}`).toContain(target.pathname);
-      if (!target.hash) continue;
-      const page = load(htmlFiles[paths.indexOf(target.pathname)]);
-      expect(page.getElementById(target.hash.slice(1)), `no place for "${href}" in ${file}`).not.toBeNull();
-    }
-  });
 });
 
 describe("the home page", () => {
@@ -575,6 +700,27 @@ describe("the two service pages", () => {
 });
 
 describe("table-talk-society.html", () => {
+  const doc = load("table-talk-society.html");
+  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  it("lists each event by name, with its schedule where it has one, and nothing else", () => {
+    const items = [...doc.querySelectorAll("main li")].map((li) => [...li.children].map(clean));
+    expect(items).toEqual(tableTalkSociety.events.map((e) => [e.name, e.schedule].filter(Boolean)));
+  });
+
+  it("has no empty element where an event has no schedule", () => {
+    expect(tableTalkSociety.events.some((e) => !e.schedule)).toBe(true);
+    for (const e of doc.querySelectorAll("main *")) expect(clean(e)).not.toBe("");
+  });
+
+  it("says who presents it, linking home, and does not say what it is", () => {
+    const main = doc.querySelector("main")!;
+    expect(clean(main.querySelector("h1"))).toBe(tableTalkSociety.name);
+    expect(clean(main)).toContain(`${tableTalkSociety.name} is presented by ${business.name}`);
+    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([path("home")]);
+    expect(clean(main)).not.toMatch(/network|communit|massage therap/i);
+  });
+
   it("mentions neither studio's booking page, anywhere", () => {
     const html = readFileSync(join(dist, "table-talk-society.html"), "utf8");
     for (const l of business.locations) expect(html).not.toContain(l.bookingUrl);
@@ -586,5 +732,12 @@ describe("404.html", () => {
     const doc = load("404.html");
     expect(doc.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex");
     expect(doc.querySelector('link[rel="canonical"]')).toBeNull();
+  });
+
+  it("offers the home page, the services, both studios and the phone", () => {
+    const hrefs = [...load("404.html").querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.sort()).toEqual(
+      [`tel:${business.phone.e164}`, path("home"), path("services"), ...business.locations.map((l) => path(l.slug))].sort(),
+    );
   });
 });

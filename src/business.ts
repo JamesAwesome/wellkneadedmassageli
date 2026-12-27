@@ -201,6 +201,22 @@ export function servicePath(s: Service, ownPage: boolean): string {
   return `${path("services")}${ownPage ? "/" : "#"}${s.id}`;
 }
 
+interface SocietyEvent {
+  name: string;
+  schedule?: string;
+}
+
+// Source: the owner's previous website. The maintainer confirmed the two schedules on 2026-12-27.
+export const tableTalkSociety: { name: string; path: string; events: readonly SocietyEvent[] } = {
+  name: "Table Talk Society",
+  path: path("table-talk-society"),
+  events: [
+    { name: "Sunday Supper Club" },
+    { name: "Evenings in the Park", schedule: "First Friday of the month" },
+    { name: "Morning Brews & Views", schedule: "Every Saturday" },
+  ],
+};
+
 /**
  * The canonical URL for a page, from its site path ("/table-talk-society") or
  * from the built file's path as Astro reports it ("/table-talk-society.html").

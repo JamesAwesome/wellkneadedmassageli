@@ -1,6 +1,6 @@
 // /llms.txt, the plain-text summary of the business for AI assistants, in the
 // format of llmstxt.org. Generated from the facts, never typed by hand.
-import { addressLine, business, canonicalUrl, path, studio, type Location } from "./business";
+import { addressLine, business, canonicalUrl, path, studio, tableTalkSociety, type Location } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
 
 const link = (name: string, url: string) => `- [${name}](${url})`;
@@ -33,7 +33,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     "## Other",
     "",
-    link("Table Talk Society", canonicalUrl(path("table-talk-society"))),
+    link(tableTalkSociety.name, canonicalUrl(tableTalkSociety.path)),
     "",
   ].join("\n");
 }

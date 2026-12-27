@@ -10,6 +10,7 @@ import {
   servicesAt,
   servicesOnlyAt,
   studio,
+  tableTalkSociety,
 } from "../../src/business";
 
 describe("canonicalUrl", () => {
@@ -67,6 +68,20 @@ describe("business facts", () => {
   it("gives an area served for Wantagh only", () => {
     expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
     expect(studio("farmingdale").areaServed).toBeUndefined();
+  });
+});
+
+describe("Table Talk Society", () => {
+  it("has the owner's three events, two of them with a schedule", () => {
+    expect(tableTalkSociety).toEqual({
+      name: "Table Talk Society",
+      path: "/table-talk-society",
+      events: [
+        { name: "Sunday Supper Club" },
+        { name: "Evenings in the Park", schedule: "First Friday of the month" },
+        { name: "Morning Brews & Views", schedule: "Every Saturday" },
+      ],
+    });
   });
 });
 

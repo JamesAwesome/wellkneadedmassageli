@@ -412,7 +412,7 @@ it("gives exactly the two services their own page", () => {
 
 **Files:** Modify `src/pages/table-talk-society.astro`, `src/pages/404.astro`, `test/site/pages.test.ts`, `test/site/serve.test.ts`.
 
-**Content:** Table Talk Society in the new design: the existing title and `h1`, the five event names the old page listed (in `private/old-site/tts.html`), nothing else. The 404 page in the new design with links home and to both studios.
+**Content:** Table Talk Society in the new design: the existing title and `h1`, the three event names the old page listed and the two schedules it gave, which the maintainer confirmed are current (in `private/old-site/tts.html`), nothing else. The 404 page in the new design with links home and to both studios.
 
 - [ ] **Step 1: Write the failing tests.** In `pages.test.ts`:
 

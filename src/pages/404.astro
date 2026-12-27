@@ -1,8 +1,36 @@
 ---
+import { business, path } from "../business";
 import Base from "../layouts/Base.astro";
+
+const { locations, name, phone } = business;
+const links: { href: string; label: string }[] = [
+  { href: path("home"), label: "Home page" },
+  { href: path("services"), label: "Massage services" },
+  ...locations.map((l) => ({ href: path(l.slug), label: `${l.name} studio` })),
+];
 ---
 
-<Base title="Page not found | Well Kneaded Massage LI" description="This page does not exist." noindex>
+<Base title={`Page not found | ${name}`} description="This page does not exist." noindex>
   <h1>Page not found</h1>
-  <p><a href="/">Go to the home page</a></p>
+  <p>
+    There is no page at this address, so try one of these, or call <a class="tel" href={`tel:${phone.e164}`}
+      >{phone.display}</a
+    >.
+  </p>
+
+  <nav aria-label="Pages to try">
+    <ul class="run-in" role="list">
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </Base>
+
+<style>
+  /* Hallmark · page: 404 · macrostructure: Index-First, inner page · design-system: design.md */
+</style>
