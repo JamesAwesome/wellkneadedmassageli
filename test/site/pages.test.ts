@@ -307,7 +307,7 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
 it("names the founder in structured data only on a page whose text does", () => {
   const { givenName } = business.founder;
   const naming = htmlFiles.filter((f) => jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "founder"));
-  expect(naming.sort()).toEqual(["about.html", "index.html"]);
+  expect(naming.sort()).toEqual(["about.html"]);
   for (const file of naming) {
     expect(clean(load(file).querySelector("main")), file).toContain(givenName);
   }
@@ -373,10 +373,10 @@ describe.each(indexable)("%s", (file) => {
     expect(existsSync(join(dist, image.pathname)), image.href).toBe(true);
   });
 
-  it("lists Services, Farmingdale and Wantagh in the header, and marks only the current page", () => {
+  it("lists Services, Farmingdale, Wantagh and About in the header, and marks only the current page", () => {
     const links = [...doc.querySelectorAll("header nav a")];
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/services", "/farmingdale", "/wantagh"]);
-    expect(links.map((a) => a.textContent?.trim())).toEqual(["Services", "Farmingdale", "Wantagh"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/services", "/farmingdale", "/wantagh", "/about"]);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(["Services", "Farmingdale", "Wantagh", "About"]);
     // A page that is not in the list, such as one service's, marks none.
     const current = links.filter((a) => a.hasAttribute("aria-current")).map((a) => a.getAttribute("href"));
     expect(current).toEqual(links.map((a) => a.getAttribute("href")).filter((href) => href === urlPath(file)));
@@ -456,7 +456,7 @@ describe("the home page", () => {
   it("links to the About page, after the booking buttons", () => {
     const hrefs = [...doc.querySelectorAll("main .hero a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([...business.locations.map((l) => l.bookingUrl), "/about"]);
-    expect(clean(doc.querySelector('main a[href="/about"]'))).toBe(`how ${business.founder.givenName} started the practice`);
+    expect(clean(doc.querySelector('main a[href="/about"]'))).toBe("our story");
   });
 
   it("says which services only one studio offers", () => {
@@ -982,7 +982,9 @@ describe("the About page", () => {
       expect(image).toBeTruthy();
       return rest;
     });
-    expect(organization).toEqual({ ...home, subOrganization: studios });
+    const { founder, ...withoutFounder } = organization;
+    expect(founder).toBeTruthy();
+    expect(withoutFounder).toEqual({ ...home, subOrganization: studios });
     const keys = entriesOf(organization).map(([key]) => key);
     for (const key of ["logo", "image"]) expect(keys).not.toContain(key);
   });

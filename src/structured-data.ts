@@ -38,8 +38,11 @@ function studioNode(l: Location): object {
 /** The studio's photograph, for the pages that show it. */
 const studioImage = (l: Location) => ({ image: file(`studio-${l.slug}.jpg`) });
 
-/** The practice, for the pages that name its founder. `pictures: false` is for a page that shows neither the logo nor the studios. */
-export function organizationLd({ pictures = true } = {}): object {
+/**
+ * The practice. `pictures: false` is for a page that shows neither the logo nor
+ * the studios; `founder: true` is for a page whose text names the founder.
+ */
+export function organizationLd({ pictures = true, founder = false } = {}): object {
   return {
     "@context": context,
     "@type": "Organization",
@@ -49,7 +52,7 @@ export function organizationLd({ pictures = true } = {}): object {
     ...(pictures && { logo: file("logo.jpg") }),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
-    founder: { "@type": "Person", givenName: business.founder.givenName },
+    ...(founder && { founder: { "@type": "Person", givenName: business.founder.givenName } }),
     subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...(pictures && studioImage(l)) })),
   };
 }
