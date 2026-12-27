@@ -2,7 +2,15 @@
 import { describe, expect, it } from "vitest";
 import { business, studio, type Location, type ServiceId } from "../../src/business";
 import { joinServices, type ServiceEntry } from "../../src/services";
-import { ORG_ID, openingHoursLd, organizationLd, serviceLd, studioId, studioLd } from "../../src/structured-data";
+import {
+  ORG_ID,
+  openingHoursLd,
+  organizationLd,
+  serviceLd,
+  servicesListLd,
+  studioId,
+  studioLd,
+} from "../../src/structured-data";
 
 const ownPages: readonly ServiceId[] = ["lymphatic-drainage", "couples-massage"];
 
@@ -145,7 +153,21 @@ describe("serviceLd", () => {
   });
 });
 
+describe("servicesListLd", () => {
+  it("lists the services in order, each as its own entry says", () => {
+    const entries = business.services.map((s) => joinedFixture(s.id));
+    const ld = servicesListLd(entries) as any;
+    expect(ld).toMatchObject({ "@context": "https://schema.org", "@type": "ItemList" });
+    expect(ld.itemListElement.map((e: any) => e.position)).toEqual(entries.map((_, i) => i + 1));
+    ld.itemListElement.forEach((e: any, i: number) => {
+      expect(e["@type"]).toBe("ListItem");
+      expect({ "@context": "https://schema.org", ...e.item }).toEqual(serviceLd(entries[i]));
+      expect(e.item).not.toHaveProperty("@context"); // the list's own covers it
+    });
+  });
+});
+
 it("never emits a URL ending in .html, a rating or a price", () => {
-  const all = JSON.stringify([organizationLd(), studioLd("wantagh"), serviceLd(joinedFixture("swedish"))]);
+  const all = JSON.stringify([organizationLd(), studioLd("wantagh"), servicesListLd([joinedFixture("swedish")])]);
   expect(all).not.toMatch(/\.html|aggregateRating|review|price/i);
 });

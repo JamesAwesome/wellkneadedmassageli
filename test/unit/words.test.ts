@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { business, DAYS, studio } from "../../src/business";
-import { count, dayName, hoursRows, list } from "../../src/words";
+import { count, dayName, hoursRows, list, sentenceCase } from "../../src/words";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -21,6 +21,12 @@ describe("list", () => {
 
   it("joins two names with no comma", () => {
     expect(list(["A", "B"])).toBe("A and B");
+  });
+});
+
+describe("sentenceCase", () => {
+  it("keeps only the first capital", () => {
+    expect(sentenceCase("Manual Lymphatic Drainage")).toBe("Manual lymphatic drainage");
   });
 });
 

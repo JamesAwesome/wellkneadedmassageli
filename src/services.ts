@@ -1,4 +1,4 @@
-import { business, servicePath, type Service } from "./business";
+import { business, canonicalUrl, servicePath, type Service } from "./business";
 
 // Each service's facts live in src/business.ts and its writing in
 // src/content/services/<id>.md. This joins the two, and refuses a mismatch.
@@ -14,6 +14,13 @@ export interface ServiceProse {
 export interface ServiceEntry extends Service {
   prose: ServiceProse;
   path: string;
+}
+
+/** A service's full URL: its own page, or its place on the services page. */
+export function serviceUrl(entry: ServiceEntry): string {
+  // entry.path is a page, or an anchor on one; canonicalUrl takes only the page.
+  const [page, anchor] = entry.path.split("#");
+  return anchor ? `${canonicalUrl(page)}#${anchor}` : canonicalUrl(page);
 }
 
 function repeated(ids: readonly string[]): string[] {

@@ -1,6 +1,6 @@
 // schema.org JSON-LD, generated from the facts. Pages never type it by hand.
 import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
-import type { ServiceEntry } from "./services";
+import { serviceUrl, type ServiceEntry } from "./services";
 import { dayName } from "./words";
 
 const context = "https://schema.org";
@@ -74,19 +74,24 @@ export function studioLd(slug: StudioSlug): object {
   };
 }
 
-/** A service's full URL: its own page, or its place on the services page. */
-export function serviceUrl(entry: ServiceEntry): string {
-  // entry.path is a page, or an anchor on one; canonicalUrl takes only the page.
-  const [page, anchor] = entry.path.split("#");
-  return anchor ? `${canonicalUrl(page)}#${anchor}` : canonicalUrl(page);
-}
-
-export function serviceLd(entry: ServiceEntry): object {
+function service(entry: ServiceEntry): object {
   return {
-    "@context": context,
     "@type": "Service",
     name: entry.name,
     url: serviceUrl(entry),
     provider: entry.studios.map((slug) => ({ "@id": studioId(slug) })),
+  };
+}
+
+export function serviceLd(entry: ServiceEntry): object {
+  return { "@context": context, ...service(entry) };
+}
+
+/** Every service, for the page that lists them all. */
+export function servicesListLd(entries: readonly ServiceEntry[]): object {
+  return {
+    "@context": context,
+    "@type": "ItemList",
+    itemListElement: entries.map((entry, i) => ({ "@type": "ListItem", position: i + 1, item: service(entry) })),
   };
 }

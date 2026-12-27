@@ -59,6 +59,20 @@ describe("llms.txt", () => {
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls.filter((u) => u !== `${origin}/`)) expect(url).not.toMatch(/\/$/);
   });
+
+  it("says nothing twice about a service", () => {
+    const section = text.split("## Services")[1].split("## ")[0];
+    const lines = section.split("\n").filter((line) => line.startsWith("- "));
+    expect(lines).toHaveLength(business.services.length);
+    for (const line of lines) {
+      const sentences = line
+        .replace(/^- \[.*?\]\(.*?\): /, "")
+        .split(/(?<=[.?!]) /)
+        .map((sentence) => sentence.toLowerCase());
+      expect(sentences.length).toBeGreaterThan(1);
+      expect(sentences).toEqual([...new Set(sentences)]);
+    }
+  });
 });
 
 describe("service copy", () => {
@@ -69,6 +83,12 @@ describe("service copy", () => {
     for (const number of phoneNumbers(readFileSync(join(services, file), "utf8"))) {
       expect(number).toBe(business.phone.display);
     }
+  });
+
+  // The pages and llms.txt print the summary and no separate restriction, so the summary must carry it.
+  it.each(business.services.filter((s) => s.restriction))("$id's summary states its restriction word for word", (s) => {
+    const summary = readFileSync(join(services, `${s.id}.md`), "utf8").match(/^summary: "(.*)"$/m)?.[1];
+    expect(summary).toContain(s.restriction);
   });
 });
 

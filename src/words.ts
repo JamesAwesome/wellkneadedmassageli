@@ -13,6 +13,11 @@ export function list(names: readonly string[]): string {
   return new Intl.ListFormat("en-GB").format(names); // en-GB: no comma before "and"
 }
 
+/** "Couples Massage" as "Couples massage", for a heading. */
+export function sentenceCase(name: string): string {
+  return name[0] + name.slice(1).toLowerCase();
+}
+
 /** "Monday". */
 export function dayName(day: Day): string {
   return day[0].toUpperCase() + day.slice(1);
