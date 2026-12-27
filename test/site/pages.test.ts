@@ -19,7 +19,7 @@ describe("the build", () => {
   });
 
   it("lists every indexable page in the sitemap, by its canonical URL, and nothing else", () => {
-    const sitemap = readFileSync(join(dist, "sitemap-0.xml"), "utf8");
+    const sitemap = readFileSync(join(dist, "sitemap-0.xml"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
     const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
     expect(listed).toEqual(indexable.map((f) => origin + urlPath(f)).sort());
   });
@@ -49,16 +49,20 @@ describe.each(indexable)("%s", (file) => {
     expect(description.length).toBeLessThanOrEqual(160);
   });
 
-  it("has a canonical link to its own https URL", () => {
-    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(origin + urlPath(file));
+  it("has exactly one canonical link, to its own https URL", () => {
+    const canonicals = [...doc.querySelectorAll('link[rel="canonical"]')].map((l) => l.getAttribute("href"));
+    expect(canonicals).toEqual([origin + urlPath(file)]);
   });
 
-  it("has exactly one h1", () => {
-    expect(doc.querySelectorAll("h1").length).toBe(1);
+  it("has exactly one h1, with text in it", () => {
+    const headings = [...doc.querySelectorAll("h1")];
+    expect(headings.length).toBe(1);
+    expect(headings[0].textContent?.trim().length).toBeGreaterThan(0);
   });
 
-  it("is not marked noindex", () => {
-    expect(doc.querySelector('meta[name="robots"]')).toBeNull();
+  it("carries no robots directive for any crawler", () => {
+    const names = [...doc.querySelectorAll("meta[name]")].map((m) => m.getAttribute("name")!.toLowerCase());
+    expect(names.filter((n) => n === "robots" || n.endsWith("bot"))).toEqual([]);
   });
 
   it("ships no script, so the content is readable without JavaScript", () => {
@@ -67,8 +71,12 @@ describe.each(indexable)("%s", (file) => {
 
   it("links only to internal pages that exist", () => {
     const paths = htmlFiles.map(urlPath);
-    for (const a of doc.querySelectorAll("a[href^='/']")) {
-      expect(paths, `broken link in ${file}`).toContain(a.getAttribute("href"));
+    const pageUrl = origin + urlPath(file);
+    for (const a of doc.querySelectorAll("a[href]")) {
+      const href = a.getAttribute("href")!;
+      const target = new URL(href, pageUrl);
+      if (target.origin !== origin) continue; // tel:, mailto: and other sites
+      expect(paths, `broken link "${href}" in ${file}`).toContain(target.pathname);
     }
   });
 });

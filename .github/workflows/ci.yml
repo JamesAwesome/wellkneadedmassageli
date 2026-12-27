@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*.*.*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read
@@ -13,11 +13,11 @@ jobs:
   site:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.17.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+          version: 12.31.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -28,7 +28,10 @@ jobs:
       # Wrangler serves it.
       - run: pnpm test
 
-  # A release is an annotated v*.*.* tag on main. Until the custom domain is
+  # A release is an annotated vMAJOR.MINOR.PATCH tag on main. This job runs the
+  # workflow as it stands in the tagged commit, so its checks only bind if tag
+  # creation is restricted and the production environment guards the secrets:
+  # see the handoff. Until the custom domain is
   # added to wrangler.jsonc at cutover, a deploy publishes a Worker with no
   # route, which nobody can reach.
   deploy:
@@ -40,7 +43,7 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Require an annotated tag on main, newer than every other release
@@ -48,10 +51,18 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          if ! [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::$TAG is not a plain vMAJOR.MINOR.PATCH release tag"
+            exit 1
+          fi
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
           type=$(git cat-file -t "refs/tags/$TAG")
           if [ "$type" != "tag" ]; then
             echo "::error::$TAG is a lightweight tag; create it with git tag -a"
+            exit 1
+          fi
+          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG no longer points at the commit this run checked out"
             exit 1
           fi
           git fetch origin main
@@ -60,16 +71,15 @@ jobs:
             exit 1
           fi
           git fetch --force --tags origin
-          tags=$(git tag -l 'v*.*.*' --sort=-v:refname)
-          newest=${tags%%$'\n'*}
+          newest=$(git tag -l | grep -E '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' | sort -t. -k1.2,1n -k2,2n -k3,3n | tail -1)
           if [ "$TAG" != "$newest" ]; then
             echo "::error::$TAG is not the newest release ($newest is); to roll back, tag the older commit with a new, higher version"
             exit 1
           fi
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          version: 11.17.0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+          version: 12.31.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm

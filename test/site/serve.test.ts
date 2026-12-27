@@ -35,6 +35,7 @@ describe("serving", () => {
     const response = await get(path);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
+    expect(response.headers.get("x-robots-tag")).toBeNull();
   });
 
   it.each([

@@ -17,11 +17,12 @@ Updated 2026-12-27. The Astro scaffold, tests and CI are in place. The pages are
 
 ## Not done
 
-- GitHub settings the deploy job expects: the `production` environment limited to `v*.*.*` tags, the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and rulesets protecting `main` and release tags.
+- GitHub settings the deploy job depends on. Do these **before** adding any Cloudflare token, because the workflow runs as it stands in the tagged commit and cannot protect itself: a ruleset restricting who can create `v*` tags and blocking their update and deletion; a ruleset protecting `main`; the `production` environment limited to `v*.*.*` tags, holding `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as environment secrets (not repository secrets).
 - The design, the real content, structured data, and the cutover from the old host.
 
 ## Tooling notes
 
-- TypeScript is pinned to 6.0: typescript-eslint and Astro's checker do not accept 7 yet.
+- TypeScript is pinned to 6.0: typescript-eslint and Astro's checker do not accept 7 yet. Dependabot is told to skip that major.
+- `.nvmrc` pins an exact Node release and Dependabot does not update it. Check it when touching dependencies.
 - With `build.format: "file"`, `Astro.url.pathname` ends in `.html`. `canonicalUrl()` strips it.
 - `agy -p` in headless mode silently produces nothing if the model tries a shell command. `scripts/seo-eval.sh` inlines its inputs and tells it not to.
