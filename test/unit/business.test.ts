@@ -75,6 +75,26 @@ describe("business facts", () => {
     expect(business.practitioners).toBe("licensed massage therapists");
   });
 
+  it("is an independent practice", () => {
+    expect(business.ownership).toBe("independent");
+  });
+
+  it("says what a client gets: a tailored session, a therapist you know and the full time", () => {
+    expect(business.practice).toEqual({
+      tailored: "Each session is tailored to you.",
+      requestTherapist: "Once you find a therapist you like, you can ask for them each time you book.",
+      requestTherapistShort: "You can ask for a therapist you like.",
+      timeOnTable: "A 60-minute massage is 60 minutes on the table.",
+    });
+  });
+
+  it("has the founder's given name and role", () => {
+    expect(business.founder).toEqual({
+      givenName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      role: "licensed massage therapist",
+    });
+  });
+
   it("gives an area served for Wantagh only", () => {
     expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
     expect(studio("farmingdale").areaServed).toBeUndefined();
@@ -180,6 +200,7 @@ describe("services and hours", () => {
   it("builds page links with no trailing slash", () => {
     expect(path("home")).toBe("/");
     expect(path("farmingdale")).toBe("/farmingdale");
+    expect(path("about")).toBe("/about");
     expect(path("table-talk-society")).toBe("/table-talk-society");
   });
 });

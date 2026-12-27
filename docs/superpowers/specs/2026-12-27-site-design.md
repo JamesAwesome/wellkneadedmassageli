@@ -45,7 +45,7 @@ How content gets from the owner's facts to a page. **[proposed]**: B.
 
 ## 4. Pages
 
-Seven pages at launch **[maintainer]**. URL shapes are **[proposed]**.
+Eight pages at launch **[maintainer]**. URL shapes are **[proposed]**.
 
 | Path | Purpose | Must have at launch |
 |---|---|---|
@@ -55,12 +55,13 @@ Seven pages at launch **[maintainer]**. URL shapes are **[proposed]**.
 | `/services` | Every service, each as its own section. | Per service: a heading, an anchor, a self-contained description of what it is, which studio offers it, and the booking action. |
 | `/services/lymphatic-drainage` | A service with enough to say, and enough people asking, to stand alone. | What it is in the owner's words, who the standard service is and is not for, where it is offered, booking. |
 | `/services/couples-massage` | Farmingdale only, and booked differently from everything else. | That it is two people side by side in one room **[maintainer, 2026-12-27]**, Farmingdale only, booked by phone or text. |
+| `/about` | What a client gets from the practice, in the owner's words **[maintainer, 2026-12-27]**. It also tells how the practice started and names the owner by first name, by the maintainer's decision. Main action: booking, Farmingdale first. | The session tailored to the client, the same therapist each visit, the full time on the table; both studios; the team photograph, with nobody singled out in it. |
 | `/table-talk-society` | The owner's networking group. Existing URL, kept. | Whatever the owner confirms about the group. Until then, the event names the old page listed and the two schedules the maintainer confirmed are current, and nothing else: no stock image, no form. It is the one page allowed to be this short, because its address must keep working. **[proposed]** |
 
 Rules that hold across pages:
 
 - `/` and `/table-talk-society` keep answering 200 at exactly those paths **[maintainer]**.
-- About, FAQ and contact details live inside the pages above rather than on pages of their own **[maintainer]**. "Must have at launch" lists only what is confirmed today. Anything else (the owner's name, hours, directions inside the building) joins its page when confirmed; no page waits for it. Questions people ask (parking, minors, gift certificates) are answered under plain headings on the page they relate to.
+- FAQ and contact details live inside the pages above rather than on pages of their own **[maintainer]**. About has a page **[maintainer, 2026-12-27]**, linked from the footer of every page and from the home page. "Must have at launch" lists only what is confirmed today. Anything else (the owner's name, hours, directions inside the building) joins its page when confirmed; no page waits for it. Questions people ask (parking, minors, gift certificates) are answered under plain headings on the page they relate to.
 - Each page's `h1` says what the page is about in a searcher's words, town included where there is one. On the home page the tagline "It's Nice to be Kneaded" is the largest line on screen, and the descriptive line beneath it is the `h1`. **[maintainer]**
 - Booking has two layers, and they are kept apart. **[proposed]**
   - *Site-wide:* the header or footer of every page except Table Talk Society offers both studios' booking pages and the phone number as a `tel:` link.
@@ -100,7 +101,7 @@ Buccal massage is the first candidate **[maintainer]**. Ninety days after launch
 **New York's rules on advertising by licensed professionals** (8 NYCRR Part 29, sections 29.1(b)(12) and 29.13, read 2026-12-27) apply to this site. The licence is the owner's, so where a rule needs judgement the judgement is hers. What follows is the rules' wording turned into rules for the site, not legal advice.
 
 - **Photographs.** No "pictures depicting an unclad or undraped human form". A photograph of a session needs the client's written authorisation. A new photograph of a session is confirmed against both by the owner before it is used.
-- **Names.** A therapist is not advertised under "any proper name under which the licensee is not registered"; the business name is always allowed. On this site a therapist is named as she is registered or not at all, and a first name alone is not used. **[proposed reading]**
+- **Names.** A therapist is not advertised under "any proper name under which the licensee is not registered"; the business name is always allowed. On this site a therapist is named as she is registered or not at all, and a first name alone is not used. **[proposed reading]** The owner is the exception: the site gives her first name **[maintainer, 2026-12-27]**.
 - **"LMT"** and the names of areas of practice within massage therapy's scope may be used.
 - **Claims.** Nothing "false, fraudulent, deceptive or misleading", no guarantees, and no claim about services, prices or professional superiority that the licensee cannot substantiate. An award is shown only with proof the owner can produce, and copy never says "best".
 - **Offers.** Only "a discount or reduction in an established fee"; no free add-ons or gifts.
@@ -112,7 +113,7 @@ Buccal massage is the first candidate **[maintainer]**. Ninety days after launch
 
 JSON-LD generated by one module from `src/business.ts`, never typed by hand in a page. **[proposed]**
 
-- Home: the organisation, with a stable `@id`, its social profiles as `sameAs`, and its two locations.
+- Home: the organisation, with a stable `@id`, its social profiles as `sameAs`, its founder, and its two locations. The About page carries that node beside its own `AboutPage`, without the logo and the studio photographs, which it does not show.
 - Each studio page: that studio as its own `HealthAndBeautyBusiness` with a stable `@id`, `parentOrganization` pointing at the organisation, its full display name (the practice's name with the town, not the town alone), address, phone, the page's own URL, and the booking URL as the way to reach the service. The two studios are separate businesses in the markup, not departments of one.
 - Service pages: a `Service` entry whose provider is each studio that offers it (Farmingdale alone for couples massage), described in full on the service's own page and by its `@id` elsewhere.
 - Each studio page also lists its services as an `OfferCatalog`, with no price or terms.
@@ -162,7 +163,7 @@ Still to settle in the first build step **[proposed]**: on a phone the first boo
 What is settled about process:
 
 - Every design goes through the `hallmark` skill before it is shown or built **[maintainer]**.
-- The direction is locked into a `design.md` at the repository root and a token stylesheet. Every page after that follows the locked system, so the seven pages look like one site. **[proposed]**
+- The direction is locked into a `design.md` at the repository root and a token stylesheet. Every page after that follows the locked system, so the eight pages look like one site. **[proposed]**
 - The palette and type come from the practice's own material (the logo, the Farmingdale room) rather than a stock theme. **[proposed]**
 - Designed phone-first; checked at 320, 375, 414 and 768 pixels wide.
 - Fonts are self-hosted from the repository; no requests to third-party hosts. Images go through Astro's image pipeline with explicit dimensions and modern formats. **[proposed]**
@@ -172,7 +173,7 @@ What is settled about process:
 
 The built-HTML tests already run on every page in `dist/`, so new pages are covered without tests of their own. This design adds, in `test/site/`: **[proposed]**
 
-- The seven paths in section 4 are listed in a test, and each exists in the build. (Today the tests check whatever pages happen to exist.)
+- The eight paths in section 4 are listed in a test, and each exists in the build. (Today the tests check whatever pages happen to exist.)
 - Every page except Table Talk Society and the 404 offers both booking URLs and a `tel:` link site-wide.
 - Each service's main action matches its data: the right studio's booking URL for a service booked online; for one booked by phone, a `tel:` link and no booking URL anywhere inside the page's main content.
 - Every image has `alt`, `width` and `height`.
@@ -190,7 +191,7 @@ Each step ends in a pull request that passes on its own, and a handoff. A naviga
 1. Content model: the extended `business.ts`, the services collection with real copy from confirmed facts, the structured-data module and `llms.txt`, each with unit tests. No new pages yet, so nothing here depends on the look.
 2. Design system and the home page, built against that real content: tokens, `design.md`, the base layout, header and footer.
 3. The two studio pages.
-4. `/services` and the two service pages, then Table Talk Society in the new design. The test listing all seven paths lands here.
+4. `/services` and the two service pages, then Table Talk Society in the new design. The test listing every path lands here; `/about` joined it after the evaluation.
 5. Evaluation: the SEO evaluator and the antagonist on the built site; fixes.
 6. The analytics beacon, in a pull request of its own once the maintainer has approved creating the Web Analytics site: the script in the layout and the narrowed test together. Until then the site ships no script.
 7. Cutover, on its own checklist, with the owner's approval. The checklist includes: confirming with the owner how her name appears before the domain moves; deciding whether Farmingdale's Google profile should link to `/farmingdale`; and finding out whether the old site's contact form brings real enquiries before it is dropped.

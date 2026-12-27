@@ -30,6 +30,9 @@ export function sentenceCase(name: string): string {
   return name[0].toUpperCase() + name.slice(1).toLowerCase();
 }
 
+/** The About page's heading, and its name wherever it is listed. */
+export const aboutHeading = `About ${business.name}`;
+
 const { acceptsText, display } = business.phone;
 
 /** "call or text": what a client may do with the number. */

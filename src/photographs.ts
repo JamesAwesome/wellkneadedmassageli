@@ -3,8 +3,9 @@
 import type { ImageMetadata } from "astro";
 import farmingdaleAutumnRoom from "./assets/farmingdale-autumn-room.webp";
 import farmingdaleRoom from "./assets/farmingdale-room.jpg";
+import team from "./assets/team.jpg";
 import wantaghRoom from "./assets/wantagh-room.webp";
-import { studio, type StudioSlug } from "./business";
+import { business, studio, type StudioSlug } from "./business";
 
 export interface Photograph {
   image: ImageMetadata;
@@ -36,4 +37,10 @@ export const secondRooms: Partial<Record<StudioSlug, Omit<Photograph, "imageCrop
     image: farmingdaleAutumnRoom,
     imageAlt: `The second massage room at ${studio("farmingdale").displayName}, with an autumn forest mural; a therapist stretches a client’s leg.`,
   },
+};
+
+/** The team, for the About page. Nobody in it is named or singled out. */
+export const teamPhotograph: Omit<Photograph, "imageCrop"> = {
+  image: team,
+  imageAlt: `The team of ${business.name}, in black uniforms, standing together in a corridor.`,
 };

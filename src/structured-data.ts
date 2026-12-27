@@ -3,7 +3,7 @@
 // addressCountry: the written address leaves the country out.
 import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { dayName, townsOf } from "./words";
+import { aboutHeading, dayName, townsOf } from "./words";
 
 const context = "https://schema.org";
 
@@ -38,17 +38,30 @@ function studioNode(l: Location): object {
 /** The studio's photograph, for the pages that show it. */
 const studioImage = (l: Location) => ({ image: file(`studio-${l.slug}.jpg`) });
 
-export function organizationLd(): object {
+/** The practice, for the pages that name its founder. `pictures: false` is for a page that shows neither the logo nor the studios. */
+export function organizationLd({ pictures = true } = {}): object {
   return {
     "@context": context,
     "@type": "Organization",
     "@id": ORG_ID,
     name: business.name,
     url: canonicalUrl(path("home")),
-    logo: file("logo.jpg"),
+    ...(pictures && { logo: file("logo.jpg") }),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
-    subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...studioImage(l) })),
+    founder: { "@type": "Person", givenName: business.founder.givenName },
+    subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...(pictures && studioImage(l)) })),
+  };
+}
+
+/** The About page. The organisation it is about is a node of its own beside it. */
+export function aboutPageLd(): object {
+  return {
+    "@context": context,
+    "@type": "AboutPage",
+    name: aboutHeading,
+    url: canonicalUrl(path("about")),
+    mainEntity: { "@id": ORG_ID },
   };
 }
 

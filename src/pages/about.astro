@@ -1,0 +1,160 @@
+---
+// How the practice started and what a client gets from it. The facts come from
+// src/business.ts; the rest is the owner's own published wording, lightly
+// edited, and the maintainer's account of the start.
+import { Picture } from "astro:assets";
+import { business, path, studio } from "../business";
+import BookingAction from "../components/BookingAction.astro";
+import Base from "../layouts/Base.astro";
+import { teamPhotograph } from "../photographs";
+import { aboutPageLd, organizationLd } from "../structured-data";
+import { aboutHeading, count, phoneLabel, townsOf } from "../words";
+
+const { founder, locations, name, ownership, phone, practice, practitioners } = business;
+const towns = locations.map((l) => l.locality);
+const where = townsOf(locations.map((l) => l.slug));
+const wantagh = studio("wantagh");
+const farmingdale = studio("farmingdale");
+---
+
+<Base
+  title={`${aboutHeading} | Massage in ${towns.join(" & ")}`}
+  description={`An ${ownership} massage practice in ${where}. ${practice.requestTherapistShort} ${practice.timeOnTable}`}
+  jsonLd={[aboutPageLd(), organizationLd({ pictures: false })]}
+>
+  <h1>{aboutHeading}</h1>
+  <p>
+    We believe massage is more than a luxury. It’s an essential part of maintaining balance, recovery and overall
+    well-being.
+  </p>
+  <div class="actions">
+    {locations.map((l) => <BookingAction studio={l.slug} />)}
+    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+  </div>
+
+  <section class="story">
+    <div>
+      <h2>How we started</h2>
+      <p>
+        {founder.givenName} started {name} in {wantagh.locality} in {wantagh.opened}, after working as a massage therapist at
+        high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session
+        the time and attention it deserves.
+      </p>
+      <p>
+        That idea still shapes the practice. There is no long menu of spa services here. You come for a massage, and the time
+        is yours.
+      </p>
+    </div>
+    <Picture
+      src={teamPhotograph.image}
+      alt={teamPhotograph.imageAlt}
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      widths={[320, 480, 768, 1120]}
+      sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+      loading="eager"
+    />
+  </section>
+
+  <section>
+    <h2>What you can expect</h2>
+    <div class="expect">
+      <div>
+        <h3>A session of your own</h3>
+        <p>
+          {practice.tailored} We take the time to get to know you and what you want from it, whether that is pain relief, stress
+          reduction or restorative self-care.
+        </p>
+      </div>
+      <div>
+        <h3>A therapist who knows you</h3>
+        <p>{practice.requestTherapist}</p>
+      </div>
+      <div>
+        <h3>Your full time</h3>
+        <p>{practice.timeOnTable}</p>
+      </div>
+      <div>
+        <h3>Licensed and independent</h3>
+        <p>We are an {ownership} practice of {practitioners}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="studios">
+    <h2>Our {count(locations.length, "studio")}</h2>
+    <div>
+      <h3>{wantagh.name}</h3>
+      <p>
+        We have served {wantagh.areaServed} from our {wantagh.name} studio since {wantagh.opened}. It has {
+          count(wantagh.rooms, "room")
+        }: a quiet, personal space for your session.
+      </p>
+      <a class="link" href={path(wantagh.slug)}>See our {wantagh.name} studio</a>
+    </div>
+    <div>
+      <h3>{farmingdale.name}</h3>
+      <p>
+        Our {farmingdale.name} studio opened in {farmingdale.opened} and has {count(farmingdale.rooms, "room")}. It brings
+        the same professionalism and personal attention to the athletes, busy parents and everyday Long Islanders who need to
+        press pause.
+      </p>
+      <a class="link" href={path(farmingdale.slug)}>See our {farmingdale.name} studio</a>
+    </div>
+  </section>
+
+  <p>Our goal is simple: to help every client feel better, move better and live better.</p>
+
+  <p class="closing">
+    <a class="link" href={path("services")}>See all massage services</a>
+  </p>
+</Base>
+
+<style>
+  /* Hallmark · page: about · macrostructure: Long Document, inner page · design-system: design.md */
+
+  .expect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-md);
+  }
+
+  .expect > div {
+    padding-block: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .story,
+  .studios {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg) var(--space-2xl);
+  }
+
+  /* The headings share a column, each beside its text, so a reader can run down them. */
+  @media (min-width: 44rem) {
+    .expect > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-xl);
+      align-items: baseline;
+    }
+
+    .expect p {
+      margin: 0;
+    }
+
+    .story,
+    .studios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .story {
+      align-items: center;
+    }
+
+    .studios h2 {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

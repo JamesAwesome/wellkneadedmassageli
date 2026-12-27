@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
 import { addressLine, business, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
 import { hoursLines } from "../schedules";
-import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
+import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
 const indexable = htmlFiles.filter((f) => f !== "404.html");
 const paths = htmlFiles.map(urlPath);
@@ -57,10 +57,11 @@ describe("the build", () => {
     expect(htmlFiles).toContain("table-talk-society.html");
   });
 
-  it("builds exactly the seven pages and the 404", () => {
+  it("builds exactly the eight pages and the 404", () => {
     expect([...htmlFiles].sort()).toEqual(
       [
         "404.html",
+        "about.html",
         "farmingdale.html",
         "index.html",
         "services.html",
@@ -291,10 +292,25 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     expect(doc.querySelectorAll('a[href^="sms:"]').length).toBe(0);
   });
 
+  it("links to the About page in the footer, and marks it only there as the current page", () => {
+    const links = [...doc.querySelectorAll('footer .links a[href="/about"]')];
+    expect(links.map(clean)).toEqual(["About"]);
+    expect(links[0].getAttribute("aria-current")).toBe(file === "about.html" ? "page" : null);
+  });
+
   it("claims no rating, review, price or offer in its structured data", () => {
     const keys = jsonLd(doc).flatMap(entriesOf).map(([key]) => key);
     for (const key of ["aggregateRating", "review", "price", "priceRange", "offers"]) expect(keys).not.toContain(key);
   });
+});
+
+it("names the founder in structured data only on a page whose text does", () => {
+  const { givenName } = business.founder;
+  const naming = htmlFiles.filter((f) => jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "founder"));
+  expect(naming.sort()).toEqual(["about.html", "index.html"]);
+  for (const file of naming) {
+    expect(clean(load(file).querySelector("main")), file).toContain(givenName);
+  }
 });
 
 it("puts structured data, with this site's own URLs in it, on every page about the business", () => {
@@ -435,6 +451,12 @@ describe("the home page", () => {
   it("describes the therapists as the facts do", () => {
     expect(business.practitioners).toBeTruthy();
     expect(text("main")).toContain(business.practitioners);
+  });
+
+  it("links to the About page, after the booking buttons", () => {
+    const hrefs = [...doc.querySelectorAll("main .hero a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([...business.locations.map((l) => l.bookingUrl), "/about"]);
+    expect(clean(doc.querySelector('main a[href="/about"]'))).toBe(`how ${business.founder.givenName} started the practice`);
   });
 
   it("says which services only one studio offers", () => {
@@ -846,6 +868,123 @@ describe("the two service pages", () => {
       expect(b.textContent?.trim()).toBe(`Call or text ${business.phone.display}`);
       expect(b.classList.contains("outline")).toBe(false);
     }
+  });
+});
+
+describe("the About page", () => {
+  const page = () => load("about.html");
+  const main = () => page().querySelector("main")!;
+
+  it("names the practice in its h1, and both towns in its title", () => {
+    expect(clean(main().querySelector("h1"))).toBe("About Well Kneaded Massage LI");
+    expect(clean(page().querySelector("title"))).toBe("About Well Kneaded Massage LI | Massage in Farmingdale & Wantagh");
+  });
+
+  // Typed out here on purpose, so that a slip in src/business.ts fails.
+  it.each([
+    "Each session is tailored to you.",
+    "Once you find a therapist you like, you can ask for them each time you book.",
+    "A 60-minute massage is 60 minutes on the table.",
+  ])("states: %s", (fact) => {
+    expect(clean(main())).toContain(fact);
+  });
+
+  it("describes the practice by its towns, a therapist you know and the full time", () => {
+    expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+      "An independent massage practice in Farmingdale and Wantagh, NY. You can ask for a therapist you like. A 60-minute massage is 60 minutes on the table.",
+    );
+  });
+
+  it("offers Farmingdale's booking page, then Wantagh's, then the phone", () => {
+    const buttons = [...page().querySelectorAll("main > .actions a")];
+    expect(buttons.map((a) => a.getAttribute("href"))).toEqual([
+      ...business.locations.map((l) => l.bookingUrl),
+      `tel:${business.phone.e164}`,
+    ]);
+    expect(buttons.map((a) => a.classList.contains("outline"))).toEqual([false, true, true]);
+  });
+
+  it.each([
+    ["Wantagh", "/wantagh", ["Long Island’s South Shore", "since 2020", "one room"]],
+    ["Farmingdale", "/farmingdale", ["August 2024", "two rooms"]],
+  ])("gives %s's own opening and rooms under its name, and links to its page", (town, href, facts) => {
+    const block = [...main().querySelectorAll("h3")].find((h) => clean(h) === town)!.parentElement!;
+    for (const fact of facts) expect(clean(block)).toContain(fact);
+    expect([...block.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([href]);
+  });
+
+  it("closes with one link, to the services, after the practice's goal", () => {
+    const closing = main().querySelector(".closing")!;
+    expect(clean(closing)).toBe("See all massage services");
+    expect(closing.querySelector("a.link")?.getAttribute("href")).toBe("/services");
+    expect(clean(closing.previousElementSibling)).toBe(
+      "Our goal is simple: to help every client feel better, move better and live better.",
+    );
+  });
+
+  it("calls its therapists licensed, and the practice independent", () => {
+    const item = [...main().querySelectorAll("h3")].find((h) => clean(h) === "Licensed and independent");
+    expect(clean(item?.nextElementSibling)).toBe("We are an independent practice of licensed massage therapists.");
+  });
+
+  it("shows the team in one photograph, loaded at once, with no caption", () => {
+    const images = [...main().querySelectorAll("img")];
+    expect(images).toHaveLength(1);
+    expect(images[0].getAttribute("loading")).toBe("eager");
+    expect(images[0].getAttribute("alt")).toMatch(/^The team of Well Kneaded Massage LI, in black uniforms/);
+    expect(main().querySelector("figcaption, figure")).toBeNull();
+  });
+
+  it("tells how the practice started: the founder's name from the facts, the year and the town", () => {
+    const { givenName } = business.founder;
+    const { opened } = studio("wantagh");
+    const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "How we started");
+    expect(givenName).toBeTruthy();
+    expect([...heading!.closest("section")!.querySelectorAll("p")].map(clean)).toEqual([
+      `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
+      "That idea still shapes the practice. There is no long menu of spa services here. You come for a massage, and the time is yours.",
+    ]);
+    // Before what to expect.
+    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 2)).toEqual(["How we started", "What you can expect"]);
+  });
+
+  it("says nothing of the pandemic", () => {
+    expect(readFileSync(join(dist, "about.html"), "utf8")).not.toMatch(/covid|pandemic/i);
+  });
+
+  it("does not say who anyone in the photograph is", () => {
+    expect(main().querySelector("img")!.getAttribute("alt")).not.toContain(business.founder.givenName);
+  });
+
+  it("uses no honorific or title for anyone, and compares the practice with no other", () => {
+    const texts = [spaced(main()), ...[...main().querySelectorAll("img")].map((img) => img.getAttribute("alt")!)];
+    expect(texts.length).toBeGreaterThan(1);
+    for (const text of texts) {
+      expect(text).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
+      expect(text).not.toMatch(/franchise|chain|membership|competitor/i);
+    }
+  });
+
+  it("is an AboutPage about the organisation, which it also describes", () => {
+    const [about, organization, ...rest] = jsonLd(page()) as Record<string, unknown>[];
+    expect(rest).toEqual([]);
+    expect(about).toEqual({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: "About Well Kneaded Massage LI",
+      url: `${origin}/about`,
+      mainEntity: { "@id": `${origin}/#organization` },
+    });
+    // The home page's node, less the pictures that this page does not show.
+    const { logo, subOrganization, ...home } = jsonLd(load("index.html"))[0] as Record<string, unknown>;
+    expect(logo).toBeTruthy();
+    const studios = (subOrganization as Record<string, unknown>[]).map(({ image, ...rest }) => {
+      expect(image).toBeTruthy();
+      return rest;
+    });
+    expect(organization).toEqual({ ...home, subOrganization: studios });
+    const keys = entriesOf(organization).map(([key]) => key);
+    for (const key of ["logo", "image"]) expect(keys).not.toContain(key);
   });
 });
 

@@ -160,6 +160,18 @@ export const business = {
       "Clients aged 13 to 17 must be female, with a parent or guardian in the room and a signed consent form.",
     giftCertificates: "Gift certificates are sold through MassageBook and are non-refundable.",
   },
+  // Source: maintainer, 2026-12-27.
+  founder: { givenName: "Allison", role: "licensed massage therapist" },
+  // Source: maintainer, 2026-12-27.
+  ownership: "independent",
+  // What a client gets. Source: maintainer, 2026-12-27.
+  practice: {
+    tailored: "Each session is tailored to you.",
+    requestTherapist: "Once you find a therapist you like, you can ask for them each time you book.",
+    // The same fact, short enough for a search description.
+    requestTherapistShort: "You can ask for a therapist you like.",
+    timeOnTable: "A 60-minute massage is 60 minutes on the table.",
+  },
   locations,
   services,
 } as const satisfies {
@@ -172,6 +184,9 @@ export const business = {
   preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
+  founder: { givenName: string; role: string };
+  ownership: "independent";
+  practice: { tailored: string; requestTherapist: string; requestTherapistShort: string; timeOnTable: string };
   locations: readonly Location[];
   services: readonly Service[];
 };
@@ -213,7 +228,7 @@ export function couplesByPhone(slug: StudioSlug): Service | undefined {
   return servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
 }
 
-export function path(page: "home" | StudioSlug | "services" | "table-talk-society"): string {
+export function path(page: "home" | StudioSlug | "about" | "services" | "table-talk-society"): string {
   return page === "home" ? "/" : `/${page}`;
 }
 
