@@ -22,14 +22,23 @@ describe("canonicalUrl", () => {
   });
 });
 
+// These values are typed out again here on purpose, from the facts register
+// (private/research/business-facts.md), so a slip in src/business.ts fails.
 describe("business facts", () => {
-  it("has one phone number in both forms", () => {
-    expect(business.phone.e164).toBe("+1" + business.phone.display.replace(/\D/g, ""));
+  it("has the phone number in both forms", () => {
+    expect(business.phone).toEqual({ display: "(516) 749-8219", e164: "+15167498219" });
   });
 
   it("sends each location to its own MassageBook listing", () => {
-    const urls = business.locations.map((l) => l.bookingUrl);
-    expect(new Set(urls).size).toBe(business.locations.length);
-    for (const url of urls) expect(new URL(url).hostname).toBe("www.massagebook.com");
+    const booking = Object.fromEntries(business.locations.map((l) => [l.slug, l.bookingUrl]));
+    expect(booking).toEqual({
+      farmingdale: "https://www.massagebook.com/biz/well-kneaded-massage-li",
+      wantagh: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
+    });
+  });
+
+  it("has each location's town and ZIP", () => {
+    const where = Object.fromEntries(business.locations.map((l) => [l.slug, `${l.locality} ${l.postalCode}`]));
+    expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
   });
 });
