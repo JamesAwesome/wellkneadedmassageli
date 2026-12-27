@@ -16,7 +16,7 @@ const here = canonicalUrl(Astro.url.pathname);
 
 <header>
   <a class="link name" href={path("home")}>
-    {/* Beside the name on a phone, where the home page's own logo is not shown. The name is the link's text. */}
+    {/* The name beside it is the link's text. */}
     <Image class="mark" src={logo} alt="" widths={[44, 88, 132]} sizes="44px" loading="eager" />
     {business.name}
   </a>
@@ -52,7 +52,7 @@ const here = canonicalUrl(Astro.url.pathname);
     text-decoration: none;
   }
 
-  /* On a phone the logo sits before the name, and the pair is centred. It
+  /* The logo sits before the name, and the pair is centred. On a phone it
      reaches a little into the gutter, as the links do, to fit at 320px. The
      file has a white margin of about an eighth each side: the blend hides the
      white and the negative margin takes up the space it leaves. */
@@ -123,12 +123,7 @@ const here = canonicalUrl(Astro.url.pathname);
     }
 
     .name {
-      display: inline-flex;
       margin-inline: 0;
-    }
-
-    .mark {
-      display: none;
     }
   }
 
