@@ -931,7 +931,7 @@ describe("the About page", () => {
     const images = [...main().querySelectorAll("img")];
     expect(images).toHaveLength(1);
     expect(images[0].getAttribute("loading")).toBe("eager");
-    expect(images[0].getAttribute("alt")).toMatch(/^The team of Well Kneaded Massage LI, in black uniforms/);
+    expect(images[0].getAttribute("alt")).toMatch(/^The massage therapists of Well Kneaded Massage LI, in black uniforms/);
     expect(main().querySelector("figcaption, figure")).toBeNull();
   });
 

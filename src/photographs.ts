@@ -42,5 +42,5 @@ export const secondRooms: Partial<Record<StudioSlug, Omit<Photograph, "imageCrop
 /** The team, for the About page. Nobody in it is named or singled out. */
 export const teamPhotograph: Omit<Photograph, "imageCrop"> = {
   image: team,
-  imageAlt: `The team of ${business.name}, in black uniforms, standing together in a corridor.`,
+  imageAlt: `The massage therapists of ${business.name}, in black uniforms, standing together in a corridor.`,
 };
