@@ -165,6 +165,8 @@ export const business = {
   // Source: the organiser's winners page for 2025; the owner for 2024. The
   // category is recorded for 2025 only.
   recognition: { event: "Long Island Beauty Awards", years: [2024, 2025], category: "Massage Therapist" },
+  // Source: maintainer, 2026-12-27; also on both booking listings.
+  firstVisitOffer: "New clients get 20% off their first appointment at either studio.",
   // Source: maintainer, 2026-12-27.
   ownership: "independent",
   // What a client gets. Source: maintainer, 2026-12-27.
@@ -189,6 +191,7 @@ export const business = {
   policies: { minors: string; giftCertificates: string };
   founder: { givenName: string; role: string };
   recognition: { event: string; years: number[]; category: string };
+  firstVisitOffer: string;
   ownership: "independent";
   practice: { tailored: string; requestTherapist: string; requestTherapistShort: string; timeOnTable: string };
   locations: readonly Location[];

@@ -35,7 +35,7 @@ const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "hot-stone", "
 const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
-const { phone, policies, practitioners } = business;
+const { phone, policies, practitioners, firstVisitOffer } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const inDescription = massageTypes(services.filter((s) => headline.includes(s.id)));
 const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
@@ -68,6 +68,7 @@ const sections = [
     <BookingAction studio={slug} variant="solid" />
     <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
   </div>
+  <p>{firstVisitOffer}</p>
 
   <nav aria-label="On this page">
     <ul class="jump" role="list">
