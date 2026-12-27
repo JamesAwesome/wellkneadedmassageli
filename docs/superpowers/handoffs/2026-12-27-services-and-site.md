@@ -1,6 +1,6 @@
 # Handoff: services pages and the whole site
 
-Written 2026-12-27, at the end of the fourth build step. All seven pages and the 404 page are built in the locked design.
+Written 2026-12-27, at the end of the fourth build step. Superseded as the starting point by `2026-12-27-evaluation.md`; releases are no longer tagged, merging to `main` deploys. All seven pages and the 404 page are built in the locked design.
 
 ## Start here
 
