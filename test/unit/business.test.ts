@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { business, canonicalUrl, fullHours, path, servicePath, servicesAt, studio } from "../../src/business";
+import { addressLine, business, canonicalUrl, fullHours, path, servicePath, servicesAt, studio } from "../../src/business";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -40,6 +40,15 @@ describe("business facts", () => {
   it("has each location's town and ZIP", () => {
     const where = Object.fromEntries(business.locations.map((l) => [l.slug, `${l.locality} ${l.postalCode}`]));
     expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
+  });
+});
+
+describe("addressLine", () => {
+  it("writes each studio's address on one line, as on its listing", () => {
+    expect(business.locations.map(addressLine)).toEqual([
+      "337 Main Street, Suites 403 + 404, Farmingdale, NY 11735",
+      "3001 Merrick Road, Suite 102, Wantagh, NY 11793",
+    ]);
   });
 });
 

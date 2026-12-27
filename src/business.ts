@@ -158,6 +158,11 @@ export function studio(slug: StudioSlug): Location {
   return found;
 }
 
+/** A studio's address on one line, written the same way everywhere. */
+export function addressLine(l: Location): string {
+  return `${l.streetAddress}, ${l.locality}, ${l.region} ${l.postalCode}`;
+}
+
 /** A studio's hours, or undefined unless all seven days are known. */
 export function fullHours(l: Location): Record<Day, DayHours> | undefined {
   const { hours } = l;
