@@ -1,18 +1,12 @@
 // Checks on the built HTML in dist/. Run `pnpm build` first (`pnpm test` does).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
 import { addressLine, business, DAYS, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
 import { dayName, hoursRows } from "../../src/words";
+import { dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
 
-const dist = join(import.meta.dirname, "../../dist");
-const origin = "https://wellkneadedmassageli.com";
-
-const htmlFiles = (readdirSync(dist, { recursive: true }) as string[]).filter((f) => f.endsWith(".html"));
-const urlPath = (file: string) => (file === "index.html" ? "/" : "/" + file.replace(/\.html$/, ""));
-const load = (file: string) => parseHTML(readFileSync(join(dist, file), "utf8")).document;
 const indexable = htmlFiles.filter((f) => f !== "404.html");
 const paths = htmlFiles.map(urlPath);
 
@@ -42,7 +36,11 @@ function requestedBy(doc: Document): string[] {
     ...[...doc.querySelectorAll("[style]")].map((e) => e.getAttribute("style")!),
     ...[...doc.querySelectorAll("style")].map((e) => e.textContent!),
   ].flatMap(cssUrls);
-  return [...attributes, ...links, ...sets, ...styles];
+  // What an inline drawing refers to: a picture, a reused shape, a filter's image.
+  const drawn = [...doc.querySelectorAll("svg image, svg use, svg feImage")].flatMap((e) =>
+    ["href", "xlink:href"].flatMap((name) => e.getAttribute(name) ?? []),
+  );
+  return [...attributes, ...links, ...sets, ...styles, ...drawn];
 }
 
 /** Fails if an address, as written in the file at this URL, is on another host. "//host" counts as one. */
@@ -50,14 +48,6 @@ function expectOwnHost(address: string, fileUrl: string) {
   if (address.startsWith("data:")) return;
   expect(new URL(address, fileUrl).origin, `"${address}" in ${fileUrl}`).toBe(origin);
 }
-
-/** Every key and value in structured data, however deep. */
-function entriesOf(value: unknown): [string, unknown][] {
-  if (typeof value !== "object" || value === null) return [];
-  return Object.entries(value).flatMap(([key, v]) => [[key, v] as [string, unknown], ...entriesOf(v)]);
-}
-const jsonLd = (doc: Document) =>
-  [...doc.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent!) as unknown);
 
 const phoneNumbers = (text: string) => text.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? [];
 
@@ -203,6 +193,15 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
 
   it("ships no script, so the content is readable without JavaScript", () => {
     expect(doc.querySelectorAll("script:not([type='application/ld+json'])").length).toBe(0);
+  });
+
+  it("hides no script in an attribute", () => {
+    for (const e of doc.querySelectorAll("*")) {
+      for (const { name, value } of e.attributes) {
+        expect(name, `<${e.localName}>`).not.toMatch(/^on/i);
+        expect(value.trim(), `<${e.localName} ${name}>`).not.toMatch(/^(javascript|vbscript|data:text\/html)/i);
+      }
+    }
   });
 
   it("gives every image alt text and dimensions", () => {

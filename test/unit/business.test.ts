@@ -4,6 +4,7 @@ import {
   business,
   canonicalUrl,
   couplesByPhone,
+  DAYS,
   fullHours,
   path,
   servicePath,
@@ -12,6 +13,8 @@ import {
   studio,
   tableTalkSociety,
 } from "../../src/business";
+import { dayName, hoursRows } from "../../src/words";
+import { schedules } from "../schedules";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -134,6 +137,20 @@ describe("services and hours", () => {
   it("says who lymphatic drainage and prenatal massage are not for", () => {
     for (const id of ["lymphatic-drainage", "prenatal"] as const)
       expect(business.services.find((s) => s.id === id)!.restriction).toBeTruthy();
+  });
+
+  const words = { Closed: "closed", "By appointment": "by-appointment" };
+
+  it.each(business.locations)("has the confirmed week for $name, all seven days", (l) => {
+    const week = schedules[l.slug];
+    expect(week.map(([day]) => day)).toEqual(DAYS.map(dayName));
+    expect(DAYS.map((day) => l.hours?.[day])).toEqual(week.map(([, label]) => words[label as keyof typeof words]));
+    expect(hoursRows(l)!.map(({ day, label }) => [day, label])).toEqual(week);
+  });
+
+  // The site offers bookings at every studio it lists, so one that never opens should not be listed.
+  it.each(business.locations)("lists $name only while it opens on some day", (l) => {
+    if (l.hours) expect(DAYS.some((day) => l.hours![day] !== "closed")).toBe(true);
   });
 
   it("gives full hours only when all seven days are known", () => {
