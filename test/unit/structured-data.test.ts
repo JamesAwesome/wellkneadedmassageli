@@ -69,6 +69,7 @@ describe("studioLd", () => {
         addressLocality: "Wantagh",
         addressRegion: "NY",
         postalCode: "11793",
+        addressCountry: "US",
       },
       potentialAction: {
         "@type": "ReserveAction",

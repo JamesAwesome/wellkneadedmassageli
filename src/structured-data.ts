@@ -1,6 +1,7 @@
 // schema.org JSON-LD, generated from the facts. Pages never type it by hand.
 import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
 import type { ServiceEntry } from "./services";
+import { dayName } from "./words";
 
 const context = "https://schema.org";
 
@@ -41,7 +42,7 @@ export function openingHoursLd(l: Location): object[] | undefined {
     if (typeof times === "string") return undefined;
     spec.push({
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: `${context}/${day[0].toUpperCase()}${day.slice(1)}`,
+      dayOfWeek: `${context}/${dayName(day)}`,
       opens: times.opens,
       closes: times.closes,
     });
@@ -65,6 +66,7 @@ export function studioLd(slug: StudioSlug): object {
       addressLocality: l.locality,
       addressRegion: l.region,
       postalCode: l.postalCode,
+      addressCountry: l.country,
     },
     telephone: business.phone.e164,
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },

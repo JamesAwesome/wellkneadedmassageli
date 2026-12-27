@@ -3,6 +3,7 @@ import {
   addressLine,
   business,
   canonicalUrl,
+  couplesByPhone,
   fullHours,
   path,
   servicePath,
@@ -52,6 +53,13 @@ describe("business facts", () => {
     expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
   });
 
+  it("puts both locations in the United States, and leaves that out of the written address", () => {
+    for (const l of business.locations) {
+      expect(l.country).toBe("US");
+      expect(addressLine(l)).not.toContain("US");
+    }
+  });
+
   it("calls the practitioners licensed massage therapists", () => {
     expect(business.practitioners).toBe("licensed massage therapists");
   });
@@ -84,6 +92,8 @@ describe("services and hours", () => {
     const c = business.services.find((s) => s.id === "couples-massage")!;
     expect(c.studios).toEqual(["farmingdale"]);
     expect(c.booking).toBe("phone");
+    expect(couplesByPhone("farmingdale")).toBe(c);
+    expect(couplesByPhone("wantagh")).toBeUndefined();
   });
 
   it("offers the two sports services at Farmingdale only", () => {
