@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addressLine, business, canonicalUrl, fullHours, path, servicePath, servicesAt, studio } from "../../src/business";
+import {
+  addressLine,
+  business,
+  canonicalUrl,
+  fullHours,
+  path,
+  servicePath,
+  servicesAt,
+  servicesOnlyAt,
+  studio,
+} from "../../src/business";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -41,6 +51,15 @@ describe("business facts", () => {
     const where = Object.fromEntries(business.locations.map((l) => [l.slug, `${l.locality} ${l.postalCode}`]));
     expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
   });
+
+  it("calls the practitioners licensed massage therapists", () => {
+    expect(business.practitioners).toBe("licensed massage therapists");
+  });
+
+  it("gives an area served for Wantagh only", () => {
+    expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
+    expect(studio("farmingdale").areaServed).toBeUndefined();
+  });
 });
 
 describe("addressLine", () => {
@@ -70,6 +89,11 @@ describe("services and hours", () => {
   it("offers the two sports services at Farmingdale only", () => {
     expect(servicesAt("wantagh").map((s) => s.id)).not.toContain("pre-sports");
     expect(servicesAt("farmingdale").map((s) => s.id)).toEqual(expect.arrayContaining(["pre-sports", "post-sports"]));
+  });
+
+  it("lists what one studio offers and the other does not", () => {
+    expect(servicesOnlyAt("farmingdale").map((s) => s.id)).toEqual(["pre-sports", "post-sports", "couples-massage"]);
+    expect(servicesOnlyAt("wantagh")).toEqual([]);
   });
 
   it("says who lymphatic drainage and prenatal massage are not for", () => {

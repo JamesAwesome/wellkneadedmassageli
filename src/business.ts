@@ -21,6 +21,7 @@ export interface Location {
   opened: string;
   rooms: number;
   parking: readonly string[];
+  areaServed?: string;
   hours?: Partial<Record<Day, DayHours>>;
 }
 
@@ -111,6 +112,7 @@ const locations: readonly Location[] = [
     opened: "2020",
     rooms: 1,
     parking: ["Valet parking on Saturdays."],
+    areaServed: "Long Island’s South Shore",
     hours: {
       monday: "by-appointment",
       tuesday: "by-appointment",
@@ -128,6 +130,7 @@ export const business = {
   legalName: "Well Kneaded Massage LI, LLC",
   url: "https://wellkneadedmassageli.com",
   tagline: "It’s Nice to be Kneaded",
+  practitioners: "licensed massage therapists",
   phone: { display: "(516) 749-8219", e164: "+15167498219" },
   social: {
     facebook: "https://facebook.com/108946857553568",
@@ -145,6 +148,7 @@ export const business = {
   legalName: string;
   url: string;
   tagline: string;
+  practitioners: string;
   phone: { display: string; e164: string };
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
@@ -172,6 +176,11 @@ export function fullHours(l: Location): Record<Day, DayHours> | undefined {
 
 export function servicesAt(slug: StudioSlug): readonly Service[] {
   return services.filter((s) => s.studios.includes(slug));
+}
+
+/** What this studio offers and no other studio does. */
+export function servicesOnlyAt(slug: StudioSlug): readonly Service[] {
+  return servicesAt(slug).filter((s) => s.studios.length === 1);
 }
 
 export function path(page: "home" | StudioSlug | "services" | "table-talk-society"): string {

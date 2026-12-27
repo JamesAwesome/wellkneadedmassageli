@@ -5,6 +5,7 @@
 import type { ImageMetadata } from "astro";
 import { Picture } from "astro:assets";
 import { studio, type StudioSlug } from "../business";
+import { count } from "../words";
 import Address from "./Address.astro";
 import BookingAction from "./BookingAction.astro";
 
@@ -20,7 +21,6 @@ interface Props {
 
 const { studio: slug, variant, image, imageAlt, mirror = false } = Astro.props;
 const { name, inside, opened, rooms } = studio(slug);
-const roomCount = ["one room", "two rooms"][rooms - 1] ?? `${rooms} rooms`;
 if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no imageAlt`);
 ---
 
@@ -41,7 +41,7 @@ if (image && !imageAlt) throw new Error(`the ${name} panel has an image and no i
     <h2>{name}</h2>
     <Address studio={slug} />
     <div class="details">
-      <p>Our studio inside {inside} opened in {opened} and has {roomCount}. <slot /></p>
+      <p>Our studio inside {inside} opened in {opened} and has {count(rooms, "room")}. <slot /></p>
       <BookingAction studio={slug} variant={variant} />
     </div>
   </div>

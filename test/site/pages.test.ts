@@ -209,6 +209,38 @@ describe("the home page", () => {
     for (const { name } of business.services) expect(text("main")).toContain(name);
   });
 
+  const panel = (town: string) =>
+    [...doc.querySelectorAll("main .panel")].find((p) => p.querySelector("h2")?.textContent === town)!;
+
+  it("offers couples massage by phone in Farmingdale's panel, and not in Wantagh's", () => {
+    const couples = business.services.find((s) => s.id === "couples-massage")!.name.toLowerCase();
+    const farmingdale = panel("Farmingdale");
+    expect(farmingdale.textContent?.toLowerCase()).toContain(couples);
+    expect(farmingdale.querySelector(`a[href="tel:${business.phone.e164}"]`)).not.toBeNull();
+    expect(panel("Wantagh").textContent?.toLowerCase()).not.toContain("couples");
+  });
+
+  it("gives the area served in Wantagh's panel only", () => {
+    const area = business.locations.find((l) => l.slug === "wantagh")!.areaServed;
+    expect(area).toBeTruthy();
+    expect(panel("Wantagh").textContent).toContain(area);
+    expect(panel("Farmingdale").textContent).not.toContain("South Shore");
+  });
+
+  it("describes the therapists as the facts do", () => {
+    expect(business.practitioners).toBeTruthy();
+    expect(text("main")).toContain(business.practitioners);
+  });
+
+  it("says which services only one studio offers", () => {
+    const line = [...doc.querySelectorAll("main .services p")].map((p) => p.textContent ?? "").join(" ");
+    expect(line).toContain("Farmingdale only");
+    for (const s of business.services) {
+      if (s.studios.length === 1) expect(line).toContain(s.name);
+      else expect(line).not.toContain(s.name);
+    }
+  });
+
   it("does not lazy-load an image", () => {
     const images = [...doc.querySelectorAll("main img")];
     expect(images.length).toBeGreaterThan(0);

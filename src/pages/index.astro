@@ -1,19 +1,37 @@
 ---
+import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import farmingdaleRoom from "../assets/farmingdale-room.jpg";
 import logo from "../assets/logo-hands.jpg";
-import { business } from "../business";
+import { business, servicesAt, servicesOnlyAt, type StudioSlug } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import StudioPanel from "../components/StudioPanel.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
 import { organizationLd } from "../structured-data";
+import { count, list } from "../words";
 
-const { tagline, phone } = business;
+const { tagline, phone, practitioners, locations } = business;
 // The tagline's last word carries the accent.
 const lastSpace = tagline.lastIndexOf(" ") + 1;
 
 const services = await getServices();
+
+// Couples massage at a studio that offers it, while it is booked by phone.
+const couplesByPhone = (slug: StudioSlug) =>
+  servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
+
+const oneStudioOnly = locations
+  .map(({ slug, name }) => ({ name, only: servicesOnlyAt(slug).map((s) => s.name) }))
+  .filter(({ only }) => only.length > 0);
+
+const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: string }>> = {
+  farmingdale: {
+    image: farmingdaleRoom,
+    imageAlt:
+      "A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural",
+  },
+};
 ---
 
 <Base
@@ -37,20 +55,27 @@ const services = await getServices();
         <BookingAction studio="farmingdale" />
         <BookingAction studio="wantagh" />
       </div>
-      <p class="practice">We are licensed massage therapists with two studios on Long Island.</p>
+      <p class="practice">We are {practitioners} with {count(locations.length, "studio")} on Long Island.</p>
     </div>
   </section>
 
   <div class="bleed">
-    <StudioPanel
-      studio="farmingdale"
-      image={farmingdaleRoom}
-      imageAlt="A massage therapist in black scrubs works on a client’s back in a candle-lit room with an autumn forest mural"
-    >
-      Two people can have massages at the same time: book couples massage by phone at
-      <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
-    </StudioPanel>
-    <StudioPanel studio="wantagh" mirror>We serve Long Island’s South Shore.</StudioPanel>
+    {
+      locations.map(({ slug, areaServed }, i) => {
+        const couples = couplesByPhone(slug);
+        return (
+          <StudioPanel studio={slug} {...photographs[slug]} mirror={i % 2 === 1}>
+            {couples && (
+              <>
+                Two people can have massages at the same time: book {couples.name.toLowerCase()} by phone at{" "}
+                <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
+              </>
+            )}
+            {areaServed && <>We serve {areaServed}.</>}
+          </StudioPanel>
+        );
+      })
+    }
   </div>
 
   <section class="services">
@@ -65,6 +90,13 @@ const services = await getServices();
         ))
       }
     </ul>
+    {
+      oneStudioOnly.map(({ name, only }) => (
+        <p>
+          {list(only)} {only.length === 1 ? "is" : "are"} offered in {name} only.
+        </p>
+      ))
+    }
   </section>
 </Base>
 
@@ -139,6 +171,12 @@ const services = await getServices();
 
   .service {
     white-space: nowrap;
+  }
+
+  .services p {
+    margin-top: var(--space-md);
+    color: var(--color-muted);
+    text-wrap: pretty;
   }
 
   @media (min-width: 44rem) {
