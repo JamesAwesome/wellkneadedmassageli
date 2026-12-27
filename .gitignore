@@ -1,0 +1,16 @@
+# Search Console and Business Profile exports: private business data. Never commit.
+private/
+*.zip
+*.csv
+
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# agent scratch
+.superpowers/
+.astro/

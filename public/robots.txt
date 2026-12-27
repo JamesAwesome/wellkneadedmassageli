@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wellkneadedmassageli.com/sitemap-index.xml

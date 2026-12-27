@@ -1,0 +1,45 @@
+---
+import { business, canonicalUrl } from "../business";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keep a page out of search results, such as the 404 page. */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonical = canonicalUrl(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+  </head>
+  <body>
+    <header>
+      <a href="/">{business.name}</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/table-talk-society">Table Talk Society</a>
+      </nav>
+      <a href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p>{business.name}</p>
+    </footer>
+  </body>
+</html>

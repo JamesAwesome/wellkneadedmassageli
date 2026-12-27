@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import { business } from "../business";
+---
+
+<Base
+  title="Well Kneaded Massage LI | Massage in Farmingdale and Wantagh, NY"
+  description="Massage therapy at two Long Island studios, in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219."
+>
+  <h1>{business.name}</h1>
+  <p>{business.tagline}</p>
+
+  <h2>Two locations</h2>
+  {
+    business.locations.map((location) => (
+      <section>
+        <h3>{location.name}</h3>
+        <address>
+          {location.streetAddress}
+          <br />
+          {location.locality}, {location.region} {location.postalCode}
+          <br />
+          Inside {location.inside}
+        </address>
+        <p>
+          <a href={location.bookingUrl}>Book at {location.name}</a>
+        </p>
+      </section>
+    ))
+  }
+</Base>
