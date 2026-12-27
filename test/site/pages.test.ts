@@ -253,6 +253,13 @@ describe("the home page", () => {
   });
 });
 
+describe("table-talk-society.html", () => {
+  it("mentions neither studio's booking page, anywhere", () => {
+    const html = readFileSync(join(dist, "table-talk-society.html"), "utf8");
+    for (const l of business.locations) expect(html).not.toContain(l.bookingUrl);
+  });
+});
+
 describe("404.html", () => {
   it("is marked noindex and has no canonical", () => {
     const doc = load("404.html");

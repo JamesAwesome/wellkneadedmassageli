@@ -15,6 +15,9 @@ const { tagline, phone, practitioners, locations } = business;
 // The tagline's last word carries the accent.
 const lastSpace = tagline.lastIndexOf(" ") + 1;
 
+const towns = list(locations.map((l) => l.name));
+const description = `Massage therapy at ${count(locations.length, "Long Island studio")}, in ${towns}, NY. Book online or call ${phone.display}.`;
+
 const services = await getServices();
 
 // Couples massage at a studio that offers it, while it is booked by phone.
@@ -36,7 +39,7 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
 
 <Base
   title="Well Kneaded Massage LI | Massage in Farmingdale & Wantagh, NY"
-  description="Massage therapy at two Long Island studios, in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219."
+  description={description}
   jsonLd={organizationLd()}
 >
   <section class="hero">
@@ -51,7 +54,7 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
     <div>
       <p class="tagline">{tagline.slice(0, lastSpace)}<span>{tagline.slice(lastSpace)}</span></p>
       <h1>Massage therapy in Farmingdale and Wantagh</h1>
-      <div class="book">
+      <div class="actions">
         <BookingAction studio="farmingdale" />
         <BookingAction studio="wantagh" />
       </div>
@@ -70,7 +73,7 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
                 Two people can have massages at the same time: book {couples.name.toLowerCase()} by phone at{" "}
                 <a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.
               </>
-            )}
+            )}{" "}
             {areaServed && <>We serve {areaServed}.</>}
           </StudioPanel>
         );
@@ -80,12 +83,13 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
 
   <section class="services">
     <h2>Massage services</h2>
-    <ul>
+    <ul class="run-in" role="list">
       {
         services.map((s) => (
           <li>
-            {/* Once /services exists, make this <a class="service" href={s.path}>. Nothing else changes. */}
-            <span class="service">{s.name}</span>
+            {/* Once /services exists, make this <a href={s.path}>. `.run-in a` in base.css then
+                gives each name the taller row a link needs on a phone, so the list grows there. */}
+            <span>{s.name}</span>
           </li>
         ))
       }
@@ -106,7 +110,6 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
-    padding-bottom: var(--space-xl);
   }
 
   /* The file is a JPEG on white, with a white margin of about an eighth each
@@ -143,38 +146,15 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
     letter-spacing: normal;
   }
 
-  .book {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
-  }
-
   .practice {
-    margin-top: var(--space-lg);
     color: var(--color-muted);
   }
 
-  .services {
-    padding-top: var(--space-xl);
-  }
-
-  .services ul {
-    max-width: none;
+  .services :is(ul, p) {
     margin-top: var(--space-md);
-    padding: 0;
-    list-style: none;
-    font-family: var(--font-display);
-    font-size: var(--text-run-in);
-  }
-
-  .service {
-    white-space: nowrap;
   }
 
   .services p {
-    margin-top: var(--space-md);
     color: var(--color-muted);
     text-wrap: pretty;
   }
@@ -194,16 +174,6 @@ const photographs: Partial<Record<StudioSlug, { image: ImageMetadata; imageAlt: 
 
     h1 {
       font-size: var(--text-xl);
-    }
-
-    /* On a phone the names stand one to a line, and need no dots. */
-    .services li {
-      display: inline;
-    }
-
-    .services li:not(:last-child)::after {
-      content: "\00a0· ";
-      color: var(--color-ornament);
     }
   }
 </style>

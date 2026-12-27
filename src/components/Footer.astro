@@ -19,7 +19,7 @@ const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
       <p class="name">{business.name}</p>
       <a class="link tel" href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
     </div>
-    <ul class="studios">
+    <ul class="studios" role="list">
       {
         business.locations.map((l) => (
           <li>
@@ -30,7 +30,7 @@ const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
         ))
       }
     </ul>
-    <ul class="links">
+    <ul class="links" role="list">
       <li><a class="link" href={business.social.facebook}>Facebook</a></li>
       <li><a class="link" href={business.social.instagram}>Instagram</a></li>
       <li><a class="link" href={society} aria-current={onSociety ? "page" : undefined}>Table Talk Society</a></li>

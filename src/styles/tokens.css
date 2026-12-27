@@ -52,6 +52,7 @@
   --measure: 65ch;
   --size-tap: 2.75rem;
   --size-button: 3rem;
+  --size-table: 24rem; /* the widest a two-column table gets */
   --size-logo: 7rem;
   --crop-room: 68% 50%; /* the point of the Farmingdale photograph a crop keeps */
 

@@ -1,9 +1,4 @@
-/* Hallmark · macrostructure: Split Studio · genre: editorial · tone: warm, plain, editorial · anchor hue: 300
- * theme: custom · vibe: "watercolour violet, gold line, quiet paper" · paper: oklch(95.5% 0.010 305) · accent: oklch(40% 0.15 300)
- * display: Young Serif · body: Instrument Sans · axes: light / roman-serif / cool (violet)
- * pre-emit critique: P4 H4 E4 S4 R5 V4 · contrast: pass (40-41) · chrome: pass (42-43, 47) · honest: pass (46) · tokens: pass (48) · mobile: pass (34, 49-57)
- * nav: N6 masthead · footer: Ft1 mast-headed · studied: no · context: user-provided · system: design.md
- */
+/* Bare elements and shared classes. design.md is the system this follows. */
 
 *,
 *::before,
@@ -81,20 +76,50 @@ h2 {
   font-size: var(--text-xl);
 }
 
-main > h2 {
-  margin-top: var(--space-lg);
-}
-
 h3 {
   font-size: var(--text-lg);
 }
 
-:where(p, ul, address) {
+/* A heading keeps clear of what it follows, and close to what it introduces. */
+* + h2 {
+  margin-top: var(--space-xl);
+}
+
+* + h3 {
+  margin-top: var(--space-lg);
+}
+
+h1 + h2,
+h2 + h3 {
+  margin-top: var(--space-sm);
+}
+
+/* Directly under main, the grid's row gap is part of the space. */
+main > h2 {
+  margin-top: var(--space-lg);
+}
+
+main > h3 {
+  margin-top: var(--space-xs);
+}
+
+main > * + section,
+main > section + * {
+  margin-top: var(--space-xl);
+}
+
+/* Where a jump link lands: a little air above it. */
+main [id] {
+  scroll-margin-top: var(--space-lg);
+}
+
+:where(p, ul, ol, address) {
   margin: 0;
   max-width: var(--measure);
 }
 
-ul {
+ul,
+ol {
   padding-left: var(--space-lg);
 }
 
@@ -103,13 +128,50 @@ address {
   text-wrap: balance;
 }
 
-:where(h1, h2, h3, p, ul, address) + :where(p, ul, address) {
+:where(h1, h2, h3, p, ul, ol, address) + :where(p, ul, ol, address) {
   margin-top: var(--space-sm);
 }
 
+/* Long-form text: more space between paragraphs than a short section needs. */
+:where(.prose) > :where(p, ul, ol) + :where(p, ul, ol) {
+  margin-top: var(--space-md);
+}
+
+:where(* + table, table + *) {
+  margin-top: var(--space-md);
+}
+
+:where(.actions) + :where(p, ul, ol, address) {
+  margin-top: var(--space-lg);
+}
+
 /* The grid's row gap already spaces these. */
-main > :where(p, ul, address) {
+main > :where(p, ul, ol, address, table) {
   margin-top: 0;
+}
+
+/* Two columns, such as days and hours. */
+table {
+  width: 100%;
+  max-width: var(--size-table);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: var(--weight-bold);
+}
+
+:is(th, td):last-child {
+  padding-right: 0;
 }
 
 img {
@@ -145,8 +207,73 @@ a:active {
 .tel {
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
-  text-decoration: none;
   white-space: nowrap;
+}
+
+/* In running text the phone is underlined like any other link. */
+.link.tel {
+  text-decoration: none;
+}
+
+/* Who a service is not for. */
+.note {
+  color: var(--color-muted);
+}
+
+/* Links to the sections of a long page. Each is an <a class="link">. */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+/* Short names. On a phone they stand one to a line, and need no dots. Each name
+ * is a <span>, or an <a> when it has somewhere to go. */
+.run-in {
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--text-run-in);
+}
+
+.run-in :is(a, span) {
+  white-space: nowrap;
+}
+
+.run-in a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--size-tap);
+}
+
+@media (min-width: 44rem) {
+  .run-in :is(li, a) {
+    display: inline;
+  }
+
+  .run-in li:not(:last-child)::after {
+    content: "\00a0· ";
+    color: var(--color-ornament);
+  }
+}
+
+/* One or more buttons, after the text they act on. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+main > .actions {
+  margin-top: var(--space-xs);
 }
 
 .button {
@@ -187,7 +314,7 @@ a:active {
     color: var(--color-accent-deep);
   }
 
-  .tel:hover {
+  .link.tel:hover {
     text-decoration: underline;
   }
 

@@ -11,7 +11,7 @@
 | | |
 |---|---|
 | `src/styles/tokens.css` | Every colour, font, size and space. The values below are copied from it; it wins. |
-| `src/styles/base.css` | Bare elements, the page grid, `.link`, `.tel`, `.button`. |
+| `src/styles/base.css` | Bare elements (tables too), the page grid and its spacing, and the shared classes: `.link`, `.tel`, `.button`, `.actions`, `.jump`, `.run-in`, `.prose`, `.note`. |
 | `src/layouts/Base.astro` | Head, header, footer. Every page uses it. |
 | `src/components/` | One file per component, with its own scoped styles, built from tokens. |
 
@@ -25,7 +25,7 @@ No raw colour, font or size outside `tokens.css`. If a value is missing, add a n
 | `--color-paper-2` | `oklch(91.5% 0.016 305)` | Panels, footer |
 | `--color-ink` | `oklch(23% 0.04 300)` | Text, headings, outline buttons |
 | `--color-muted` | `oklch(42% 0.035 300)` | Secondary text |
-| `--color-rule` | `oklch(82% 0.02 305)` | Hairlines between panels, outline button on hover |
+| `--color-rule` | `oklch(82% 0.02 305)` | Hairlines between panels and table rows, outline button on hover |
 | `--color-accent` | `oklch(40% 0.15 300)` | Business name, links, solid buttons |
 | `--color-accent-deep` | `oklch(33% 0.14 300)` | Hover and press on those |
 | `--color-accent-ink` | the paper colour | Text on a solid button |
@@ -40,7 +40,7 @@ Text pairs meet WCAG AA (4.5:1). Check any new pair before using it.
 
 Two families, self-hosted from Fontsource. There is no third.
 
-- **Young Serif** 400 (`--font-display`): headings, the business name, the run-in service list.
+- **Young Serif** 400 (`--font-display`): headings, the tagline, the business name, the run-in service list, the address in a studio panel that has no photograph.
 - **Instrument Sans** 400 and 700 (`--font-body`): everything else.
 
 | Token | Size | Use |
@@ -53,28 +53,51 @@ Two families, self-hosted from Fontsource. There is no third.
 | `--text-run-in` | 15 to 24px | Run-in lists |
 | `--text-name` | 18 to 24px | Business name in the header |
 | `--text-md` | 18px | Body |
-| `--text-sm` | 15px | Buttons, header and footer |
+| `--text-sm` | 15px | Buttons, header and footer, jump links |
 
 Headings are upright, never italic, and sentence case. Emphasis in a heading is the accent colour or a drawn gold underline. Running text stays within `--measure` (65 characters). Numbers in phone numbers are tabular.
 
 ## Space
 
-A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 64, `3xl` 96. Use `gap` between siblings. Vary the space between sections; do not pad every one the same.
+A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 64, `3xl` 96. Use `gap` between siblings.
+
+`base.css` spaces a page; a page adds its own only for a reason.
+
+- **Sections.** A `section` directly under `main` has 56px between it and its neighbours (the grid's 16 and `--space-xl`). Do not pad it as well.
+- **Headings.** After text, an `h2` has 40px above it and an `h3` 24px. Straight after the heading above it, 12px inside a section.
+- **Text.** 12px between paragraphs in a short section. Long-form text, such as a service page, goes in a `section` with class `prose`: 16px between paragraphs, within the same 65 characters.
+
+| Token | Value | Use |
+|---|---|---|
+| `--size-tap` | 44px | The least height of a link that stands alone |
+| `--size-button` | 48px | Button height |
+| `--size-table` | 384px | The most a two-column table widens to |
+| `--size-logo` | 112px, 280px from the breakpoint up | The logo on the home page. Change the image's `sizes` with it |
+| `--crop-room` | `68% 50%` | The point of the Farmingdale photograph a crop keeps. Another photograph needs its own |
 
 ## Page grid
 
 `main` is a grid with a centred column (`--page-width`) and a gutter (`--page-gutter`). Its children sit in the column. Add class `bleed` to a direct child to run it the full width of the window.
 
+## Opening an inner page
+
+The `h1` comes first, at `--text-title`, with no logo, tagline or label above it. Under it, directly in `main`: one short paragraph in body type saying what the page is about, then the action row. On a page for one studio the `h1` is the studio's name, and its address comes before the paragraph. `StudioPanel` renders an `h2`, so it is for pages that show more than one studio. A long page puts its jump links after the action row.
+
 ## Components
 
 - **Buttons.** `.button` is solid violet; `.button.outline` is an ink outline. 48px tall, 3px corners, bold 15px label. For a studio's booking page use `BookingAction`. **Farmingdale's is solid and Wantagh's is outlined** where the two appear together, Farmingdale first; `BookingAction` applies that rule, so do not repeat it. Labels are two or three words and never wrap: "Book Farmingdale".
-- **Links.** Violet and underlined in running text. A link standing alone in the header or footer takes `.link`, which gives it a 44px touch height on one line. The phone takes `.tel` as well.
+- **Phone button.** `<a class="button tel">` with a `tel:` link, labelled "Call" and the number from `business.phone`: "Call (516) 749-8219". Solid when calling is the only action in the page's `main` (the footer's booking links do not count). Outlined where `main` also offers booking.
+- **Action row.** Buttons sit in a `.actions` row, one or several, after the text they act on. They wrap onto a second row, never inside a label.
+- **Links.** Violet and underlined in running text. A link standing alone, in the header, the footer or a jump list, takes `.link`, which gives it a 44px touch height on one line. The phone takes `.tel` everywhere: underlined in running text, plain in the header and footer.
+- **Jump links.** On a long page, a `nav` labelled "On this page" holding a `ul` with class `jump`, each link a `.link`, so 44px tall. They wrap as a row of small text. The target is the `section` with the `id`; it stops 24px below the top of the window.
 - **Focus ring.** 2px `--color-focus`, 3px away, on every link and button. It appears at once.
 - **Header.** Centred business name, one row of links and the phone, gold double rule. It scrolls with the page. Navigation links go in the `links` list in `Header.astro`.
 - **Footer.** Business name and phone, both studios with address and booking, then a gold hairline and the small links. `booking={false}` on `Base` drops the booking links, for Table Talk Society only.
-- **Panels.** `--color-paper-2`, square corners, no shadow, no border but a `--color-rule` hairline between two that touch. A photograph fills one side; text sits beside it on a wide screen and beneath it on a phone. The second panel of a pair is mirrored. A studio with no photograph gets its address on that side instead, in display type between gold hairlines. Use `StudioPanel`. Never a panel inside a panel.
+- **Panels.** `--color-paper-2`, square corners, no shadow, no border but a `--color-rule` hairline between two that touch. A photograph fills one side; text sits beside it on a wide screen and beneath it on a phone. The second panel of a pair is mirrored. A studio with no photograph gets its address on that side instead, in display type between two gold hairlines. Use `StudioPanel`. Never a panel inside a panel.
 - **Rules.** Gold double (`--rule-double`) under the header only. Gold hairline or `--color-rule` hairline elsewhere, between things that need separating.
-- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. On a phone they stand one to a line, without dots. Anything longer is a plain list with bullets. No icon tiles, no grid of cards.
+- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. On a phone they stand one to a line, without dots. Use class `run-in`. Names that link are violet and underlined, and each row is 44px tall on a phone. Anything longer is a plain list with bullets. A list without bullets takes `role="list"`, or VoiceOver in Safari stops calling it a list. No icon tiles, no grid of cards.
+- **Tables.** For two columns such as days and hours. Left-aligned, a `--color-rule` hairline under each row, header cells bold, no fill and no outer border. Each day is a `th` with `scope="row"`. It fits a 320px window; anything that would need a sideways scroll is not a table here.
+- **Restriction note.** Who a service is not for, as the facts word it: a `p` with class `note`, muted body text, beside the service's description and before its action row. No warning colour, icon, box or bold.
 - **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through, and give it real `alt` text.
 - **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never a Farmingdale room standing in for Wantagh's.
 
