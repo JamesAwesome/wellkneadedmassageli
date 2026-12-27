@@ -9,6 +9,6 @@ Lymph carries waste products away from the tissues and back toward the heart.
 
 Each session is for a targeted area of the body. Let your therapist know which area you would like them to work on.
 
-If you are booking after surgery, please do not book this service online; call us first.
+If you are booking after surgery, please call us first instead of booking online.
 
 Some medical conditions can mean that lymphatic drainage is not suitable for you. If you have a medical condition, please ask us about contraindications before your appointment.

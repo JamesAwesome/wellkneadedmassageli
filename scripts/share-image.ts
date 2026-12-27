@@ -5,6 +5,14 @@
 // Serif: sharp cannot read the WOFF2 files the site's fonts come in, and would
 // set the name in another font without saying so. If the name changes, that
 // file has to be drawn again.
+//
+// To redraw scripts/name.svg or public/favicon.svg: the face is Young Serif 400,
+// from @fontsource/young-serif (files/young-serif-latin-400-normal.woff2), and
+// the glyph outlines are read with fontkitten, the font parser Astro already
+// installs. In name.svg the name is set at size 84, one path to a line ("Well
+// Kneaded", then "Massage LI"), by advance widths with no kerning, on baselines
+// 97 apart (y = 70 and 167), and the viewBox fits the outlines. The favicon's W
+// is scaled to 27 units wide and centred in a 32-unit square.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";

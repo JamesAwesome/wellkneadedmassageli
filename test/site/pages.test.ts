@@ -242,7 +242,7 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
 
   it("has no placeholder wording or empty section", () => {
     // Tags become spaces: textContent runs neighbouring blocks together, "studioComing soon".
-    expect(doc.body.innerHTML.replace(/<[^>]+>/g, " ")).not.toMatch(/\b(TBD|TODO|lorem|coming soon|placeholder)\b/i);
+    expect(doc.body.innerHTML.replace(/<[^>]+>/g, " ")).not.toMatch(/\b(TBD|TODO|lorem|coming\s+soon|placeholder)\b/i);
     for (const el of doc.querySelectorAll("section, ul, ol, li, table")) expect(el.textContent!.trim()).not.toBe("");
   });
 

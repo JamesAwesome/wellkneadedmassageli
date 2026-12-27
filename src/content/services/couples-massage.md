@@ -5,8 +5,8 @@ summary: "Couples massage at Well Kneaded Massage LI is two massages at the same
 ownPage: true
 ---
 
-Couples massage is for any two people: partners, friends or family. You are on separate tables in the same room, and each of you has your own massage therapist.
+Couples massage is for any two people: partners, friends or family. You each have your own table.
 
 Our Farmingdale studio has two rooms with a partition between them. For a couples massage we open the partition, so the two of you share one space.
 
-Each of you chooses [your own massage](/services), so one of you can have a Swedish massage while the other has a deep tissue massage. Tell your therapist what you would like from your session.
+Each of you chooses your own massage from [our massage services](/services), so one of you can have a Swedish massage while the other has a deep tissue massage. Tell your therapist what you would like from your session.
