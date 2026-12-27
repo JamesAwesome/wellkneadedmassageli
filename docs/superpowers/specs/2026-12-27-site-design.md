@@ -77,7 +77,7 @@ Buccal massage is the first candidate **[maintainer]**. Ninety days after launch
 
 **Facts.** `src/business.ts` stays the single source for anything a page states about the business: name, phone, each studio's display name, address, hours, parking, rooms and booking URL; and for each service its id, name, which studios offer it, how it is booked (online or by phone), and any restriction on who it is for. A fact is added to `private/research/business-facts.md` with its source first, then here (existing rule in `AGENTS.md`).
 
-**Hours.** A studio's hours are shown only when all seven days are confirmed. Until then the studio page shows no hours table and points to the booking page for availability; a partial table would read as closed on the missing days. **[proposed]**
+**Hours.** A studio's hours are shown only when all seven days are confirmed: in one line when no day has clock times, in a table of all seven days when any has. Until then the studio page shows no hours and points to the booking page for availability; a partial table would read as closed on the missing days. **[proposed]**
 
 **Missing facts follow one of two rules.**
 

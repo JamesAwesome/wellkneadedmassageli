@@ -42,7 +42,7 @@ describe("buildLlmsTxt", () => {
       " Two rooms. By appointment, Tuesday to Sunday. Closed Monday. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
     );
     expect(entry("Well Kneaded Massage Wantagh")).toContain(
-      " One room. By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday. Parking: Valet parking on Saturdays. ",
+      " One room. By appointment, Friday to Wednesday. Closed Thursday. Parking: Valet parking on Saturdays. ",
     );
   });
 

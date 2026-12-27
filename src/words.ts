@@ -106,7 +106,10 @@ export function hoursRows(l: Location): HoursRow[] | undefined {
   return hours && DAYS.map((day) => ({ day: dayName(day), label: hoursLabel(hours[day]) }));
 }
 
-/** "Monday to Wednesday and Friday". Three days or more in a row become a range. */
+/**
+ * "Monday to Wednesday and Friday". Three days or more in a row become a range,
+ * which may run on past Sunday: "Friday to Wednesday".
+ */
 function dayRanges(days: readonly Day[]): string {
   if (days.length === DAYS.length) return "every day";
   const runs: Day[][] = [];
@@ -114,6 +117,9 @@ function dayRanges(days: readonly Day[]): string {
     const run = runs.at(-1);
     if (run && DAYS.indexOf(day) === DAYS.indexOf(run.at(-1)!) + 1) run.push(day);
     else runs.push([day]);
+  }
+  if (runs.length > 1 && runs[0][0] === "monday" && runs.at(-1)!.at(-1) === "sunday") {
+    runs.at(-1)!.push(...runs.shift()!);
   }
   return list(
     runs.flatMap((run) =>
@@ -139,10 +145,13 @@ export function hoursSummary(l: Location): string | undefined {
 }
 
 /**
- * What a studio's page shows under "Hours": the table, or its booking page when
- * a day is unknown, since a missing day would read as closed.
+ * What a studio's page shows under "Hours": the table when any day has clock
+ * times, one line when none has, or its booking page when a day is unknown,
+ * since a missing day would read as closed.
  */
-export function hoursOrBooking(l: Location): { rows: HoursRow[] } | { bookingUrl: string } {
-  const rows = hoursRows(l);
-  return rows ? { rows } : { bookingUrl: l.bookingUrl };
+export function hoursOrBooking(l: Location): { rows: HoursRow[] } | { summary: string } | { bookingUrl: string } {
+  const hours = fullHours(l);
+  if (!hours) return { bookingUrl: l.bookingUrl };
+  const hasTimes = DAYS.some((day) => typeof hours[day] === "object");
+  return hasTimes ? { rows: hoursRows(l)! } : { summary: hoursSummary(l)! };
 }

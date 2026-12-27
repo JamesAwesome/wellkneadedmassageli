@@ -122,6 +122,8 @@ const sections = [
       {
         "rows" in hours ? (
           <Hours rows={hours.rows} labelledby="hours" />
+        ) : "summary" in hours ? (
+          <p>{hours.summary}</p>
         ) : (
           <p>
             The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.

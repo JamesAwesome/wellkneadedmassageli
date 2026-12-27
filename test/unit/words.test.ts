@@ -125,9 +125,7 @@ describe("hoursSummary", () => {
 
   it("puts each studio's week in a line", () => {
     expect(hoursSummary(studio("farmingdale"))).toBe("By appointment, Tuesday to Sunday. Closed Monday.");
-    expect(hoursSummary(wantagh)).toBe(
-      "By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday.",
-    );
+    expect(hoursSummary(wantagh)).toBe("By appointment, Friday to Wednesday. Closed Thursday.");
   });
 
   it("groups the days of a mixed week, and names two in a row one by one", () => {
@@ -141,7 +139,19 @@ describe("hoursSummary", () => {
       sunday: "closed",
     } as const;
     expect(hoursSummary({ ...wantagh, hours })).toBe(
-      "9am to 5pm, Tuesday to Thursday. By appointment, Friday and Saturday. Closed Monday and Sunday.",
+      "9am to 5pm, Tuesday to Thursday. By appointment, Friday and Saturday. Closed Sunday and Monday.",
+    );
+  });
+
+  it("runs a range on from Sunday to Monday, and leaves a day that stands alone where it falls", () => {
+    const hours = {
+      ...wantagh.hours,
+      tuesday: "closed",
+      wednesday: "by-appointment",
+      friday: "closed",
+    } as const;
+    expect(hoursSummary({ ...wantagh, hours })).toBe(
+      "By appointment, Wednesday and Saturday to Monday. Closed Tuesday, Thursday and Friday.",
     );
   });
 
@@ -159,13 +169,22 @@ describe("hoursOrBooking", () => {
   const wantagh = studio("wantagh");
   const { hours, bookingUrl } = wantagh;
 
-  it("gives the table when all seven days are known, and no booking page", () => {
-    expect(hoursOrBooking(wantagh)).toEqual({ rows: hoursRows(wantagh) });
+  it("gives one line, and no table, when no day has clock times", () => {
+    expect(hoursOrBooking(wantagh)).toEqual({ summary: hoursSummary(wantagh) });
+    expect(hoursOrBooking(studio("farmingdale"))).toEqual({ summary: hoursSummary(studio("farmingdale")) });
   });
 
-  // No studio is in this state, so no built page shows it.
+  // No studio is in either of the next two states, so no built page shows them.
+  it("gives the table of all seven days when any day has clock times", () => {
+    const l = { ...wantagh, hours: { ...hours, saturday: { opens: "09:00", closes: "17:00" } } };
+    expect(hoursOrBooking(l)).toEqual({ rows: hoursRows(l) });
+    expect(hoursRows(l)).toHaveLength(7);
+  });
+
   it("gives the booking page, and no table, when a day or all hours are unknown", () => {
     expect(hoursOrBooking({ ...wantagh, hours: { ...hours, friday: undefined } })).toEqual({ bookingUrl });
     expect(hoursOrBooking({ ...wantagh, hours: undefined })).toEqual({ bookingUrl });
+    const clock = { opens: "09:00", closes: "17:00" };
+    expect(hoursOrBooking({ ...wantagh, hours: { saturday: clock } })).toEqual({ bookingUrl });
   });
 });

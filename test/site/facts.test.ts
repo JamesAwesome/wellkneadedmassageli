@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
 import { addressLine, business, servicePath, servicesAt, studio, type Location } from "../../src/business";
-import { schedules } from "../schedules";
+import { hoursLines, schedules } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
 const { locations, phone, services } = business;
@@ -70,9 +70,14 @@ describe.each(htmlFiles)("%s", (file) => {
 });
 
 describe.each(locations)("$name", (l) => {
-  it("shows its confirmed hours, day by day", () => {
-    const rows = [...load(`${l.slug}.html`).querySelectorAll("main table tr")];
-    expect(rows.map((r) => [...r.children].map(clean))).toEqual(schedules[l.slug]);
+  it("words its confirmed hours the same way on its page, on its services' pages and in llms.txt", () => {
+    const line = hoursLines[l.slug];
+    const own = services.filter((s) => s.studios.includes(l.slug)).map((s) => `services/${s.id}.html`);
+    for (const file of [`${l.slug}.html`, ...own.filter((f) => htmlFiles.includes(f))]) {
+      expect([...load(file).querySelectorAll("main p")].map(clean), file).toContain(line);
+    }
+    const entry = readFileSync(join(dist, "llms.txt"), "utf8").split("\n").find((s) => s.startsWith(`- [${l.displayName}]`));
+    expect(entry).toContain(` ${line} `);
   });
 });
 

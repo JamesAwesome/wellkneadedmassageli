@@ -23,3 +23,9 @@ export const schedules: Record<StudioSlug, [day: string, label: string][]> = {
     ["Sunday", "By appointment"],
   ],
 };
+
+/** The same weeks as every page and /llms.txt word them, typed out for the same reason. */
+export const hoursLines: Record<StudioSlug, string> = {
+  farmingdale: "By appointment, Tuesday to Sunday. Closed Monday.",
+  wantagh: "By appointment, Friday to Wednesday. Closed Thursday.",
+};

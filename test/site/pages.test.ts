@@ -3,8 +3,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
-import { addressLine, business, DAYS, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
-import { dayName, hoursRows } from "../../src/words";
+import { addressLine, business, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
+import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
 
 const indexable = htmlFiles.filter((f) => f !== "404.html");
@@ -610,15 +610,13 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(text("main").includes(sentence)).toBe(Boolean(l.partition));
   });
 
-  it("has a table of all seven days, with this studio's hours", () => {
-    const rows = [...doc.querySelectorAll("main table tr")];
-    expect(rows.map((r) => clean(r.querySelector('th[scope="row"]')))).toEqual(DAYS.map(dayName));
-    const expected = hoursRows(l);
-    expect(expected).toHaveLength(DAYS.length);
-    const cells = rows.map((r) => ({ day: clean(r.querySelector("th")), label: clean(r.querySelector("td")) }));
-    expect(cells).toEqual(expected);
-    const label = doc.querySelector("main table")!.getAttribute("aria-labelledby")!;
-    expect(doc.getElementById(label)?.textContent).toBe("Hours");
+  it("gives this studio's hours in one line under their heading, and no table", () => {
+    const heading = doc.querySelector("main h2#hours");
+    expect(clean(heading)).toBe("Hours");
+    expect([...heading!.parentElement!.children].slice(1).map((e) => [e.tagName, clean(e)])).toEqual([
+      ["P", hoursLines[l.slug]],
+    ]);
+    expect(doc.querySelector("table")).toBeNull();
   });
 
   it("answers the policy questions in the facts' words", () => {
@@ -786,12 +784,8 @@ describe.each(business.services)("service $id", (s) => {
   it.runIf(own)("gives on its own page the address, hours and parking of each studio that offers it", () => {
     const heading = [...load(ownFile).querySelectorAll("main h2")].find((h) => clean(h) === "Address, hours and parking");
     const items = [...heading!.closest("section")!.querySelectorAll("li")];
-    const hours = {
-      farmingdale: "By appointment, Tuesday to Sunday. Closed Monday.",
-      wantagh: "By appointment, Monday to Wednesday and Friday to Sunday. Closed Thursday.",
-    };
     expect(items.map((li) => [...li.children].map(clean))).toEqual(
-      s.studios.map(studio).map((l) => [l.displayName, addressLine(l), hours[l.slug], l.parking.join(" ")]),
+      s.studios.map(studio).map((l) => [l.displayName, addressLine(l), hoursLines[l.slug], l.parking.join(" ")]),
     );
     expect(items.map((li) => li.querySelector("a")?.getAttribute("href"))).toEqual(s.studios.map((slug) => `/${slug}`));
   });
