@@ -39,7 +39,7 @@ describe("buildLlmsTxt", () => {
       "- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about)",
       `- Founded in 2020 by ${business.founder.givenName}, a licensed massage therapist.`,
       "- Each session is tailored to you.",
-      "- You can have the same therapist each visit.",
+      "- You can request a therapist you know.",
       "- A 60-minute massage is 60 minutes on the table.",
       "",
     ]);

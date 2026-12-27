@@ -19,7 +19,7 @@ const farmingdale = studio("farmingdale");
 
 <Base
   title={`${aboutHeading} | Massage in ${towns.join(" & ")}`}
-  description={`An independent massage practice in ${where}. ${practice.sameTherapist} ${practice.timeOnTable}`}
+  description={`An independent massage practice in ${where}. ${practice.requestTherapist} ${practice.timeOnTable}`}
   jsonLd={[aboutPageLd(), organizationLd()]}
 >
   <h1>{aboutHeading}</h1>
@@ -67,8 +67,8 @@ const farmingdale = studio("farmingdale");
         </p>
       </div>
       <div>
-        <h3>A therapist you know</h3>
-        <p>{practice.sameTherapist}</p>
+        <h3>Your choice of therapist</h3>
+        <p>{practice.requestTherapist}</p>
       </div>
       <div>
         <h3>Your full time</h3>

@@ -75,10 +75,10 @@ describe("business facts", () => {
     expect(business.practitioners).toBe("licensed massage therapists");
   });
 
-  it("says what a client gets: a tailored session, the same therapist and the full time", () => {
+  it("says what a client gets: a tailored session, a therapist you know and the full time", () => {
     expect(business.practice).toEqual({
       tailored: "Each session is tailored to you.",
-      sameTherapist: "You can have the same therapist each visit.",
+      requestTherapist: "You can request a therapist you know.",
       timeOnTable: "A 60-minute massage is 60 minutes on the table.",
     });
   });

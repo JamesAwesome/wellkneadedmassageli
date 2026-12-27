@@ -884,15 +884,15 @@ describe("the About page", () => {
   // Typed out here on purpose, so that a slip in src/business.ts fails.
   it.each([
     "Each session is tailored to you.",
-    "You can have the same therapist each visit.",
+    "You can request a therapist you know.",
     "A 60-minute massage is 60 minutes on the table.",
   ])("states: %s", (fact) => {
     expect(clean(main())).toContain(fact);
   });
 
-  it("describes the practice by its towns, the same therapist and the full time", () => {
+  it("describes the practice by its towns, a therapist you know and the full time", () => {
     expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "An independent massage practice in Farmingdale and Wantagh, NY. You can have the same therapist each visit. A 60-minute massage is 60 minutes on the table.",
+      "An independent massage practice in Farmingdale and Wantagh, NY. You can request a therapist you know. A 60-minute massage is 60 minutes on the table.",
     );
   });
 
