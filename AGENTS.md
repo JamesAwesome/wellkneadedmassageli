@@ -41,6 +41,11 @@ Well Kneaded Massage LI's marketing website: a mostly static site for a two-loca
 - `private/` is gitignored and exists only on the maintainer's machine. It holds search and booking exports, the research (`private/research/`) and the fuller handoffs (`private/handoffs/`). Never commit it, and never paste its contents into an issue, pull request, commit message or any file in this repository. This repository is public.
 - Keep personal email addresses out of the repository.
 
+## Design
+
+- Every page design and redesign goes through the `hallmark` skill before it is shown or built.
+- Once `design.md` exists at the repository root it is the locked design system: new pages follow it rather than inventing their own look.
+
 ## Three models, three jobs
 
 - **Claude Code** builds and coordinates.
