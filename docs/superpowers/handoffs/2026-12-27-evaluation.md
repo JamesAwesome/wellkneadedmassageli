@@ -5,7 +5,7 @@ Written 2026-12-27, at the end of the fifth build step. The built site has been 
 ## Start here
 
 1. Read `AGENTS.md`, then `design.md`, the locked design system.
-2. Read the plan, `docs/superpowers/plans/2026-12-27-site-build.md`. Tasks 1 to 10 are done, apart from the two steps of Task 10 that belong to people: a manual AI-visibility baseline, and the owner's reading of the copy. Task 11, the Cloudflare Web Analytics script, is next and needs the maintainer's approval to create the analytics site.
+2. Read the plan, `docs/superpowers/plans/2026-12-27-site-build.md`. Tasks 1 to 10 are done, apart from the two steps of Task 10 that belong to people: a manual AI-visibility baseline, and the owner's reading of the copy. Task 11, the Cloudflare Web Analytics script, is put off to the domain move by the maintainer's decision, because analytics is set up per hostname. The build plan is otherwise complete; the next piece of work is the cutover checklist.
 3. On the maintainer's machine, also read the newest file in `private/handoffs/`. It holds the two reports and what was declined.
 
 ## Merging to main now deploys
@@ -42,10 +42,10 @@ The outside review showed that a wrong hour, phone link, address or booking link
 
 ## For the domain move
 
-Belongs on the cutover checklist, not done here: lift `noindex` on the real domain only; redirect `http`, `www` and trailing-slash forms to the canonical addresses; list every address of the old site that search engines know and redirect any that change; run the built pages through a rich-results validator; check in Safari, Firefox and on real phones.
+Belongs on the cutover checklist, not done here: create the Cloudflare Web Analytics site for the real hostname and add its script (plan Task 11), with the maintainer's approval; lift `noindex` on the real domain only; redirect `http`, `www` and trailing-slash forms to the canonical addresses; list every address of the old site that search engines know and redirect any that change; run the built pages through a rich-results validator; check in Safari, Firefox and on real phones.
 
 ## Open
 
 - The owner's reading of the copy, her registered name, proof of the awards, what Table Talk Society is, and full-size originals of the two small photographs.
 - A manual AI-visibility baseline before the domain moves.
-- The Cloudflare Web Analytics site needs the maintainer's approval when Task 11 is reached.
+- An "About us" page has been proposed. It waits on the owner's answers, and needs a design step of its own.

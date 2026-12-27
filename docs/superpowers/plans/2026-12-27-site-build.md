@@ -454,6 +454,8 @@ it.each(indexable)("%s has structured data that parses and uses the facts' value
 
 ## Pull request 6: analytics (spec step 6)
 
+> Put off to the domain move by the maintainer on 2026-12-27: Web Analytics is set up per hostname, so it is created for the real domain at cutover.
+
 ### Task 11: The Cloudflare Web Analytics beacon
 
 Blocked until the maintainer approves creating the Web Analytics site and supplies its token.
