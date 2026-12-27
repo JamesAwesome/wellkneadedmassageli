@@ -1,6 +1,6 @@
 # Handoff: site design
 
-Written 2026-12-27, at the end of the design section. The design is approved; nothing of it is built yet.
+Written 2026-12-27, at the end of the design section. Superseded by `2026-12-27-content-model.md`, which says what has been built since.
 
 ## Start here
 
