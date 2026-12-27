@@ -23,11 +23,11 @@ Well Kneaded Massage LI's marketing website: a mostly static site for a two-loca
 
 - Every change reaches `main` by a pull request. Never commit on `main` or push to it once the repository is on GitHub.
 - One branch per piece of work, cut from an up-to-date `main`. Open the pull request with `gh pr create`.
-- An agent merges only with the maintainer's approval. Without it, opening the pull request is where an agent's work ends.
+- Merging to `main` deploys to production. An agent merges only with the maintainer's approval. Without it, opening the pull request is where an agent's work ends.
 
-## Releases and Cloudflare are the maintainer's call
+## Deploys and Cloudflare are the maintainer's call
 
-- Never deploy, tag a release, change DNS, or change Cloudflare zone or GitHub repository settings without the maintainer's approval for that action. Reading them is fine.
+- Never deploy by any other route, change DNS, or change Cloudflare zone or GitHub repository settings without the maintainer's approval for that action. Reading them is fine.
 - The live domain serves a real business. Cutting it over from GoDaddy is a planned step with its own checklist, never a side effect.
 
 ## Business facts are never invented
