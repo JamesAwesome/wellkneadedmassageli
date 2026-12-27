@@ -221,9 +221,11 @@ a:active {
   text-decoration: none;
 }
 
-/* Who a service is not for. */
-.note {
-  color: var(--color-muted);
+/* The last line of an inner page: where to go next. */
+.closing {
+  max-width: none;
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-ornament);
 }
 
 /* Links to the sections of a long page. Each is an <a class="link">. */
@@ -238,7 +240,7 @@ a:active {
 }
 
 /* Short names. On a phone they stand one to a line, and need no dots. Each name
- * is a <span>, or an <a> when it has somewhere to go. */
+ * is an <a>, or a <span> when it has nowhere to go. */
 .run-in {
   max-width: none;
   padding: 0;

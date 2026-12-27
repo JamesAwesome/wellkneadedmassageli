@@ -1,5 +1,5 @@
 ---
-// The names of the services, run in. Every page that lists them uses this.
+// The names of the services, run in, each a link to its description. Every page that lists them uses this.
 import type { ServiceEntry } from "../services";
 
 interface Props {
@@ -11,9 +11,7 @@ interface Props {
   {
     Astro.props.services.map((s) => (
       <li>
-        {/* Once /services exists, make this <a href={s.path}>. `.run-in a` in base.css then
-            gives each name the taller row a link needs on a phone, so the list grows there. */}
-        <span>{s.name}</span>
+        <a href={s.path}>{s.name}</a>
       </li>
     ))
   }

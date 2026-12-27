@@ -1,0 +1,17 @@
+---
+// A service's longer description: the Markdown body of its file, as paragraphs
+// with no element around them.
+import { getEntry, render } from "astro:content";
+import type { ServiceId } from "../business";
+
+interface Props {
+  id: ServiceId;
+}
+
+const { id } = Astro.props;
+const file = await getEntry("services", id);
+if (!file) throw new Error(`no prose for "${id}"`);
+const { Content } = await render(file);
+---
+
+<Content />

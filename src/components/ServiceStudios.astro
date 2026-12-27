@@ -1,0 +1,26 @@
+---
+// "Offered in Farmingdale and Wantagh.", each town a link to its studio's page.
+// This line is the only place a page says where a service is offered.
+import { path, studio } from "../business";
+import type { ServiceEntry } from "../services";
+
+interface Props {
+  entry: ServiceEntry;
+}
+
+const studios = Astro.props.entry.studios.map(studio);
+---
+
+<p>
+  Offered in {
+    studios.map((l, i) => (
+      <Fragment>{i > 0 && " and "}<a href={path(l.slug)}>{l.locality}</a></Fragment>
+    ))
+  }{studios.length === 1 && " only"}.
+</p>
+
+<style>
+  p {
+    color: var(--color-muted);
+  }
+</style>

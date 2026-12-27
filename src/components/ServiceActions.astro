@@ -1,0 +1,29 @@
+---
+// How to book a service, and no other way: a button for each studio that offers
+// it, Farmingdale first, or the phone button for one booked by phone.
+import { business } from "../business";
+import type { ServiceEntry } from "../services";
+import BookingAction from "./BookingAction.astro";
+
+interface Props {
+  entry: ServiceEntry;
+  /** The phone button is solid only where calling is the page's one action. */
+  callVariant?: "solid" | "outline";
+}
+
+const { entry, callVariant = "outline" } = Astro.props;
+const { locations, phone } = business;
+const offering = locations.filter((l) => entry.studios.includes(l.slug));
+---
+
+<div class="actions">
+  {
+    entry.booking === "phone" ? (
+      <a class:list={["button", "tel", { outline: callVariant === "outline" }]} href={`tel:${phone.e164}`}>
+        Call {phone.display}
+      </a>
+    ) : (
+      offering.map((l) => <BookingAction studio={l.slug} />)
+    )
+  }
+</div>

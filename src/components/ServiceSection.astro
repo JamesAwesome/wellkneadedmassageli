@@ -1,0 +1,56 @@
+---
+// One service on the services page. The summary carries its restriction, if any.
+import type { ServiceEntry } from "../services";
+import ServiceActions from "./ServiceActions.astro";
+import ServiceBody from "./ServiceBody.astro";
+import ServiceStudios from "./ServiceStudios.astro";
+
+interface Props {
+  entry: ServiceEntry;
+  /** Give the whole description. Without it, link to the service's own page. */
+  full: boolean;
+}
+
+const { entry, full } = Astro.props;
+---
+
+<section>
+  <h2 id={entry.id}>{entry.name}</h2>
+  <div>
+    <p>{entry.prose.summary}</p>
+    <ServiceStudios entry={entry} />
+    {
+      full ? (
+        <ServiceBody id={entry.id} />
+      ) : (
+        <a class="link more" href={entry.path}>
+          More about {entry.name.toLowerCase()}
+        </a>
+      )
+    }
+    <ServiceActions entry={entry} />
+  </div>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+    padding-top: var(--space-lg);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  /* Small enough for the longest name to keep to one line at 320px. */
+  .more {
+    font-size: var(--text-sm);
+  }
+
+  /* The name stands beside its text, so a reader can run down the names. */
+  @media (min-width: 44rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-xl);
+    }
+  }
+</style>

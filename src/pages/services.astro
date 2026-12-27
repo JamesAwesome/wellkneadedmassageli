@@ -1,0 +1,49 @@
+---
+import { business } from "../business";
+import BookingAction from "../components/BookingAction.astro";
+import ServiceSection from "../components/ServiceSection.astro";
+import Base from "../layouts/Base.astro";
+import { getServices } from "../services";
+import { servicesListLd } from "../structured-data";
+import { count, list } from "../words";
+
+const { locations, name, practitioners } = business;
+const services = await getServices();
+const towns = list(locations.map((l) => l.name));
+---
+
+<Base
+  title="Massage Services & What to Expect | Well Kneaded Massage LI"
+  description={`What each massage service at ${name} is, whether our ${towns} studios offer it, and how to book it online or by phone.`}
+  jsonLd={servicesListLd(services)}
+>
+  <h1>Massage services</h1>
+  <p>
+    Our {practitioners} work at {count(locations.length, "Long Island studio")}, in {towns}, and each service below says
+    where it is offered.
+  </p>
+  <div class="actions">
+    {locations.map((l) => <BookingAction studio={l.slug} />)}
+  </div>
+
+  <nav aria-label="On this page">
+    <ul class="jump" role="list">
+      {
+        services.map((s) => (
+          <li>
+            {/* Always the place on this page, for a service with its own page too. */}
+            <a class="link" href={`#${s.id}`}>
+              {s.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  {services.map((entry) => <ServiceSection entry={entry} full={!entry.prose.ownPage} />)}
+</Base>
+
+<style>
+  /* Hallmark · page: services · macrostructure: Long Document, jump links · design-system: design.md */
+</style>

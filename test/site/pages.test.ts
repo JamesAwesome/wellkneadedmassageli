@@ -1,9 +1,9 @@
 // Checks on the built HTML in dist/. Run `pnpm build` first (`pnpm test` does).
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { addressLine, business, DAYS, servicesAt, studio } from "../../src/business";
+import { addressLine, business, DAYS, servicePath, servicesAt, studio } from "../../src/business";
 import { dayName, hoursRows } from "../../src/words";
 
 const dist = join(import.meta.dirname, "../../dist");
@@ -182,7 +182,16 @@ describe.each(indexable)("%s", (file) => {
     }
   });
 
-  it("links only to internal pages that exist", () => {
+  it("lists Services, Farmingdale and Wantagh in the header, and marks only the current page", () => {
+    const links = [...doc.querySelectorAll("header nav a")];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/services", "/farmingdale", "/wantagh"]);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(["Services", "Farmingdale", "Wantagh"]);
+    // A page that is not in the list, such as one service's, marks none.
+    const current = links.filter((a) => a.hasAttribute("aria-current")).map((a) => a.getAttribute("href"));
+    expect(current).toEqual(links.map((a) => a.getAttribute("href")).filter((href) => href === urlPath(file)));
+  });
+
+  it("links only to internal pages, and places on them, that exist", () => {
     const paths = htmlFiles.map(urlPath);
     const pageUrl = origin + urlPath(file);
     for (const a of doc.querySelectorAll("a[href]")) {
@@ -190,6 +199,9 @@ describe.each(indexable)("%s", (file) => {
       const target = new URL(href, pageUrl);
       if (target.origin !== origin) continue; // tel:, mailto: and other sites
       expect(paths, `broken link "${href}" in ${file}`).toContain(target.pathname);
+      if (!target.hash) continue;
+      const page = load(htmlFiles[paths.indexOf(target.pathname)]);
+      expect(page.getElementById(target.hash.slice(1)), `no place for "${href}" in ${file}`).not.toBeNull();
     }
   });
 });
@@ -387,6 +399,130 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(ld.telephone).toBe(business.phone.e164);
     expect(text("body")).toContain(business.phone.display);
     expect(ld.url).toBe(`${origin}/${l.slug}`);
+  });
+});
+
+describe("the service lists", () => {
+  it.each(["index.html", ...business.locations.map((l) => `${l.slug}.html`)])("%s links every name it lists", (file) => {
+    const items = [...load(file).querySelectorAll("main .run-in li")];
+    expect(items.length).toBeGreaterThan(0);
+    for (const li of items) {
+      const service = business.services.find((s) => s.name === li.textContent?.trim())!;
+      const own = existsSync(join(dist, `services/${service.id}.html`));
+      expect(li.querySelector("a")?.getAttribute("href")).toBe(servicePath(service, own));
+    }
+  });
+});
+
+// Each page is loaded inside its tests, so that a missing one fails them and not the whole file.
+describe("the services page", () => {
+  const page = () => load("services.html");
+  const ids = business.services.map((s) => s.id);
+
+  it("has its title and h1", () => {
+    expect(page().querySelector("title")?.textContent).toBe(
+      "Massage Services & What to Expect | Well Kneaded Massage LI",
+    );
+    expect(page().querySelector("h1")?.textContent).toBe("Massage services");
+  });
+
+  it("has one h2 for each service, in the order of the facts, each an anchor", () => {
+    const headings = [...page().querySelectorAll("main h2")];
+    expect(headings.map((h) => h.id)).toEqual(ids);
+    expect(headings.map((h) => h.textContent)).toEqual(business.services.map((s) => s.name));
+  });
+
+  it("opens with a jump link to every service, on the page itself", () => {
+    const links = [...page().querySelectorAll('main nav[aria-label="On this page"] a')];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(ids.map((id) => `#${id}`));
+    for (const id of ids) expect(page().getElementById(id)).not.toBeNull();
+  });
+
+  it("offers Farmingdale's booking page first, then Wantagh's", () => {
+    const hrefs = [...page().querySelectorAll("main > .actions a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(business.locations.map((l) => l.bookingUrl));
+  });
+
+  it("lists every service in its structured data", () => {
+    const ld = JSON.parse(page().querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(ld["@type"]).toBe("ItemList");
+    expect(ld.itemListElement).toHaveLength(ids.length);
+  });
+});
+
+describe.each(business.services)("service $id", (s) => {
+  const ownFile = `services/${s.id}.html`;
+  const own = existsSync(join(dist, ownFile));
+  const section = () => load("services.html").getElementById(s.id)!.closest("section")!;
+  // Its section on /services, and its own page where it has one.
+  const scopes = () => (own ? [section(), load(ownFile).querySelector("main")!] : [section()]);
+  const hrefs = (scope: Element) => [...scope.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+  const clean = (e: Element | null) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  it("offers the right way to book and no other", () => {
+    for (const scope of scopes()) {
+      const shown = hrefs(scope).filter((h) => h?.includes("massagebook.com"));
+      if (s.booking === "phone") {
+        expect(hrefs(scope)).toContain(`tel:${business.phone.e164}`);
+        expect(shown).toEqual([]);
+      } else {
+        const offered = business.locations.filter((l) => s.studios.includes(l.slug)).map((l) => l.bookingUrl);
+        expect([...new Set(shown)]).toEqual(offered); // Farmingdale first
+      }
+    }
+  });
+
+  it("states its restriction once, where there is one", () => {
+    for (const scope of scopes()) {
+      if (s.restriction) expect(clean(scope).split(s.restriction)).toHaveLength(2);
+    }
+  });
+
+  it("says where it is offered, once, with a link to each studio", () => {
+    const towns = s.studios.map((slug) => studio(slug).locality);
+    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.`;
+    for (const scope of scopes()) {
+      const lines = [...scope.querySelectorAll("p")].filter((p) => clean(p).startsWith("Offered in "));
+      expect(lines.map(clean)).toEqual([where]);
+      expect(hrefs(lines[0])).toEqual(s.studios.map((slug) => `/${slug}`));
+    }
+  });
+
+  it("links to its own page, or gives its whole description, on the services page", () => {
+    expect(hrefs(section()).includes(`/services/${s.id}`)).toBe(own);
+  });
+
+  it.runIf(own)("has its own page, naming it in the h1 and linking to its studios and all services", () => {
+    const doc = load(ownFile);
+    expect(clean(doc.querySelector("h1")).toLowerCase()).toContain(s.name.toLowerCase());
+    expect(hrefs(doc.querySelector("main .closing")!)).toEqual([...s.studios.map((slug) => `/${slug}`), "/services"]);
+    const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(ld).toMatchObject({ "@type": "Service", name: s.name, url: `${origin}/services/${s.id}` });
+  });
+});
+
+it("gives exactly the two services their own page", () => {
+  expect(htmlFiles.filter((f) => f.startsWith("services/")).sort()).toEqual([
+    "services/couples-massage.html",
+    "services/lymphatic-drainage.html",
+  ]);
+});
+
+describe("the two service pages", () => {
+  const h1 = (file: string) => load(file).querySelector("h1")?.textContent;
+
+  it("name the town where one studio offers the service, and Long Island where both do", () => {
+    expect(h1("services/couples-massage.html")).toBe("Couples massage in Farmingdale");
+    expect(h1("services/lymphatic-drainage.html")).toBe("Manual lymphatic drainage on Long Island");
+  });
+
+  it("make the phone the couples page's only action, in solid buttons", () => {
+    const buttons = [...load("services/couples-massage.html").querySelectorAll("main .button")];
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const b of buttons) {
+      expect(b.textContent?.trim()).toBe(`Call ${business.phone.display}`);
+      expect(b.classList.contains("outline")).toBe(false);
+    }
   });
 });
 
