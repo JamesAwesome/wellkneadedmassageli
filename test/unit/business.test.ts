@@ -10,6 +10,7 @@ import {
   servicesAt,
   servicesOnlyAt,
   studio,
+  tableTalkSociety,
 } from "../../src/business";
 
 describe("canonicalUrl", () => {
@@ -70,6 +71,20 @@ describe("business facts", () => {
   });
 });
 
+describe("Table Talk Society", () => {
+  it("has the owner's three events, two of them with a schedule", () => {
+    expect(tableTalkSociety).toEqual({
+      name: "Table Talk Society",
+      path: "/table-talk-society",
+      events: [
+        { name: "Sunday Supper Club" },
+        { name: "Evenings in the Park", schedule: "First Friday of the month" },
+        { name: "Morning Brews & Views", schedule: "Every Saturday" },
+      ],
+    });
+  });
+});
+
 describe("addressLine", () => {
   it("writes each studio's address on one line, as on its listing", () => {
     expect(business.locations.map(addressLine)).toEqual([
@@ -94,6 +109,11 @@ describe("services and hours", () => {
     expect(c.booking).toBe("phone");
     expect(couplesByPhone("farmingdale")).toBe(c);
     expect(couplesByPhone("wantagh")).toBeUndefined();
+  });
+
+  it("has a partition between Farmingdale's two rooms, and none at Wantagh", () => {
+    expect(studio("farmingdale")).toMatchObject({ rooms: 2, partition: true });
+    expect(studio("wantagh").partition).toBeUndefined();
   });
 
   it("offers the two sports services at Farmingdale only", () => {

@@ -2,8 +2,9 @@
 import { business, canonicalUrl, path } from "../business";
 
 // The main navigation. Add a page here in the same pull request as the page.
-// /services goes last, once it exists.
+// A page beneath one of these, such as a single service's, marks none as current.
 const links: { href: string; label: string }[] = [
+  { href: path("services"), label: "Services" },
   ...business.locations.map((l) => ({ href: path(l.slug), label: l.name })),
 ];
 

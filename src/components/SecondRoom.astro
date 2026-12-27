@@ -1,0 +1,49 @@
+---
+// Text beside the photograph of a studio's second room, which is never drawn
+// wider than its own pixels. Without a photograph, the text alone.
+import { Picture } from "astro:assets";
+import type { StudioSlug } from "../business";
+import { secondRooms } from "../photographs";
+
+interface Props {
+  studio: StudioSlug;
+  /** "eager" where the photograph may be on the first screen. */
+  loading?: "eager" | "lazy";
+}
+
+const { studio: slug, loading = "lazy" } = Astro.props;
+const room = secondRooms[slug];
+---
+
+<section>
+  <div><slot /></div>
+  {
+    room && (
+      <Picture
+        src={room.image}
+        alt={room.imageAlt}
+        formats={["avif", "webp"]}
+        fallbackFormat="jpg"
+        widths={[320, 480, 620]}
+        sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+        loading={loading}
+      />
+    )
+  }
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  @media (min-width: 44rem) {
+    section {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-2xl);
+      align-items: center;
+    }
+  }
+</style>

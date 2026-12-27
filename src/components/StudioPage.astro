@@ -1,16 +1,16 @@
 ---
 // The whole of a studio's page. The two pages differ only in their facts, their
 // photograph and the description each one gives.
-import { Picture } from "astro:assets";
-import { business, couplesByPhone, fullHours, path, studio, type StudioSlug } from "../business";
+import { business, couplesByPhone, path, studio, type StudioSlug } from "../business";
 import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { count } from "../words";
+import { count, hoursOrBooking } from "../words";
 import BookingAction from "./BookingAction.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import Hours from "./Hours.astro";
+import SecondRoom from "./SecondRoom.astro";
 import ServiceList from "./ServiceList.astro";
 import StudioPanel from "./StudioPanel.astro";
 
@@ -21,12 +21,12 @@ interface Props {
 
 const { studio: slug, description } = Astro.props;
 const location = studio(slug);
-const { name, displayName, locality, region, bookingUrl, rooms } = location;
+const { name, displayName, locality, region, rooms, partition } = location;
 const { phone, policies, practitioners } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
-const secondRoom = secondRooms[slug];
 const roomCount = count(rooms, "room");
 const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
+const hours = hoursOrBooking(location);
 const couples = couplesByPhone(slug);
 const others = business.locations.filter((l) => l.slug !== slug);
 ---
@@ -49,26 +49,15 @@ const others = business.locations.filter((l) => l.slug !== slug);
   </section>
 
   {
-    (secondRoom || couples) && (
-      <section class="pair rooms">
-        <div>
-          <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
-          <p>
-            {couples ? <CouplesByPhone studio={slug} /> : `Our ${name} studio has ${roomCount}.`}
-          </p>
-        </div>
-        {secondRoom && (
-          <Picture
-            src={secondRoom.image}
-            alt={secondRoom.imageAlt}
-            formats={["avif", "webp"]}
-            fallbackFormat="jpg"
-            widths={[320, 480, 620]}
-            sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
-            loading="lazy"
-          />
-        )}
-      </section>
+    (secondRooms[slug] || couples) && (
+      <SecondRoom studio={slug}>
+        <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
+        <p>
+          Our {name} studio has {roomCount}
+          {couples && partition && " with a partition between them, which opens for a couples massage"}.{" "}
+          <CouplesByPhone studio={slug} intro={!partition} />
+        </p>
+      </SecondRoom>
     )
   }
 
@@ -76,11 +65,11 @@ const others = business.locations.filter((l) => l.slug !== slug);
     <div>
       <h2 id="hours">Hours</h2>
       {
-        fullHours(location) ? (
-          <Hours location={location} labelledby="hours" />
+        "rows" in hours ? (
+          <Hours rows={hours.rows} labelledby="hours" />
         ) : (
           <p>
-            The <a href={bookingUrl}>{name} booking page</a> shows the times available.
+            The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
           </p>
         )
       }
@@ -96,7 +85,7 @@ const others = business.locations.filter((l) => l.slug !== slug);
 
   {
     others.map((l) => (
-      <p class="other">
+      <p class="closing">
         We also have a studio in {l.locality}.{" "}
         <a class="link" href={path(l.slug)}>
           See our {l.name} studio
@@ -115,24 +104,10 @@ const others = business.locations.filter((l) => l.slug !== slug);
     gap: var(--space-xl);
   }
 
-  .rooms {
-    gap: var(--space-lg);
-  }
-
-  .other {
-    padding-top: var(--space-lg);
-    border-top: var(--rule-hair) solid var(--color-ornament);
-    max-width: none;
-  }
-
   @media (min-width: 44rem) {
     .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-2xl);
-    }
-
-    .rooms {
-      align-items: center;
     }
   }
 </style>

@@ -1,6 +1,8 @@
 // Serves dist/ through Wrangler exactly as Cloudflare will, and checks the
 // URL behaviour that search rankings depend on. Run `pnpm build` first.
 import { type ChildProcess, spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const port = 8799;
@@ -31,7 +33,15 @@ afterAll(() => {
 });
 
 describe("serving", () => {
-  it.each(["/", "/table-talk-society"])("answers 200 at %s with no redirect", async (path) => {
+  it.each([
+    "/",
+    "/table-talk-society",
+    "/farmingdale",
+    "/wantagh",
+    "/services",
+    "/services/lymphatic-drainage",
+    "/services/couples-massage",
+  ])("answers 200 at %s with no redirect", async (path) => {
     const response = await get(path);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/html");
@@ -42,6 +52,8 @@ describe("serving", () => {
     ["/table-talk-society/", "/table-talk-society"],
     ["/table-talk-society.html", "/table-talk-society"],
     ["/index.html", "/"],
+    ["/farmingdale/", "/farmingdale"],
+    ["/services/", "/services"],
   ])("redirects %s to %s", async (from, to) => {
     const response = await get(from);
     expect([301, 307, 308]).toContain(response.status);
@@ -54,10 +66,23 @@ describe("serving", () => {
     expect(new URL(response.headers.get("location")!, base).pathname).toBe("/sitemap-index.xml");
   });
 
-  it("answers 404 with the not-found page for an unknown path", async () => {
-    const response = await get("/no-such-page");
+  it("gives the services page and the two beneath it different content", async () => {
+    const pages = ["/services", "/services/lymphatic-drainage", "/services/couples-massage"];
+    const bodies = await Promise.all(pages.map(async (path) => (await get(path)).text()));
+    expect(new Set(bodies).size).toBe(pages.length);
+  });
+
+  it("serves llms.txt as plain text", async () => {
+    const response = await get("/llms.txt");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/plain");
+  });
+
+  it.each(["/nope", "/services/swedish"])("answers 404 with the not-found page at %s", async (path) => {
+    const response = await get(path);
     expect(response.status).toBe(404);
-    expect(await response.text()).toContain("Page not found");
+    expect(response.headers.get("content-type")).toContain("text/html");
+    expect(await response.text()).toBe(readFileSync(join(import.meta.dirname, "../../dist/404.html"), "utf8"));
   });
 
   it("sends the security headers", async () => {

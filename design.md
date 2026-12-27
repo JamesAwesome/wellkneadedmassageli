@@ -11,7 +11,7 @@
 | | |
 |---|---|
 | `src/styles/tokens.css` | Every colour, font, size and space. The values below are copied from it; it wins. |
-| `src/styles/base.css` | Bare elements (tables too), the page grid and its spacing, and the shared classes: `.link`, `.tel`, `.button`, `.actions`, `.jump`, `.run-in`, `.prose`, `.note`. |
+| `src/styles/base.css` | Bare elements (tables too), the page grid and its spacing, and the shared classes: `.link`, `.tel`, `.button`, `.actions`, `.jump`, `.run-in`, `.prose`, `.closing`. |
 | `src/layouts/Base.astro` | Head, header, footer. Every page uses it. |
 | `src/components/` | One file per component, with its own scoped styles, built from tokens. |
 
@@ -53,7 +53,7 @@ Two families, self-hosted from Fontsource. There is no third.
 | `--text-run-in` | 15 to 24px | Run-in lists |
 | `--text-name` | 18 to 24px | Business name in the header |
 | `--text-md` | 18px | Body |
-| `--text-sm` | 15px | Buttons, header and footer, jump links |
+| `--text-sm` | 15px | Buttons, header and footer, jump links, the link from a service's section to its page |
 
 Headings are upright, never italic, and sentence case. Emphasis in a heading is the accent colour or a drawn gold underline. Running text stays within `--measure` (65 characters). Numbers in phone numbers are tabular.
 
@@ -81,25 +81,38 @@ A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 6
 
 ## Opening an inner page
 
-The `h1` comes first, at `--text-title`, with no logo, tagline or label above it. Under it, directly in `main`: one short paragraph in body type saying what the page is about, then the action row. On a page for one studio the `h1` is the service and the town, "Massage therapy in Farmingdale, NY", the paragraph names the studio, and the action row holds that studio's booking button, solid, and the phone button. Its `StudioPanel`, with `ownPage`, comes straight after the action row, in a `bleed`: the photograph or the address in display type, then how to park, and no second booking button. `StudioPage` does all of this. A long page puts its jump links after the action row.
+The `h1` comes first, at `--text-title`, with no logo, tagline or label above it. Under it, directly in `main`: one short paragraph in body type saying what the page is about, then the action row. On a page for one studio the `h1` is the service and the town, "Massage therapy in Farmingdale, NY", the paragraph names the studio, and the action row holds that studio's booking button, solid, and the phone button. Its `StudioPanel`, with `ownPage`, comes straight after the action row, in a `bleed`: the photograph or the address in display type, then how to park, and no second booking button. `StudioPage` does all of this. A long page puts its jump links after the action row. Table Talk Society is the exception: it is not about massage, so it has neither the paragraph nor the action row.
+
+On a page for one service the `h1` is the service and its town, "Couples massage in Farmingdale", or "on Long Island" where both studios offer it. The paragraph is the service's summary, then `ServiceStudios` says where it is offered, then the action row. The longer description follows as `prose`, with the same action row again at its end, and the page closes with links to its studios and to all services. `src/pages/services/[slug].astro` does this for every service with `ownPage`.
+
+## The 404 page
+
+The `h1`, one sentence with the phone number, then the home page, the services and both studios as a `run-in` list of links. The header and footer are as on every other page. It is served at any depth, so its links start from the root.
+
+## The services page
+
+One `ServiceSection` for each service, in the order of the facts, with a `--color-rule` hairline and 24px above its heading. From the breakpoint up the name stands in the left third and everything about it in the other two; on a phone they stack. Inside: the summary, where it is offered, the longer description (or a link, "More about couples massage", where the service has a page), and the action row. `ServiceStudios` is the only thing that says where a service is offered, and adds "Booked by phone." where that is so; `ServiceActions` holds the buttons. The summary and body in `src/content/services/` do not state where a service is offered or how it is booked as facts; those lines come from `ServiceStudios`. A body may tell a reader with a specific need what to do, and may name a studio when describing its rooms. The body adds to the summary rather than repeating it: the two are read as one passage.
 
 ## Components
 
 - **Buttons.** `.button` is solid violet; `.button.outline` is an ink outline. 48px tall, 3px corners, bold 15px label. For a studio's booking page use `BookingAction`. **Farmingdale's is solid and Wantagh's is outlined** where the two appear together, Farmingdale first; `BookingAction` applies that rule, so do not repeat it. The one exception is a studio's own page, where booking there is the page's main action: its action row passes `variant="solid"`, for Wantagh too. Labels are two or three words and never wrap: "Book Farmingdale".
-- **Phone button.** `<a class="button tel">` with a `tel:` link, labelled "Call" and the number from `business.phone`: "Call (516) 749-8219". Solid when calling is the only action in the page's `main` (the footer's booking links do not count). Outlined where `main` also offers booking.
+- **Phone button.** `<a class="button tel">` with a `tel:` link, labelled "Call" and the number from `business.phone`: "Call (516) 749-8219". Solid when calling is the only action in the page's `main` (the footer's booking links do not count). Outlined where `main` also offers booking. A service booked online that has a `restriction` gets it, outlined, after its booking buttons; `ServiceActions` decides that from the facts.
 - **Action row.** Buttons sit in a `.actions` row, one or several, after the text they act on. They wrap onto a second row, never inside a label.
 - **Links.** Violet and underlined in running text. A link standing alone, in the header, the footer, a jump list or a closing line, takes `.link`, which gives it a 44px touch height on one line. The phone takes `.tel` everywhere: underlined in running text, plain in the header and footer.
-- **Jump links.** On a long page, a `nav` labelled "On this page" holding a `ul` with class `jump`, each link a `.link`, so 44px tall. They wrap as a row of small text. The target is the `section` with the `id`; it stops 24px below the top of the window.
+- **Jump links.** On a long page, a `nav` labelled "On this page" holding a `ul` with class `jump`, each link a `.link`, so 44px tall. They wrap as a row of small text. The target is the `h2` with the `id`; it stops 24px below the top of the window.
 - **Focus ring.** 2px `--color-focus`, 3px away, on every link and button. It appears at once.
-- **Header.** Centred business name, one row of links and the phone, gold double rule. On a phone the links keep one row and the phone number sits beneath it. It scrolls with the page. Navigation links go in the `links` list in `Header.astro`: ink and not underlined, except the page the reader is on, which has `aria-current="page"` and is violet and underlined.
+- **Header.** Centred business name, one row of links and the phone, gold double rule. On a phone the links keep one row and the phone number sits beneath it. It scrolls with the page. Services comes first, then the studios; the three fit one row at 320px with 16px to spare, so a fourth needs measuring. Navigation links go in the `links` list in `Header.astro`: ink and not underlined, except the page the reader is on, which has `aria-current="page"` and is violet and underlined. A page that is not in the list, such as one service's, marks none.
 - **Footer.** Business name and phone, both studios with address and booking, then a gold hairline and the small links. `booking={false}` on `Base` drops the booking links, for Table Talk Society only.
 - **Panels.** `--color-paper-2`, square corners, no shadow, no border but a `--color-rule` hairline between two that touch. A photograph fills one side, 55% of the width; text sits beside it on a wide screen and beneath it on a phone. At every window width it is drawn no wider and no taller than its own pixel size, in CSS pixels; where its side is larger, it is centred there on the panel colour. The second panel of a pair is mirrored. A studio with no photograph gets its address on that side instead, in display type between two gold hairlines; both studios have one now, so nothing uses this. Use `StudioPanel`. Never a panel inside a panel.
 - **Rules.** Gold double (`--rule-double`) under the header only. Gold hairline or `--color-rule` hairline elsewhere, between things that need separating.
-- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. On a phone they stand one to a line, without dots. Use class `run-in`; for services, `ServiceList`. Names that link are violet and underlined, and each row is 44px tall on a phone. Anything longer is a plain list with bullets. A list without bullets takes `role="list"`, or VoiceOver in Safari stops calling it a list. No icon tiles, no grid of cards.
+- **Lists.** Short names run in, as one paragraph of display type with a gold middle dot between, each name unbroken. On a phone they stand one to a line, without dots. Use class `run-in`; for services, `ServiceList`, where each name links to its page or its place on the services page. Names that link are violet and underlined, and each row is 44px tall on a phone. Anything longer is a plain list with bullets. A list without bullets takes `role="list"`, or VoiceOver in Safari stops calling it a list. No icon tiles, no grid of cards.
+- **Events.** On the Table Talk Society page only: each name in the display face, `--text-lg` on a phone and `--text-xl` from the breakpoint up, with its schedule in body text beneath it on a phone and beside it from there up, and a `--color-rule` hairline between events. An event with no schedule shows its name alone.
 - **Tables.** For two columns such as days and hours. Left-aligned, a `--color-rule` hairline under each row, header cells bold, no fill and no outer border. Each day is a `th` with `scope="row"`, and `aria-labelledby` points at the heading above the table. It fits a 320px window; anything that would need a sideways scroll is not a table here.
-- **Restriction note.** Who a service is not for, as the facts word it: a `p` with class `note`, muted body text, beside the service's description and before its action row. No warning colour, icon, box or bold.
+- **Restriction.** Who a service is not for, as the facts word it, is part of the service's summary, word for word, and that wording appears once on the page, there. The body may tell the reader what to do about it, as the lymphatic drainage body does. No note of its own, warning colour, icon, box or bold.
+- **Closing line.** The last line of an inner page, class `closing`: one or more `.link`s to where a reader would go next, under a gold hairline.
 - **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through, and give it real `alt` text.
-- **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never one studio's room standing in for the other's. They are listed in `src/photographs.ts`. Wantagh's and Farmingdale's second room are 620px copies: replace them when originals arrive. A second photograph on a page is no wider than half the column, beside the text it belongs to, and never wider than its own pixels.
+- **Favicon.** `public/favicon.svg`: the W of the name in Young Serif, violet on the paper colour. It cannot read `tokens.css`, so it carries those two values in sRGB, and a test compares them. The share image, `public/share.jpg`, sets the whole name in the same face, from the outlines in `scripts/name.svg`.
+- **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never one studio's room standing in for the other's. They are listed in `src/photographs.ts`. Wantagh's and Farmingdale's second room are 620px copies: replace them when originals arrive. `SecondRoom` sets a studio's second photograph beside text. A second photograph on a page is no wider than half the column, beside the text it belongs to, and never wider than its own pixels.
 
 ## Motion
 
@@ -110,7 +123,7 @@ None. Hover and press change colour only, and hover styles sit inside `@media (h
 Phone first, one breakpoint: `@media (min-width: 44rem)`. Check 320, 375, 414 and 768px wide.
 
 - No sideways scroll, no fixed width over 272px (320 less the gutters).
-- Nothing clickable wraps to a second line.
+- No button, navigation link or stand-alone link wraps to a second line. A link inside a running sentence may wrap with its sentence.
 - Grid tracks are `minmax(0, 1fr)`, never bare `1fr`.
 - Farmingdale's booking action shows without scrolling at 375px on the home page.
 

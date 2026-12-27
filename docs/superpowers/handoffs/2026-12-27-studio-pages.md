@@ -1,6 +1,6 @@
 # Handoff: studio pages
 
-Written 2026-12-27, at the end of the third build step. `/farmingdale` and `/wantagh` are built.
+Written 2026-12-27, at the end of the third build step. Superseded as the starting point by `2026-12-27-services-and-site.md`. `/farmingdale` and `/wantagh` are built.
 
 ## Start here
 

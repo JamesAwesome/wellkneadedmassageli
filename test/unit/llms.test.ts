@@ -54,8 +54,10 @@ describe("buildLlmsTxt", () => {
     expect(entry("Couples Massage")).toContain("Offered in Farmingdale; book by phone, (516) 749-8219.");
   });
 
-  it("includes a service's restriction", () => {
-    expect(entry("Prenatal Massage")).toContain("Not available for high-risk pregnancies.");
+  it("leaves a service's restriction to its summary, which carries it", () => {
+    const { name, restriction } = business.services.find((s) => s.id === "prenatal")!;
+    expect(restriction).toBeTruthy();
+    expect(entry(name)).not.toContain(restriction);
   });
 
   it("links to the Table Talk Society", () => {

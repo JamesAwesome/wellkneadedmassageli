@@ -1,0 +1,70 @@
+---
+import { path, studio } from "../../business";
+import SecondRoom from "../../components/SecondRoom.astro";
+import ServiceActions from "../../components/ServiceActions.astro";
+import ServiceBody from "../../components/ServiceBody.astro";
+import ServiceStudios from "../../components/ServiceStudios.astro";
+import Base from "../../layouts/Base.astro";
+import { getServices, type ServiceEntry } from "../../services";
+import { serviceLd } from "../../structured-data";
+import { sentenceCase } from "../../words";
+
+interface Props {
+  entry: ServiceEntry;
+}
+
+export async function getStaticPaths() {
+  const own = (await getServices()).filter((entry) => entry.prose.ownPage);
+  return own.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const studios = entry.studios.map(studio);
+const place = studios.length === 1 ? `in ${studios[0].locality}` : "on Long Island";
+// Farmingdale's two rooms open into one for a couples massage, so its page shows the second.
+const showRoom = entry.id === "couples-massage";
+---
+
+<Base title={entry.prose.title} description={entry.prose.description} jsonLd={serviceLd(entry)}>
+  <h1>{sentenceCase(entry.name)} {place}</h1>
+  <p>{entry.prose.summary}</p>
+  <ServiceStudios entry={entry} />
+  <ServiceActions entry={entry} callVariant="solid" />
+
+  {
+    showRoom ? (
+      <SecondRoom studio={studios[0].slug} loading="eager">
+        <div class="prose">
+          <ServiceBody id={entry.id} />
+          <ServiceActions entry={entry} callVariant="solid" />
+        </div>
+      </SecondRoom>
+    ) : (
+      <section class="prose">
+        <ServiceBody id={entry.id} />
+        <ServiceActions entry={entry} callVariant="solid" />
+      </section>
+    )
+  }
+
+  <p class="closing">
+    {
+      studios.map((l) => (
+        <a class="link" href={path(l.slug)}>
+          See our {l.name} studio
+        </a>
+      ))
+    }
+    <a class="link" href={path("services")}>See all massage services</a>
+  </p>
+</Base>
+
+<style>
+  /* Hallmark · page: service · macrostructure: Long Document, inner page · design-system: design.md */
+
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+  }
+</style>

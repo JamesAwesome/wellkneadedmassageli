@@ -1,5 +1,5 @@
 ---
-import { business, canonicalUrl, path } from "../business";
+import { business, canonicalUrl, tableTalkSociety } from "../business";
 import Address from "./Address.astro";
 import BookingAction from "./BookingAction.astro";
 
@@ -9,8 +9,8 @@ interface Props {
 }
 
 const { booking = true } = Astro.props;
-const society = path("table-talk-society");
-const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
+const society = tableTalkSociety;
+const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society.path);
 ---
 
 <footer>
@@ -33,7 +33,7 @@ const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
     <ul class="links" role="list">
       <li><a class="link" href={business.social.facebook}>Facebook</a></li>
       <li><a class="link" href={business.social.instagram}>Instagram</a></li>
-      <li><a class="link" href={society} aria-current={onSociety ? "page" : undefined}>Table Talk Society</a></li>
+      <li><a class="link" href={society.path} aria-current={onSociety ? "page" : undefined}>{society.name}</a></li>
     </ul>
   </div>
 </footer>

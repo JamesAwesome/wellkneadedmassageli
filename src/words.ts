@@ -13,6 +13,11 @@ export function list(names: readonly string[]): string {
   return new Intl.ListFormat("en-GB").format(names); // en-GB: no comma before "and"
 }
 
+/** "Couples Massage" as "Couples massage", for a heading. */
+export function sentenceCase(name: string): string {
+  return name[0] + name.slice(1).toLowerCase();
+}
+
 /** "Monday". */
 export function dayName(day: Day): string {
   return day[0].toUpperCase() + day.slice(1);
@@ -31,8 +36,23 @@ function hoursLabel(hours: DayHours): string {
   return `${clock(hours.opens)} to ${clock(hours.closes)}`;
 }
 
+/** One row of a studio's hours table. */
+export interface HoursRow {
+  day: string;
+  label: string;
+}
+
 /** The rows of a studio's hours table, or undefined unless all seven days are known. */
-export function hoursRows(l: Location): { day: string; label: string }[] | undefined {
+export function hoursRows(l: Location): HoursRow[] | undefined {
   const hours = fullHours(l);
   return hours && DAYS.map((day) => ({ day: dayName(day), label: hoursLabel(hours[day]) }));
+}
+
+/**
+ * What a studio's page shows under "Hours": the table, or its booking page when
+ * a day is unknown, since a missing day would read as closed.
+ */
+export function hoursOrBooking(l: Location): { rows: HoursRow[] } | { bookingUrl: string } {
+  const rows = hoursRows(l);
+  return rows ? { rows } : { bookingUrl: l.bookingUrl };
 }

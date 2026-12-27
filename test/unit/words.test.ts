@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { business, DAYS, studio } from "../../src/business";
-import { count, dayName, hoursRows, list } from "../../src/words";
+import { count, dayName, hoursOrBooking, hoursRows, list, sentenceCase } from "../../src/words";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -21,6 +21,12 @@ describe("list", () => {
 
   it("joins two names with no comma", () => {
     expect(list(["A", "B"])).toBe("A and B");
+  });
+});
+
+describe("sentenceCase", () => {
+  it("keeps only the first capital", () => {
+    expect(sentenceCase("Manual Lymphatic Drainage")).toBe("Manual lymphatic drainage");
   });
 });
 
@@ -58,5 +64,20 @@ describe("hoursRows", () => {
   it("gives nothing when a day or all hours are unknown", () => {
     expect(hoursRows({ ...wantagh, hours: { ...wantagh.hours, friday: undefined } })).toBeUndefined();
     expect(hoursRows({ ...wantagh, hours: undefined })).toBeUndefined();
+  });
+});
+
+describe("hoursOrBooking", () => {
+  const wantagh = studio("wantagh");
+  const { hours, bookingUrl } = wantagh;
+
+  it("gives the table when all seven days are known, and no booking page", () => {
+    expect(hoursOrBooking(wantagh)).toEqual({ rows: hoursRows(wantagh) });
+  });
+
+  // No studio is in this state, so no built page shows it.
+  it("gives the booking page, and no table, when a day or all hours are unknown", () => {
+    expect(hoursOrBooking({ ...wantagh, hours: { ...hours, friday: undefined } })).toEqual({ bookingUrl });
+    expect(hoursOrBooking({ ...wantagh, hours: undefined })).toEqual({ bookingUrl });
   });
 });

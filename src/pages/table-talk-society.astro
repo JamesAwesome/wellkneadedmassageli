@@ -1,17 +1,73 @@
 ---
+import { business, path, tableTalkSociety } from "../business";
 import Base from "../layouts/Base.astro";
+import { list } from "../words";
+
+const { name, events } = tableTalkSociety;
 ---
 
 <Base
-  title="Table Talk Society | Well Kneaded Massage LI"
-  description="Table Talk Society, presented by Well Kneaded Massage LI: Sunday Supper Club, Evenings in the Park and Morning Brews & Views."
+  title={`${name} | ${business.name}`}
+  description={`${name}, presented by ${business.name}: ${list(events.map((e) => e.name))}.`}
   booking={false}
 >
-  <h1>Table Talk Society</h1>
-  <p>Well Kneaded Massage LI, LLC, presents Table Talk Society.</p>
-  <ul>
-    <li>Sunday Supper Club</li>
-    <li>Evenings in the Park</li>
-    <li>Morning Brews &amp; Views</li>
+  <h1>{name}</h1>
+
+  <ul class="events" role="list">
+    {
+      events.map((e) => (
+        <li>
+          <p class="event">{e.name}</p>
+          {e.schedule && <p>{e.schedule}</p>}
+        </li>
+      ))
+    }
   </ul>
+
+  <p class="closing">
+    {name} is presented by <a class="link" href={path("home")}>{business.name}</a>
+  </p>
 </Base>
+
+<style>
+  /* Hallmark · page: table talk society · macrostructure: Index-First, a list of events · design-system: design.md */
+
+  .events {
+    margin-block: var(--space-md) var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-lg);
+    padding-block: var(--space-md);
+  }
+
+  li + li {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  li p {
+    margin: 0;
+  }
+
+  .event {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: var(--leading-heading);
+  }
+
+  @media (min-width: 44rem) {
+    li {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      padding-block: var(--space-lg);
+    }
+
+    .event {
+      font-size: var(--text-xl);
+    }
+  }
+</style>
