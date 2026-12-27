@@ -1,0 +1,69 @@
+/* The design tokens. design.md says what each one is for. Every colour, font,
+ * size and space on the site comes from here: no raw values anywhere else. */
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --color-paper: oklch(95.5% 0.01 305);
+  --color-paper-2: oklch(91.5% 0.016 305);
+  --color-ink: oklch(23% 0.04 300);
+  --color-muted: oklch(42% 0.035 300);
+  --color-rule: oklch(82% 0.02 305);
+  --color-accent: oklch(40% 0.15 300);
+  --color-accent-deep: oklch(33% 0.14 300);
+  --color-accent-ink: var(--color-paper);
+  --color-ornament: oklch(72% 0.12 85); /* gold: never text, never a fill */
+  --color-focus: oklch(45% 0.2 300);
+
+  /* Type */
+  --font-display: "Young Serif", "Iowan Old Style", "Palatino Linotype", serif;
+  --font-body: "Instrument Sans", "Avenir Next", "Segoe UI", sans-serif;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  --text-sm: 0.9375rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2rem;
+  --text-name: clamp(1.125rem, 5.5vw, 1.5rem);
+  --text-title: clamp(2.25rem, 5vw + 1rem, 3.5rem);
+  --text-display: clamp(2.5rem, 7vw + 0.75rem, 5rem);
+
+  --leading-display: 1.05;
+  --leading-heading: 1.15;
+  --leading-body: 1.55;
+  --tracking-display: -0.015em;
+
+  /* Space: 4px base */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Layout */
+  --page-gutter: var(--space-lg);
+  --page-width: 72rem;
+  --measure: 65ch;
+  --size-tap: 2.75rem;
+  --size-button: 3rem;
+
+  /* Lines and corners */
+  --rule-hair: 1px;
+  --rule-button: 1.5px;
+  --rule-double: 3px; /* the least a double border needs to show two lines */
+  --rule-focus: 2px;
+  --offset-focus: 3px;
+  --radius: 3px;
+}
+
+/* The one breakpoint. Custom properties do not work in media queries, so 44rem
+ * is written out wherever it is used. */
+@media (min-width: 44rem) {
+  :root {
+    --page-gutter: var(--space-xl);
+  }
+}

@@ -1,0 +1,17 @@
+---
+// The button that opens a studio's MassageBook page. Farmingdale's is solid and
+// Wantagh's is outlined wherever the two appear together.
+import { studio, type StudioSlug } from "../business";
+
+interface Props {
+  studio: StudioSlug;
+  variant: "solid" | "outline";
+  label?: string;
+}
+
+const { studio: slug, variant } = Astro.props;
+const { bookingUrl, name } = studio(slug);
+const { label = `Book ${name}` } = Astro.props;
+---
+
+<a class:list={["button", { outline: variant === "outline" }]} href={bookingUrl}>{label}</a>

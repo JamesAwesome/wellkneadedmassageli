@@ -1,0 +1,116 @@
+---
+import { addressLine, business, canonicalUrl, path, type Location } from "../business";
+import BookingAction from "./BookingAction.astro";
+
+interface Props {
+  /** Offer each studio's booking page. */
+  booking?: boolean;
+}
+
+const { booking = true } = Astro.props;
+const society = path("table-talk-society");
+// The address breaks between its parts, never inside "Suites 403 + 404".
+const addressParts = (l: Location) => addressLine(l).split(/(?<=,) /);
+const onSociety = canonicalUrl(Astro.url.pathname) === canonicalUrl(society);
+---
+
+<footer>
+  <div class="inner">
+    <div>
+      <p class="name">{business.name}</p>
+      <a class="link tel" href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
+    </div>
+    <ul class="studios">
+      {
+        business.locations.map((l) => (
+          <li>
+            <p class="studio">{l.displayName}</p>
+            <address>{addressParts(l).map((part, i) => <>{i > 0 && " "}<span>{part}</span></>)}</address>
+            {booking && <BookingAction studio={l.slug} variant={l.slug === "farmingdale" ? "solid" : "outline"} />}
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="links">
+      <li><a class="link" href={business.social.facebook}>Facebook</a></li>
+      <li><a class="link" href={business.social.instagram}>Instagram</a></li>
+      <li><a class="link" href={society} aria-current={onSociety ? "page" : undefined}>Table Talk Society</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--color-paper-2);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: var(--space-xl) var(--page-gutter) var(--space-lg);
+    font-size: var(--text-sm);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: var(--leading-heading);
+    color: var(--color-accent);
+  }
+
+  ul {
+    max-width: none;
+    padding: 0;
+    list-style: none;
+  }
+
+  .studios {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+
+  .studio {
+    font-weight: var(--weight-bold);
+  }
+
+  address {
+    margin-top: var(--space-2xs);
+    color: var(--color-muted);
+  }
+
+  address span {
+    white-space: nowrap;
+  }
+
+  .studios :global(.button) {
+    margin-top: var(--space-sm);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-lg);
+    padding-top: var(--space-sm);
+    border-top: var(--rule-hair) solid var(--color-ornament);
+  }
+
+  @media (min-width: 44rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-xl);
+    }
+
+    .studios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .links {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

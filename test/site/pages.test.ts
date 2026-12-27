@@ -127,6 +127,40 @@ describe.each(indexable)("%s", (file) => {
     expect(doc.querySelectorAll("script:not([type='application/ld+json'])").length).toBe(0);
   });
 
+  // Table Talk Society is for a different audience (spec section 4).
+  it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
+    const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
+    for (const l of business.locations) expect(hrefs).toContain(l.bookingUrl);
+    expect(hrefs).toContain(`tel:${business.phone.e164}`);
+  });
+
+  it("gives every image alt text and dimensions", () => {
+    for (const img of doc.querySelectorAll("img")) {
+      expect(img.hasAttribute("alt")).toBe(true);
+      expect(img.getAttribute("width")).toBeTruthy();
+      expect(img.getAttribute("height")).toBeTruthy();
+    }
+  });
+
+  it("requests nothing from another host", () => {
+    const urls = [...doc.querySelectorAll("link[href], img[src], script[src], source[srcset]")].map(
+      (e) => e.getAttribute("href") ?? e.getAttribute("src") ?? e.getAttribute("srcset") ?? "",
+    );
+    for (const u of urls.filter((u) => /^https?:/.test(u))) expect(u.startsWith(origin)).toBe(true);
+  });
+
+  it("has a share image", () => {
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toMatch(
+      /^https:\/\/wellkneadedmassageli\.com\//,
+    );
+  });
+
+  it("uses no internal link with a trailing slash or .html", () => {
+    for (const a of doc.querySelectorAll('a[href^="/"]')) {
+      expect(a.getAttribute("href")).toMatch(/^\/$|^\/[^.]*[^/.]$|^\/[^.]*#/);
+    }
+  });
+
   it("links only to internal pages that exist", () => {
     const paths = htmlFiles.map(urlPath);
     const pageUrl = origin + urlPath(file);
