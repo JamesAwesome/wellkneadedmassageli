@@ -16,6 +16,7 @@ export interface Location {
   locality: string;
   region: "NY";
   postalCode: string;
+  country: "US"; // for structured data; the written address leaves it out
   inside: string;
   bookingUrl: string;
   opened: string;
@@ -84,6 +85,7 @@ const locations: readonly Location[] = [
     locality: "Farmingdale",
     region: "NY",
     postalCode: "11735",
+    country: "US",
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li",
     opened: "August 2024",
@@ -107,6 +109,7 @@ const locations: readonly Location[] = [
     locality: "Wantagh",
     region: "NY",
     postalCode: "11793",
+    country: "US",
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
     opened: "2020",
@@ -181,6 +184,11 @@ export function servicesAt(slug: StudioSlug): readonly Service[] {
 /** What this studio offers and no other studio does. */
 export function servicesOnlyAt(slug: StudioSlug): readonly Service[] {
   return servicesAt(slug).filter((s) => s.studios.length === 1);
+}
+
+/** Couples massage at a studio that offers it, while it is booked by phone. */
+export function couplesByPhone(slug: StudioSlug): Service | undefined {
+  return servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
 }
 
 export function path(page: "home" | StudioSlug | "services" | "table-talk-society"): string {

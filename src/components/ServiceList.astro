@@ -1,0 +1,26 @@
+---
+// The names of the services, run in. Every page that lists them uses this.
+import type { ServiceEntry } from "../services";
+
+interface Props {
+  services: readonly ServiceEntry[];
+}
+---
+
+<ul class="run-in" role="list">
+  {
+    Astro.props.services.map((s) => (
+      <li>
+        {/* Once /services exists, make this <a href={s.path}>. `.run-in a` in base.css then
+            gives each name the taller row a link needs on a phone, so the list grows there. */}
+        <span>{s.name}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    margin-top: var(--space-md);
+  }
+</style>

@@ -8,4 +8,11 @@ Originals saved from the GoDaddy site on 2026-12-27, at the largest size GoDaddy
 | `og-image-IMG_9637.jpg` | Photo used as the social sharing image (2560x1643) | `og:image` on both pages |
 | `logo-hands-IMG-0041.jpg` | Logo: purple hands in a circle (773x1000, JPEG, white background) | Header |
 
+From elsewhere:
+
+| File | What it is | Where it came from |
+|---|---|---|
+| `wantagh-room-massagebook.webp` | The Wantagh massage room, nobody in it (620x465) | The owner's Wantagh MassageBook listing, saved 2026-12-27. It is the listing's compressed copy: replace it when a full-size original arrives |
+| `farmingdale-autumn-room-massagebook.webp` | The second Farmingdale massage room, with an autumn-forest mural; a therapist stretches a client's leg (620x465) | The owner's Farmingdale MassageBook listing, saved 2026-12-27. It is the listing's compressed copy: replace it when an original arrives |
+
 Not saved: the Table Talk Society page's header image is GoDaddy stock (`isteam/stock/y6VzWDq`). Its licence stays with GoDaddy, so it needs replacing.

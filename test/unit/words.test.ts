@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { count, list } from "../../src/words";
+import { business, DAYS, studio } from "../../src/business";
+import { count, dayName, hoursRows, list } from "../../src/words";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -16,5 +17,46 @@ describe("list", () => {
   it("joins names as a sentence does", () => {
     expect(list(["A"])).toBe("A");
     expect(list(["A", "B", "C"])).toBe("A, B and C");
+  });
+
+  it("joins two names with no comma", () => {
+    expect(list(["A", "B"])).toBe("A and B");
+  });
+});
+
+describe("dayName", () => {
+  it("capitalises a day", () => {
+    expect(dayName("monday")).toBe("Monday");
+  });
+});
+
+describe("hoursRows", () => {
+  const wantagh = studio("wantagh");
+
+  it("gives every studio a row for each day, in order", () => {
+    for (const l of business.locations) {
+      expect(hoursRows(l)!.map((r) => r.day)).toEqual(DAYS.map(dayName));
+    }
+  });
+
+  it("puts each kind of hours into words", () => {
+    const hours = {
+      ...wantagh.hours,
+      monday: { opens: "09:00", closes: "17:30" },
+      tuesday: { opens: "00:00", closes: "12:00" },
+      wednesday: "by-appointment",
+      thursday: "closed",
+    } as const;
+    expect(hoursRows({ ...wantagh, hours })!.slice(0, 4)).toEqual([
+      { day: "Monday", label: "9am to 5:30pm" },
+      { day: "Tuesday", label: "12am to 12pm" },
+      { day: "Wednesday", label: "By appointment" },
+      { day: "Thursday", label: "Closed" },
+    ]);
+  });
+
+  it("gives nothing when a day or all hours are unknown", () => {
+    expect(hoursRows({ ...wantagh, hours: { ...wantagh.hours, friday: undefined } })).toBeUndefined();
+    expect(hoursRows({ ...wantagh, hours: undefined })).toBeUndefined();
   });
 });

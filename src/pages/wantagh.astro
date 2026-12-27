@@ -1,0 +1,11 @@
+---
+import { addressLine, business, studio } from "../business";
+import StudioPage from "../components/StudioPage.astro";
+
+const l = studio("wantagh");
+---
+
+<StudioPage
+  studio="wantagh"
+  description={`Massage therapy at ${addressLine(l)}${l.areaServed ? `, serving ${l.areaServed}` : ""}. Book online or call ${business.phone.display}.`}
+/>

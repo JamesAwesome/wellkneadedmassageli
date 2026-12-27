@@ -1,0 +1,138 @@
+---
+// The whole of a studio's page. The two pages differ only in their facts, their
+// photograph and the description each one gives.
+import { Picture } from "astro:assets";
+import { business, couplesByPhone, fullHours, path, studio, type StudioSlug } from "../business";
+import Base from "../layouts/Base.astro";
+import { photographs, secondRooms } from "../photographs";
+import { getServices } from "../services";
+import { studioLd } from "../structured-data";
+import { count } from "../words";
+import BookingAction from "./BookingAction.astro";
+import CouplesByPhone from "./CouplesByPhone.astro";
+import Hours from "./Hours.astro";
+import ServiceList from "./ServiceList.astro";
+import StudioPanel from "./StudioPanel.astro";
+
+interface Props {
+  studio: StudioSlug;
+  description: string;
+}
+
+const { studio: slug, description } = Astro.props;
+const location = studio(slug);
+const { name, displayName, locality, region, bookingUrl, rooms } = location;
+const { phone, policies, practitioners } = business;
+const services = (await getServices()).filter((s) => s.studios.includes(slug));
+const secondRoom = secondRooms[slug];
+const roomCount = count(rooms, "room");
+const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
+const couples = couplesByPhone(slug);
+const others = business.locations.filter((l) => l.slug !== slug);
+---
+
+<Base title={title} description={description} jsonLd={studioLd(slug)}>
+  <h1>Massage therapy in {locality}, {region}</h1>
+  <p>Book a massage with the {practitioners} at {displayName}.</p>
+  <div class="actions">
+    <BookingAction studio={slug} variant="solid" />
+    <a class="button outline tel" href={`tel:${phone.e164}`}>Call {phone.display}</a>
+  </div>
+
+  <div class="bleed">
+    <StudioPanel studio={slug} {...photographs[slug]} ownPage />
+  </div>
+
+  <section>
+    <h2>Massage services in {name}</h2>
+    <ServiceList services={services} />
+  </section>
+
+  {
+    (secondRoom || couples) && (
+      <section class="pair rooms">
+        <div>
+          <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
+          <p>
+            {couples ? <CouplesByPhone studio={slug} /> : `Our ${name} studio has ${roomCount}.`}
+          </p>
+        </div>
+        {secondRoom && (
+          <Picture
+            src={secondRoom.image}
+            alt={secondRoom.imageAlt}
+            formats={["avif", "webp"]}
+            fallbackFormat="jpg"
+            widths={[320, 480, 620]}
+            sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+            loading="lazy"
+          />
+        )}
+      </section>
+    )
+  }
+
+  <section class="pair">
+    <div>
+      <h2 id="hours">Hours</h2>
+      {
+        fullHours(location) ? (
+          <Hours location={location} labelledby="hours" />
+        ) : (
+          <p>
+            The <a href={bookingUrl}>{name} booking page</a> shows the times available.
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <h2>Before you book</h2>
+      <h3>Can minors have a massage?</h3>
+      <p>{policies.minors}</p>
+      <h3>Do you sell gift certificates?</h3>
+      <p>{policies.giftCertificates}</p>
+    </div>
+  </section>
+
+  {
+    others.map((l) => (
+      <p class="other">
+        We also have a studio in {l.locality}.{" "}
+        <a class="link" href={path(l.slug)}>
+          See our {l.name} studio
+        </a>
+      </p>
+    ))
+  }
+</Base>
+
+<style>
+  /* Hallmark · page: studio · macrostructure: Split Studio, inner page · design-system: design.md */
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .rooms {
+    gap: var(--space-lg);
+  }
+
+  .other {
+    padding-top: var(--space-lg);
+    border-top: var(--rule-hair) solid var(--color-ornament);
+    max-width: none;
+  }
+
+  @media (min-width: 44rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-2xl);
+    }
+
+    .rooms {
+      align-items: center;
+    }
+  }
+</style>

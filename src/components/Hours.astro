@@ -1,0 +1,30 @@
+---
+// A studio's hours, a row for each day. Nothing unless all seven are known: a
+// missing day would read as closed.
+import type { Location } from "../business";
+import { hoursRows } from "../words";
+
+interface Props {
+  location: Location;
+  /** The id of the heading that names the table. */
+  labelledby: string;
+}
+
+const { location, labelledby } = Astro.props;
+const rows = hoursRows(location);
+---
+
+{
+  rows && (
+    <table aria-labelledby={labelledby}>
+      <tbody>
+        {rows.map(({ day, label }) => (
+          <tr>
+            <th scope="row">{day}</th>
+            <td>{label}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

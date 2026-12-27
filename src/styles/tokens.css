@@ -53,8 +53,9 @@
   --size-tap: 2.75rem;
   --size-button: 3rem;
   --size-table: 24rem; /* the widest a two-column table gets */
-  --size-logo: 7rem;
-  --crop-room: 68% 50%; /* the point of the Farmingdale photograph a crop keeps */
+  --size-logo: 5rem;
+  --crop-farmingdale: 68% 50%; /* the point of each photograph a crop keeps */
+  --crop-wantagh: 50% 50%;
 
   /* Lines and corners */
   --rule-hair: 1px;
