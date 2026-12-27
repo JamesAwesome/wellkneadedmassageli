@@ -160,6 +160,12 @@ export const business = {
       "Clients aged 13 to 17 must be female, with a parent or guardian in the room and a signed consent form.",
     giftCertificates: "Gift certificates are sold through MassageBook and are non-refundable.",
   },
+  // What a client gets. Source: maintainer, 2026-12-27.
+  practice: {
+    tailored: "Each session is tailored to you.",
+    sameTherapist: "You can have the same therapist each visit.",
+    timeOnTable: "A 60-minute massage is 60 minutes on the table.",
+  },
   locations,
   services,
 } as const satisfies {
@@ -172,6 +178,7 @@ export const business = {
   preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
+  practice: { tailored: string; sameTherapist: string; timeOnTable: string };
   locations: readonly Location[];
   services: readonly Service[];
 };
@@ -213,7 +220,7 @@ export function couplesByPhone(slug: StudioSlug): Service | undefined {
   return servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
 }
 
-export function path(page: "home" | StudioSlug | "services" | "table-talk-society"): string {
+export function path(page: "home" | StudioSlug | "about" | "services" | "table-talk-society"): string {
   return page === "home" ? "/" : `/${page}`;
 }
 

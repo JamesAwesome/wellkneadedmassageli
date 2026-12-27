@@ -36,6 +36,7 @@ const current = (href: string) => (canonicalUrl(href) === here ? "page" : undefi
       }
     </ul>
     <ul class="links" role="list">
+      <li><a class="link" href={path("about")} aria-current={current(path("about"))}>About</a></li>
       <li><a class="link" href={business.social.facebook}>Facebook</a></li>
       <li><a class="link" href={business.social.instagram}>Instagram</a></li>
       <li><a class="link" href={society.path} aria-current={current(society.path)}>{society.name}</a></li>

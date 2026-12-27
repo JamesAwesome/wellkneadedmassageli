@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/logo-hands.jpg";
-import { business } from "../business";
+import { business, path } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import CouplesByPhone from "../components/CouplesByPhone.astro";
 import ServiceList from "../components/ServiceList.astro";
@@ -45,7 +45,10 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
         <BookingAction studio="farmingdale" />
         <BookingAction studio="wantagh" />
       </div>
-      <p class="practice">We are {practitioners} with {count(locations.length, "studio")} on Long Island.</p>
+      <p class="practice">
+        We are {practitioners} with {count(locations.length, "studio")} on Long Island. Read more{" "}
+        <a href={path("about")}>about the practice</a>.
+      </p>
     </div>
   </section>
 

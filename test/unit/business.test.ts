@@ -75,6 +75,14 @@ describe("business facts", () => {
     expect(business.practitioners).toBe("licensed massage therapists");
   });
 
+  it("says what a client gets: a tailored session, the same therapist and the full time", () => {
+    expect(business.practice).toEqual({
+      tailored: "Each session is tailored to you.",
+      sameTherapist: "You can have the same therapist each visit.",
+      timeOnTable: "A 60-minute massage is 60 minutes on the table.",
+    });
+  });
+
   it("gives an area served for Wantagh only", () => {
     expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
     expect(studio("farmingdale").areaServed).toBeUndefined();
@@ -180,6 +188,7 @@ describe("services and hours", () => {
   it("builds page links with no trailing slash", () => {
     expect(path("home")).toBe("/");
     expect(path("farmingdale")).toBe("/farmingdale");
+    expect(path("about")).toBe("/about");
     expect(path("table-talk-society")).toBe("/table-talk-society");
   });
 });

@@ -3,7 +3,7 @@
 // addressCountry: the written address leaves the country out.
 import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { dayName, townsOf } from "./words";
+import { aboutHeading, dayName, townsOf } from "./words";
 
 const context = "https://schema.org";
 
@@ -49,6 +49,17 @@ export function organizationLd(): object {
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
     subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...studioImage(l) })),
+  };
+}
+
+/** The About page. The organisation it is about is a node of its own beside it. */
+export function aboutPageLd(): object {
+  return {
+    "@context": context,
+    "@type": "AboutPage",
+    name: aboutHeading,
+    url: canonicalUrl(path("about")),
+    mainEntity: { "@id": ORG_ID },
   };
 }
 

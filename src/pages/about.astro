@@ -1,0 +1,140 @@
+---
+// What a client gets from the practice. The facts come from src/business.ts; the
+// rest is the owner's own published wording, lightly edited.
+import { Picture } from "astro:assets";
+import { business, path, studio } from "../business";
+import BookingAction from "../components/BookingAction.astro";
+import Base from "../layouts/Base.astro";
+import { teamPhotograph } from "../photographs";
+import { aboutPageLd, organizationLd } from "../structured-data";
+import { aboutHeading, count, list, phoneLabel, townsOf } from "../words";
+
+const { locations, phone, practice, practitioners } = business;
+const towns = locations.map((l) => l.locality);
+const where = townsOf(locations.map((l) => l.slug));
+const wantagh = studio("wantagh");
+const farmingdale = studio("farmingdale");
+---
+
+<Base
+  title={`${aboutHeading} | Massage in ${towns.join(" & ")}`}
+  description={`An independent massage practice in ${where}. ${practice.sameTherapist} ${practice.timeOnTable}`}
+  jsonLd={[aboutPageLd(), organizationLd()]}
+>
+  <h1>{aboutHeading}</h1>
+  <p>
+    We believe massage is more than a luxury. It’s an essential part of maintaining balance, recovery and overall
+    well-being.
+  </p>
+  <div class="actions">
+    {locations.map((l) => <BookingAction studio={l.slug} />)}
+    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+  </div>
+
+  <Picture
+    src={teamPhotograph.image}
+    alt={teamPhotograph.imageAlt}
+    formats={["avif", "webp"]}
+    fallbackFormat="jpg"
+    widths={[320, 480, 768, 1120]}
+    sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+    loading="eager"
+  />
+
+  <section>
+    <h2>What you can expect</h2>
+    <div class="expect">
+      <div>
+        <h3>A session of your own</h3>
+        <p>
+          {practice.tailored} We work on getting to know each individual, whether you’re seeking pain relief, stress reduction
+          or restorative self-care.
+        </p>
+      </div>
+      <div>
+        <h3>A therapist you know</h3>
+        <p>{practice.sameTherapist}</p>
+      </div>
+      <div>
+        <h3>Your full time</h3>
+        <p>{practice.timeOnTable}</p>
+      </div>
+      <div>
+        <h3>Licensed and independent</h3>
+        <p>
+          We are an independent practice of {practitioners}, with {count(locations.length, "studio")}, in {list(towns)}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="studios">
+    <h2>Our {count(locations.length, "studio")}</h2>
+    <div>
+      <h3>{wantagh.name}</h3>
+      <p>
+        We have served {wantagh.areaServed} from our {wantagh.name} studio since {wantagh.opened}. It has {
+          count(wantagh.rooms, "room")
+        }, a personalized, peaceful escape where every session is customized to your needs.
+      </p>
+      <a class="link" href={path(wantagh.slug)}>See our {wantagh.name} studio</a>
+    </div>
+    <div>
+      <h3>{farmingdale.name}</h3>
+      <p>
+        Our {farmingdale.name} studio opened in {farmingdale.opened} and has {count(farmingdale.rooms, "room")}. It brings
+        the same high standard of professionalism and personal attention to the athletes, busy parents and everyday Long
+        Islanders who need to press pause.
+      </p>
+      <a class="link" href={path(farmingdale.slug)}>See our {farmingdale.name} studio</a>
+    </div>
+  </section>
+
+  <p class="closing">
+    Our goal is simple: to help every client feel better, move better and live better.{" "}
+    <a class="link" href={path("services")}>See all massage services</a>
+  </p>
+</Base>
+
+<style>
+  /* Hallmark · page: about · macrostructure: Long Document, inner page · design-system: design.md */
+
+  .expect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-md);
+  }
+
+  .expect > div {
+    padding-block: var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .studios {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg) var(--space-2xl);
+  }
+
+  /* The headings share a column, each beside its text, so a reader can run down them. */
+  @media (min-width: 44rem) {
+    .expect > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-xl);
+      align-items: baseline;
+    }
+
+    .expect p {
+      margin: 0;
+    }
+
+    .studios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .studios h2 {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

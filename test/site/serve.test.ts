@@ -38,6 +38,7 @@ describe("serving", () => {
     "/table-talk-society",
     "/farmingdale",
     "/wantagh",
+    "/about",
     "/services",
     "/services/lymphatic-drainage",
     "/services/couples-massage",
@@ -54,6 +55,7 @@ describe("serving", () => {
     ["/index.html", "/"],
     ["/farmingdale/", "/farmingdale"],
     ["/services/", "/services"],
+    ["/about/", "/about"],
   ])("redirects %s to %s", async (from, to) => {
     const response = await get(from);
     expect([301, 307, 308]).toContain(response.status);

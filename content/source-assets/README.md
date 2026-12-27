@@ -5,8 +5,10 @@ Originals saved from the GoDaddy site on 2026-12-27, at the largest size GoDaddy
 | File | What it is | Used on the old site |
 |---|---|---|
 | `massage-room-forest-4A3A5626.jpg` | Therapist giving a massage in the forest-themed room (2560x1707) | Homepage hero |
-| `og-image-IMG_9637.jpg` | Photo used as the social sharing image (2560x1643) | `og:image` on both pages |
+| `og-image-IMG_9637.jpg` | The team: five people in black uniforms in a corridor (2560x1643) | `og:image` on both pages |
 | `logo-hands-IMG-0041.jpg` | Logo: purple hands in a circle (773x1000, JPEG, white background) | Header |
+
+`src/assets/team.jpg`, on the About page, is the team photograph at 1600px wide, as a JPEG at quality 82.
 
 Copies for the structured data, which needs addresses that stay the same from one build to the next: `public/logo.jpg` is the logo above, `public/studio-farmingdale.jpg` the first room above at 1600px wide, and `public/studio-wantagh.jpg` the Wantagh room below, as JPEGs at quality 82. Make them again when an original is replaced.
 

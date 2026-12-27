@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { business, servicesAt, studio, type Location, type ServiceId, type StudioSlug } from "../../src/business";
 import { joinServices, type ServiceEntry } from "../../src/services";
 import {
+  aboutPageLd,
   ORG_ID,
   openingHoursLd,
   organizationLd,
@@ -77,6 +78,18 @@ describe("organizationLd", () => {
         { ...farmingdaleNode, image: "https://wellkneadedmassageli.com/studio-farmingdale.jpg" },
         { ...wantaghNode, image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" },
       ],
+    });
+  });
+});
+
+describe("aboutPageLd", () => {
+  it("points at the organisation by its id, and describes nothing itself", () => {
+    expect(aboutPageLd()).toEqual({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: "About Well Kneaded Massage LI",
+      url: "https://wellkneadedmassageli.com/about",
+      mainEntity: { "@id": ORG_ID },
     });
   });
 });

@@ -24,7 +24,24 @@ describe("buildLlmsTxt", () => {
   });
 
   it("has its sections in order", () => {
-    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## Studios", "## Services", "## Policies", "## Other"]);
+    expect(lines.filter((line) => line.startsWith("## "))).toEqual([
+      "## About",
+      "## Studios",
+      "## Services",
+      "## Policies",
+      "## Other",
+    ]);
+  });
+
+  it("links to the About page, with what a client gets under it", () => {
+    const start = lines.indexOf("## About");
+    expect(lines.slice(start + 2, start + 7)).toEqual([
+      "- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about)",
+      "- Each session is tailored to you.",
+      "- You can have the same therapist each visit.",
+      "- A 60-minute massage is 60 minutes on the table.",
+      "",
+    ]);
   });
 
   it("gives each studio its address, phone, booking URL and page URL", () => {
