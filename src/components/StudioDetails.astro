@@ -1,0 +1,59 @@
+---
+// Where to go for a service: each studio that offers it, with its address, its
+// hours in a line and how to park, so that a service's page stands on its own.
+import { path, studio, type StudioSlug } from "../business";
+import { hoursSummary } from "../words";
+import Address from "./Address.astro";
+
+interface Props {
+  studios: readonly StudioSlug[];
+}
+
+const studios = Astro.props.studios.map(studio);
+---
+
+<section>
+  <h2>Address, hours and parking</h2>
+  <ul role="list">
+    {
+      studios.map((l) => (
+        <li>
+          <p>
+            <a class="link" href={path(l.slug)}>
+              {l.displayName}
+            </a>
+          </p>
+          <Address studio={l.slug} />
+          {hoursSummary(l) && <p>{hoursSummary(l)}</p>}
+          <p>{l.parking.join(" ")}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  /* Side by side where both names fit on a line, one above the other where not. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-studio)), 1fr));
+    gap: var(--space-lg) var(--space-2xl);
+    max-width: none;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    font-family: var(--font-display);
+    font-size: var(--text-entry);
+  }
+
+  li > :global(* + *) {
+    margin-top: var(--space-2xs);
+  }
+
+  /* The link above it is 44px tall, which is space enough. */
+  li > :global(address) {
+    margin-top: 0;
+  }
+</style>

@@ -4,14 +4,19 @@ import {
   business,
   canonicalUrl,
   couplesByPhone,
+  DAYS,
   fullHours,
   path,
   servicePath,
   servicesAt,
+  servicesMissingAt,
   servicesOnlyAt,
   studio,
   tableTalkSociety,
+  type Location,
 } from "../../src/business";
+import { dayName, hoursRows } from "../../src/words";
+import { schedules } from "../schedules";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -38,7 +43,12 @@ describe("canonicalUrl", () => {
 // (private/research/business-facts.md), so a slip in src/business.ts fails.
 describe("business facts", () => {
   it("has the phone number in both forms", () => {
-    expect(business.phone).toEqual({ display: "(516) 749-8219", e164: "+15167498219" });
+    expect(business.phone).toEqual({ display: "(516) 749-8219", e164: "+15167498219", acceptsText: true });
+  });
+
+  it("takes texts at that number, and prefers online booking", () => {
+    expect(business.phone.acceptsText).toBe(true);
+    expect(business.preferredBooking).toBe("online");
   });
 
   it("sends each location to its own MassageBook listing", () => {
@@ -124,11 +134,33 @@ describe("services and hours", () => {
   it("lists what one studio offers and the other does not", () => {
     expect(servicesOnlyAt("farmingdale").map((s) => s.id)).toEqual(["pre-sports", "post-sports", "couples-massage"]);
     expect(servicesOnlyAt("wantagh")).toEqual([]);
+    expect(servicesMissingAt("wantagh", "farmingdale")).toEqual(servicesOnlyAt("farmingdale"));
+    expect(servicesMissingAt("farmingdale", "wantagh")).toEqual([]);
   });
 
   it("says who lymphatic drainage and prenatal massage are not for", () => {
     for (const id of ["lymphatic-drainage", "prenatal"] as const)
       expect(business.services.find((s) => s.id === id)!.restriction).toBeTruthy();
+  });
+
+  it("names who should call first in the words of the restriction", () => {
+    const callFirst = business.services.filter((s) => s.callFirst);
+    expect(callFirst.map((s) => s.id)).toEqual(["lymphatic-drainage"]);
+    for (const s of callFirst) expect(s.restriction).toContain(s.callFirst);
+  });
+
+  const words = { Closed: "closed", "By appointment": "by-appointment" };
+
+  it.each(business.locations)("has the confirmed week for $name, all seven days", (l) => {
+    const week = schedules[l.slug];
+    expect(week.map(([day]) => day)).toEqual(DAYS.map(dayName));
+    expect(DAYS.map((day) => l.hours?.[day])).toEqual(week.map(([, label]) => words[label as keyof typeof words]));
+    expect(hoursRows(l)!.map(({ day, label }) => [day, label])).toEqual(week);
+  });
+
+  // The site offers bookings at every studio it lists, so one that never opens should not be listed.
+  it.each(business.locations)("lists $name only while it opens on some day", (l) => {
+    if (l.hours) expect(DAYS.some((day) => l.hours![day] !== "closed")).toBe(true);
   });
 
   it("gives full hours only when all seven days are known", () => {
@@ -149,5 +181,13 @@ describe("services and hours", () => {
     expect(path("home")).toBe("/");
     expect(path("farmingdale")).toBe("/farmingdale");
     expect(path("table-talk-society")).toBe("/table-talk-society");
+  });
+});
+
+describe("what is near a studio", () => {
+  it("is in the studio's own town, as the sentences about it say", () => {
+    const places = business.locations.flatMap((l: Location) => (l.nearby ?? []).map((place) => ({ l, place })));
+    expect(places.map(({ place }) => place.name)).toEqual(["Bethpage State Park"]);
+    for (const { l, place } of places) expect(place.locality).toBe(l.locality);
   });
 });

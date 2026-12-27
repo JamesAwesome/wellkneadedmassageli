@@ -1,0 +1,62 @@
+---
+// Each service's name, linked to its description, beside its one-sentence
+// summary. For a studio's own page; the home page keeps the short ServiceList.
+import type { ServiceEntry } from "../services";
+
+interface Props {
+  services: readonly ServiceEntry[];
+}
+---
+
+<ul role="list">
+  {
+    Astro.props.services.map((s) => (
+      <li>
+        <a class="link" href={s.path}>
+          {s.name}
+        </a>
+        <p>{s.prose.summary}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-block: var(--space-xs) var(--space-md);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  a {
+    font-family: var(--font-display);
+    font-size: var(--text-entry);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  /* The names share a column as wide as the longest, so none of them wraps. */
+  @media (min-width: 44rem) {
+    ul {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--space-xl);
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: baseline;
+    }
+  }
+</style>

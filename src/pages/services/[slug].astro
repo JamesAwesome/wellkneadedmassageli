@@ -4,10 +4,11 @@ import SecondRoom from "../../components/SecondRoom.astro";
 import ServiceActions from "../../components/ServiceActions.astro";
 import ServiceBody from "../../components/ServiceBody.astro";
 import ServiceStudios from "../../components/ServiceStudios.astro";
+import StudioDetails from "../../components/StudioDetails.astro";
 import Base from "../../layouts/Base.astro";
 import { getServices, type ServiceEntry } from "../../services";
 import { serviceLd } from "../../structured-data";
-import { sentenceCase } from "../../words";
+import { sentenceCase, townsOf } from "../../words";
 
 interface Props {
   entry: ServiceEntry;
@@ -20,13 +21,12 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const studios = entry.studios.map(studio);
-const place = studios.length === 1 ? `in ${studios[0].locality}` : "on Long Island";
 // Farmingdale's two rooms open into one for a couples massage, so its page shows the second.
 const showRoom = entry.id === "couples-massage";
 ---
 
 <Base title={entry.prose.title} description={entry.prose.description} jsonLd={serviceLd(entry)}>
-  <h1>{sentenceCase(entry.name)} {place}</h1>
+  <h1>{sentenceCase(entry.name)} in {townsOf(entry.studios)}</h1>
   <p>{entry.prose.summary}</p>
   <ServiceStudios entry={entry} />
   <ServiceActions entry={entry} callVariant="solid" />
@@ -46,6 +46,8 @@ const showRoom = entry.id === "couples-massage";
       </section>
     )
   }
+
+  <StudioDetails studios={entry.studios} />
 
   <p class="closing">
     {

@@ -4,6 +4,7 @@
 // online that is not for everyone offers the call as well, after the booking.
 import { business } from "../business";
 import type { ServiceEntry } from "../services";
+import { phoneLabel } from "../words";
 import BookingAction from "./BookingAction.astro";
 
 interface Props {
@@ -25,7 +26,7 @@ const offering = byPhone ? [] : locations.filter((l) => entry.studios.includes(l
   {
     (byPhone || entry.restriction) && (
       <a class:list={["button", "tel", { outline: !byPhone || callVariant === "outline" }]} href={`tel:${phone.e164}`}>
-        Call {phone.display}
+        {phoneLabel}
       </a>
     )
   }

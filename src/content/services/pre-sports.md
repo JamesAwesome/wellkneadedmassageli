@@ -5,7 +5,7 @@ summary: "Pre-sports massage is a clothed massage of a targeted area, designed t
 ownPage: false
 ---
 
-Your therapist uses a variety of massage techniques that are also designed to help you prepare mentally.
+Your therapist uses a variety of massage techniques that are also designed to help you prepare mentally. A pre-sports massage suits the time before a round of golf at Bethpage State Park, or before a game.
 
 Please wear flexible, breathable, yoga-style clothing.
 

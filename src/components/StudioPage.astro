@@ -1,81 +1,144 @@
 ---
-// The whole of a studio's page. The two pages differ only in their facts, their
-// photograph and the description each one gives.
-import { business, couplesByPhone, path, studio, type StudioSlug } from "../business";
+// The whole of a studio's page. The two pages differ only in their facts and
+// their photographs.
+import {
+  addressLine,
+  business,
+  couplesByPhone,
+  path,
+  servicesMissingAt,
+  studio,
+  type ServiceId,
+  type StudioSlug,
+} from "../business";
 import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { count, hoursOrBooking } from "../words";
+import { areOffered, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
+import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import Hours from "./Hours.astro";
 import SecondRoom from "./SecondRoom.astro";
-import ServiceList from "./ServiceList.astro";
+import ServiceSummaries from "./ServiceSummaries.astro";
 import StudioPanel from "./StudioPanel.astro";
 
 interface Props {
   studio: StudioSlug;
-  description: string;
 }
 
-const { studio: slug, description } = Astro.props;
+// The services the description names, where the studio offers them. With the
+// address and the phone, more would pass 160 characters.
+const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "hot-stone", "prenatal", "couples-massage"];
+
+const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
 const { phone, policies, practitioners } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
+const inDescription = massageTypes(services.filter((s) => headline.includes(s.id)));
+const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
 const roomCount = count(rooms, "room");
 const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
 const hours = hoursOrBooking(location);
 const couples = couplesByPhone(slug);
+const couplesPath = services.find((s) => s.id === couples?.id)?.path;
 const others = business.locations.filter((l) => l.slug !== slug);
+const elsewhere = others
+  .map((l) => ({ l, missing: servicesMissingAt(slug, l.slug) }))
+  .filter(({ missing }) => missing.length > 0);
+// In one line, the hours are in the studio's panel, above the services.
+const hoursInPanel = "summary" in hours;
+const hoursLink = { id: "hours", label: "Hours" };
+// Each is the id of a heading below, in the order of the page.
+const sections = [
+  ...(hoursInPanel ? [hoursLink] : []),
+  { id: "services", label: "Services" },
+  ...(couples ? [{ id: couples.id, label: sentenceCase(couples.name) }] : []),
+  ...(hoursInPanel ? [] : [hoursLink]),
+  { id: "before-you-book", label: "Before you book" },
+];
 ---
 
-<Base title={title} description={description} jsonLd={studioLd(slug)}>
+<Base title={title} description={description} jsonLd={studioLd(slug, services)}>
   <h1>Massage therapy in {locality}, {region}</h1>
   <p>Book a massage with the {practitioners} at {displayName}.</p>
   <div class="actions">
     <BookingAction studio={slug} variant="solid" />
-    <a class="button outline tel" href={`tel:${phone.e164}`}>Call {phone.display}</a>
+    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
   </div>
+
+  <nav aria-label="On this page">
+    <ul class="jump" role="list">
+      {
+        sections.map(({ id, label }) => (
+          <li>
+            <a class="link" href={`#${id}`}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
   <div class="bleed">
     <StudioPanel studio={slug} {...photographs[slug]} ownPage />
   </div>
 
   <section>
-    <h2>Massage services in {name}</h2>
-    <ServiceList services={services} />
+    <h2 id="services">Massage services in {name}</h2>
+    <ServiceSummaries services={services} />
+    {offeredOnlyAt(slug) && <p>{offeredOnlyAt(slug)}</p>}
+    {
+      elsewhere.map(({ l, missing }) => (
+        <p>
+          {areOffered(missing)} at{" "}
+          <a href={path(l.slug)}>our {l.name} studio</a>.
+        </p>
+      ))
+    }
+    <a class="link" href={path("services")}>See all massage services</a>
   </section>
 
   {
     (secondRooms[slug] || couples) && (
       <SecondRoom studio={slug}>
-        <h2>{roomCount[0].toUpperCase() + roomCount.slice(1)}</h2>
+        <h2 id={couples?.id}>{couples ? `${sentenceCase(couples.name)} in ${locality}` : sentenceCase(roomCount)}</h2>
         <p>
           Our {name} studio has {roomCount}
           {couples && partition && " with a partition between them, which opens for a couples massage"}.{" "}
           <CouplesByPhone studio={slug} intro={!partition} />
         </p>
+        {couples && (
+          <a class="link" href={couplesPath}>
+            More about {couples.name.toLowerCase()}
+          </a>
+        )}
       </SecondRoom>
     )
   }
 
-  <section class="pair">
+  <section class:list={{ pair: !hoursInPanel }}>
+    {
+      !("summary" in hours) && (
+        <div>
+          <h2 id="hours">Hours</h2>
+          {"rows" in hours ? (
+            <Hours rows={hours.rows} labelledby="hours" />
+          ) : (
+            <p>
+              The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
+            </p>
+          )}
+        </div>
+      )
+    }
     <div>
-      <h2 id="hours">Hours</h2>
-      {
-        "rows" in hours ? (
-          <Hours rows={hours.rows} labelledby="hours" />
-        ) : (
-          <p>
-            The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
-          </p>
-        )
-      }
-    </div>
-    <div>
-      <h2>Before you book</h2>
+      <h2 id="before-you-book">Before you book</h2>
+      <h3>How do I book?</h3>
+      <p><BookingPreference /></p>
       <h3>Can minors have a massage?</h3>
       <p>{policies.minors}</p>
       <h3>Do you sell gift certificates?</h3>

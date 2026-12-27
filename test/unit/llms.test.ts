@@ -24,7 +24,7 @@ describe("buildLlmsTxt", () => {
   });
 
   it("has its sections in order", () => {
-    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## Studios", "## Services", "## Other"]);
+    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## Studios", "## Services", "## Policies", "## Other"]);
   });
 
   it("gives each studio its address, phone, booking URL and page URL", () => {
@@ -35,6 +35,38 @@ describe("buildLlmsTxt", () => {
       expect(line).toContain("(516) 749-8219");
       expect(line).toContain(l.bookingUrl);
     }
+  });
+
+  it("gives each studio its rooms, its hours in a line and its parking", () => {
+    expect(entry("Well Kneaded Massage Farmingdale")).toContain(
+      " Two rooms. By appointment. Closed Mondays. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
+    );
+    expect(entry("Well Kneaded Massage Wantagh")).toContain(
+      " One room. By appointment. Closed Thursdays. Parking: Valet parking on Saturdays. ",
+    );
+  });
+
+  it("says what else is in Farmingdale, and nothing of the kind for Wantagh", () => {
+    expect(entry("Well Kneaded Massage Farmingdale")).toContain(
+      " Bethpage State Park and its golf courses are also in Farmingdale. ",
+    );
+    expect(entry("Well Kneaded Massage Wantagh")).not.toMatch(/bethpage|undefined/i);
+    expect(text).not.toMatch(/\bnear\b/i);
+  });
+
+  it("gives both policies", () => {
+    for (const policy of Object.values(business.policies)) expect(lines).toContain(`- ${policy}`);
+  });
+
+  it("tells post-operative clients to call before a lymphatic drainage, and others to book online", () => {
+    expect(entry("Manual Lymphatic Drainage")).toMatch(
+      /; book the standard service online\. Post-operative clients should call \(516\) 749-8219 first\.$/,
+    );
+    expect(entry("Prenatal Massage")).toMatch(/; book online\.$/);
+  });
+
+  it("says that online booking is preferred, and that the number takes calls and texts", () => {
+    expect(lines[4]).toBe("Online booking is preferred. The number, (516) 749-8219, takes calls and texts.");
   });
 
   it("lists all ten services, each with its summary", () => {
@@ -51,7 +83,7 @@ describe("buildLlmsTxt", () => {
 
   it("says where a service is offered and how it is booked", () => {
     expect(entry("Swedish Massage")).toContain("Offered in Farmingdale and Wantagh; book online.");
-    expect(entry("Couples Massage")).toContain("Offered in Farmingdale; book by phone, (516) 749-8219.");
+    expect(entry("Couples Massage")).toContain("Offered in Farmingdale; book by phone or text, (516) 749-8219.");
   });
 
   it("leaves a service's restriction to its summary, which carries it", () => {

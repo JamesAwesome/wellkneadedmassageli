@@ -1,0 +1,12 @@
+---
+// Two sentences: that the practice prefers online booking (preferredBooking in
+// the facts), and that the phone works too. It has no element of its own, so it
+// goes inside a paragraph.
+import { business } from "../business";
+import { callOrText } from "../words";
+
+const { phone, preferredBooking } = business;
+---
+
+We prefer {preferredBooking} booking. You can also {callOrText}{" "}
+<a class="tel" href={`tel:${phone.e164}`}>{phone.display}</a>.

@@ -13,7 +13,10 @@ export interface Photograph {
   imageCrop: `--crop-${string}`;
 }
 
-/** The one that stands for the studio, in its panel. */
+/**
+ * The one that stands for the studio, in its panel. The structured data names a
+ * copy at a fixed address, public/studio-<slug>.jpg: replace both together.
+ */
 export const photographs: Partial<Record<StudioSlug, Photograph>> = {
   farmingdale: {
     image: farmingdaleRoom,

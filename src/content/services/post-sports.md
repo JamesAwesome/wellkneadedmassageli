@@ -5,7 +5,7 @@ summary: "Post-sports massage is a clothed massage of a targeted area, using slo
 ownPage: false
 ---
 
-Post-sports massage is a restorative massage that also suits a recovery day. Your therapist's techniques focus on muscle recovery.
+Post-sports massage is a restorative massage that also suits a recovery day, or the hours after a round of golf at Bethpage State Park. Your therapist's techniques focus on muscle recovery.
 
 Please wear flexible, breathable, yoga-style clothing.
 

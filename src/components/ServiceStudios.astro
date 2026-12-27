@@ -1,9 +1,9 @@
 ---
 // "Offered in Farmingdale and Wantagh.", each town a link to its studio's page,
-// and "Booked by phone." for a service that is. This line is the only place a
-// page says where a service is offered.
+// and "Booked by phone or text." for a service that is.
 import { path, studio } from "../business";
 import type { ServiceEntry } from "../services";
+import { byPhone } from "../words";
 
 interface Props {
   entry: ServiceEntry;
@@ -18,7 +18,7 @@ const studios = entry.studios.map(studio);
     studios.map((l, i) => (
       <Fragment>{i > 0 && " and "}<a href={path(l.slug)}>{l.locality}</a></Fragment>
     ))
-  }{studios.length === 1 && " only"}.{entry.booking === "phone" && " Booked by phone."}
+  }{studios.length === 1 && " only"}.{entry.booking === "phone" && ` Booked ${byPhone}.`}
 </p>
 
 <style>

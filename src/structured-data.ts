@@ -1,7 +1,9 @@
-// schema.org JSON-LD, generated from the facts. Pages never type it by hand.
+// schema.org JSON-LD, generated from the facts. Pages never type it by hand, and
+// everything in it is also in the page's text. The one exception is
+// addressCountry: the written address leaves the country out.
 import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { dayName } from "./words";
+import { dayName, townsOf } from "./words";
 
 const context = "https://schema.org";
 
@@ -11,6 +13,31 @@ export function studioId(slug: StudioSlug): string {
   return `${canonicalUrl(path(slug))}#studio`;
 }
 
+/** A file in public/: its address stays the same from one build to the next, unlike an image Astro resizes. */
+const file = (name: string) => canonicalUrl(`/${name}`);
+
+/** A studio as any page names it: what it is called, and how to find and call it. */
+function studioNode(l: Location): object {
+  return {
+    "@type": "HealthAndBeautyBusiness",
+    "@id": studioId(l.slug),
+    name: l.displayName,
+    url: canonicalUrl(path(l.slug)),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: l.streetAddress,
+      addressLocality: l.locality,
+      addressRegion: l.region,
+      postalCode: l.postalCode,
+      addressCountry: l.country,
+    },
+    telephone: business.phone.e164,
+  };
+}
+
+/** The studio's photograph, for the pages that show it. */
+const studioImage = (l: Location) => ({ image: file(`studio-${l.slug}.jpg`) });
+
 export function organizationLd(): object {
   return {
     "@context": context,
@@ -18,14 +45,10 @@ export function organizationLd(): object {
     "@id": ORG_ID,
     name: business.name,
     url: canonicalUrl(path("home")),
+    logo: file("logo.jpg"),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
-    subOrganization: business.locations.map((l) => ({
-      "@type": "HealthAndBeautyBusiness",
-      "@id": studioId(l.slug),
-      name: l.displayName,
-      url: canonicalUrl(path(l.slug)),
-    })),
+    subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...studioImage(l) })),
   };
 }
 
@@ -50,27 +73,24 @@ export function openingHoursLd(l: Location): object[] | undefined {
   return spec;
 }
 
-export function studioLd(slug: StudioSlug): object {
+/** A studio, for its own page, with the services that page describes. */
+export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): object {
   const l = studio(slug);
   const openingHours = openingHoursLd(l);
   return {
     "@context": context,
-    "@type": "HealthAndBeautyBusiness",
-    "@id": studioId(slug),
-    name: l.displayName,
-    url: canonicalUrl(path(slug)),
+    ...studioNode(l),
+    ...studioImage(l),
     parentOrganization: { "@id": ORG_ID },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: l.streetAddress,
-      addressLocality: l.locality,
-      addressRegion: l.region,
-      postalCode: l.postalCode,
-      addressCountry: l.country,
-    },
-    telephone: business.phone.e164,
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
     ...(openingHours && { openingHoursSpecification: openingHours }),
+    // schema.org lists what a business offers as Offers. These say what the
+    // service is and nothing of its price.
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: `Massage services in ${l.name}`,
+      itemListElement: services.map((entry) => ({ "@type": "Offer", itemOffered: service(entry) })),
+    },
   };
 }
 
@@ -79,12 +99,15 @@ function service(entry: ServiceEntry): object {
     "@type": "Service",
     name: entry.name,
     url: serviceUrl(entry),
+    description: entry.prose.summary,
+    areaServed: entry.studios.map((slug) => townsOf([slug])),
     provider: entry.studios.map((slug) => ({ "@id": studioId(slug) })),
   };
 }
 
+/** One service, for its own page, which gives each studio's name, address and phone too. */
 export function serviceLd(entry: ServiceEntry): object {
-  return { "@context": context, ...service(entry) };
+  return { "@context": context, ...service(entry), provider: entry.studios.map((slug) => studioNode(studio(slug))) };
 }
 
 /** Every service, for the page that lists them all. */

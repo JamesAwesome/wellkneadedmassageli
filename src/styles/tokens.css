@@ -27,6 +27,7 @@
   --text-xl: 2rem;
   --text-name: clamp(1.125rem, 5.5vw, 1.5rem);
   --text-run-in: clamp(0.9375rem, 4.8vw, 1.5rem); /* the longest service name fits one line at 320px */
+  --text-entry: clamp(0.9375rem, 4.6vw, 1.125rem); /* a studio's full name fits one line at 320px */
   --text-address: clamp(1.5rem, 3vw + 0.5rem, 3rem);
   --text-title: clamp(2.25rem, 5vw + 1rem, 3.5rem);
   --text-display: clamp(2.5rem, 7vw + 0.75rem, 5rem);
@@ -54,6 +55,7 @@
   --size-button: 3rem;
   --size-table: 24rem; /* the widest a two-column table gets */
   --size-logo: 5rem;
+  --size-studio: 18.25em; /* the least width of a studio beside another: its full name fits one line. In em, for the text around it */
   --crop-farmingdale: 68% 50%; /* the point of each photograph a crop keeps */
   --crop-wantagh: 50% 50%;
 

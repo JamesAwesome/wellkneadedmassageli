@@ -1,6 +1,6 @@
 # Agent instructions
 
-Well Kneaded Massage LI's marketing website: a mostly static site for a two-location massage practice (Farmingdale and Wantagh, NY), hosted on Cloudflare, updated now and then by AI coding agents. The maintainer is the owner's brother. Start with the newest file in `docs/superpowers/handoffs/`.
+Well Kneaded Massage LI's marketing website: a mostly static site for a two-location massage practice (Farmingdale and Wantagh, NY), hosted on Cloudflare, updated now and then by AI coding agents. The maintainer looks after the site for the owner. Start with the newest file in `docs/superpowers/handoffs/`.
 
 ## Commands
 
@@ -41,6 +41,7 @@ Well Kneaded Massage LI's marketing website: a mostly static site for a two-loca
 
 - `private/` is gitignored and exists only on the maintainer's machine. It holds search and booking exports, the research (`private/research/`) and the fuller handoffs (`private/handoffs/`). Never commit it, and never paste its contents into an issue, pull request, commit message or any file in this repository. This repository is public.
 - Keep personal email addresses out of the repository.
+- Keep people's names out of everything but the site itself. The owner, the maintainer, staff and clients are named by role ("the owner", "the maintainer") in code, comments, tests, docs, handoffs, commit messages, pull requests and issues. A name appears on a page only as a confirmed business fact, in the form the person approved.
 
 ## Design
 

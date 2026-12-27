@@ -8,6 +8,13 @@ export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "
 
 export type DayHours = "closed" | "by-appointment" | { opens: string; closes: string }; // "09:00"
 
+/** A well-known place in the studio's own town. The business has no tie to it. */
+export interface NearbyPlace {
+  name: string;
+  has: string; // what people go there for, in the plural: "golf courses"
+  locality: string;
+}
+
 export interface Location {
   slug: StudioSlug;
   name: string;
@@ -24,6 +31,7 @@ export interface Location {
   partition?: true; // between its rooms; it opens to make one room for a couples massage
   parking: readonly string[];
   areaServed?: string;
+  nearby?: readonly NearbyPlace[];
   hours?: Partial<Record<Day, DayHours>>;
 }
 
@@ -45,6 +53,7 @@ export interface Service {
   studios: readonly StudioSlug[]; // at least one
   booking: "online" | "phone";
   restriction?: string; // who it is not for, in one sentence
+  callFirst?: string; // who the restriction asks to call, in its own words
 }
 
 export const DAYS: readonly Day[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -62,6 +71,7 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     restriction: "The standard service is not for post-operative clients. Please call first.",
+    callFirst: "post-operative clients",
   },
   {
     id: "prenatal",
@@ -93,6 +103,8 @@ const locations: readonly Location[] = [
     rooms: 2,
     partition: true,
     parking: ["The lot is metered from 5pm, Monday to Saturday.", "Head-in parking only."],
+    // Source: New York State Parks, https://parks.ny.gov/parks/108 (99 Quaker Meeting House Road, Farmingdale, NY 11735).
+    nearby: [{ name: "Bethpage State Park", has: "golf courses", locality: "Farmingdale" }],
     hours: {
       monday: "closed",
       tuesday: "by-appointment",
@@ -136,7 +148,9 @@ export const business = {
   url: "https://wellkneadedmassageli.com",
   tagline: "It’s Nice to be Kneaded",
   practitioners: "licensed massage therapists",
-  phone: { display: "(516) 749-8219", e164: "+15167498219" },
+  // Source for acceptsText and preferredBooking: maintainer, 2026-12-27.
+  phone: { display: "(516) 749-8219", e164: "+15167498219", acceptsText: true },
+  preferredBooking: "online",
   social: {
     facebook: "https://facebook.com/108946857553568",
     instagram: "https://instagram.com/well.kneaded.massage.li",
@@ -154,7 +168,8 @@ export const business = {
   url: string;
   tagline: string;
   practitioners: string;
-  phone: { display: string; e164: string };
+  phone: { display: string; e164: string; acceptsText: boolean };
+  preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
   locations: readonly Location[];
@@ -181,6 +196,11 @@ export function fullHours(l: Location): Record<Day, DayHours> | undefined {
 
 export function servicesAt(slug: StudioSlug): readonly Service[] {
   return services.filter((s) => s.studios.includes(slug));
+}
+
+/** What the other studio offers and this one does not. */
+export function servicesMissingAt(slug: StudioSlug, other: StudioSlug): readonly Service[] {
+  return servicesAt(other).filter((s) => !s.studios.includes(slug));
 }
 
 /** What this studio offers and no other studio does. */
