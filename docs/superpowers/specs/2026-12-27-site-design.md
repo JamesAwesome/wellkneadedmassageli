@@ -54,7 +54,7 @@ Seven pages at launch **[maintainer]**. URL shapes are **[proposed]**.
 | `/wantagh` | The same for Wantagh. | Address with suite and building, parking, what is offered here, booking link, phone. |
 | `/services` | Every service, each as its own section. | Per service: a heading, an anchor, a self-contained description of what it is, which studio offers it, and the booking action. |
 | `/services/lymphatic-drainage` | A service with enough to say, and enough people asking, to stand alone. | What it is in the owner's words, who the standard service is and is not for, where it is offered, booking. |
-| `/services/couples-massage` | Farmingdale only, and booked differently from everything else. | That it is two people side by side in one room **[maintainer, 2026-12-27]**, Farmingdale only, booked by phone. |
+| `/services/couples-massage` | Farmingdale only, and booked differently from everything else. | That it is two people side by side in one room **[maintainer, 2026-12-27]**, Farmingdale only, booked by phone or text. |
 | `/table-talk-society` | The owner's networking group. Existing URL, kept. | Whatever the owner confirms about the group. Until then, the event names the old page listed and the two schedules the maintainer confirmed are current, and nothing else: no stock image, no form. It is the one page allowed to be this short, because its address must keep working. **[proposed]** |
 
 Rules that hold across pages:

@@ -2,7 +2,7 @@
 // format of llmstxt.org. Generated from the facts, never typed by hand.
 import { addressLine, business, canonicalUrl, path, studio, tableTalkSociety, type Location } from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { byPhone, count, hoursSummary, list, sentenceCase } from "./words";
+import { alsoInTown, byPhone, count, hoursSummary, list, sentenceCase } from "./words";
 
 const link = (name: string, url: string) => `- [${name}](${url})`;
 
@@ -13,7 +13,7 @@ function studioLine(l: Location): string {
     `${sentenceCase(count(l.rooms, "room"))}.`,
     hoursSummary(l),
     `Parking: ${l.parking.join(" ")}`,
-    ...(l.nearby ?? []).map((place) => `Near ${place.name}’s ${place.has}, also in ${place.locality}.`),
+    ...(l.nearby ?? []).map(alsoInTown),
     `Phone ${business.phone.display}.`,
     `Book online: ${l.bookingUrl}`,
   ]
@@ -41,7 +41,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     "> Massage therapy at two studios on Long Island, New York: Farmingdale and Wantagh.",
     "",
-    `Online booking is preferred. The number, ${business.phone.display}, takes calls${business.phone.acceptsText ? " and texts" : ""}.`,
+    `${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${business.phone.display}, takes calls${business.phone.acceptsText ? " and texts" : ""}.`,
     "",
     "## Studios",
     "",

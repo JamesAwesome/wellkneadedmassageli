@@ -2,10 +2,11 @@
 // site to the facts, one at a time. Run `pnpm build` first (`pnpm test` does).
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
 import { addressLine, business, servicePath, servicesAt, studio, type Location } from "../../src/business";
 import { schedules } from "../schedules";
-import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, urlPath } from "./dist";
+import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
 const { locations, phone, services } = business;
 const digits = (text: string) => text.replace(/\D/g, "");
@@ -20,6 +21,19 @@ const expectOnlyOurPhone = (text: string) => {
   for (const [number] of text.matchAll(anyPhone)) expect(digits(number).replace(/^1/, ""), number).toBe(phoneDigits);
 };
 
+/** A body in which one element follows another with no space between them, as the build writes them. */
+const bodyOf = (html: string) => parseHTML(`<!doctype html><html><body>${html}</body></html>`).document.body;
+
+describe("the search for other phone numbers", () => {
+  it.each([
+    "<p>Call (516) 555-0100</p><p>2 rooms</p>",
+    "<p>Call (516) 555-0100</p><p>Book online</p>",
+    "<p>Suite 102</p><p>516-555-0100</p>",
+  ])("would catch the one in %s", (html) => {
+    expect(() => expectOnlyOurPhone(spaced(bodyOf(html)))).toThrow("555");
+  });
+});
+
 describe.each(htmlFiles)("%s", (file) => {
   const doc = load(file);
 
@@ -33,7 +47,7 @@ describe.each(htmlFiles)("%s", (file) => {
   });
 
   it("writes no other phone number, in its text or its description", () => {
-    expectOnlyOurPhone(clean(doc.body));
+    expectOnlyOurPhone(spaced(doc.body));
     for (const m of doc.querySelectorAll("meta[content]")) expectOnlyOurPhone(m.getAttribute("content")!);
   });
 
@@ -196,6 +210,16 @@ describe("claims", () => {
     expect(claimsIn(text)).toContain(what);
   });
 
+  it.each([
+    ["<h3>Our reviews</h3><p>How do I book?</p>", "reviews"],
+    ["<p>Book the best</p><p>Hours</p>", "a superlative"],
+    ["<p>Our award</p><p>Hours</p>", "an award"],
+    ["<p>First visit free</p><p>Hours</p>", "a free offer"],
+    ["<p>Hours</p><a>Free visit</a>", "a free offer"],
+  ])("would catch the one in %s", (html, what) => {
+    expect(claimsIn(spaced(bodyOf(html)))).toContain(what);
+  });
+
   it.each(readdirSync(prose))("%s makes none that is barred", (file) => {
     expect(claimsIn(readFileSync(join(prose, file), "utf8"))).toEqual([]);
   });
@@ -206,7 +230,7 @@ describe("claims", () => {
       [...doc.querySelectorAll(`[${name}]`)].map((e) => e.getAttribute(name)!),
     );
     const data = jsonLd(doc).flatMap(entriesOf).map(([, v]) => v);
-    for (const text of [clean(doc.body), clean(doc.querySelector("title")), ...attributes, ...data.map(String)]) {
+    for (const text of [spaced(doc.body), clean(doc.querySelector("title")), ...attributes, ...data.map(String)]) {
       expect(claimsIn(text), text).toEqual([]);
     }
   });

@@ -8,6 +8,7 @@ import {
   type Day,
   type DayHours,
   type Location,
+  type NearbyPlace,
   type Service,
   type StudioSlug,
 } from "./business";
@@ -31,8 +32,11 @@ export function sentenceCase(name: string): string {
 
 const { acceptsText, display } = business.phone;
 
+/** "call or text": what a client may do with the number. */
+export const callOrText = acceptsText ? "call or text" : "call";
+
 /** "Call or text (516) 749-8219", the phone button's label. */
-export const phoneLabel = `${acceptsText ? "Call or text" : "Call"} ${display}`;
+export const phoneLabel = `${sentenceCase(callOrText)} ${display}`;
 
 /** "by phone or text": how a service that is not booked online is booked. */
 export const byPhone = acceptsText ? "by phone or text" : "by phone";
@@ -56,11 +60,20 @@ export function massageTypes(services: readonly Service[]): string {
   return text[0].toUpperCase() + text.slice(1);
 }
 
+/** "Pre-Sports Massage and Couples Massage are offered", for a sentence that goes on to say where. */
+export function areOffered(services: readonly Service[]): string {
+  return `${list(services.map((s) => s.name))} ${services.length === 1 ? "is" : "are"} offered`;
+}
+
 /** "Couples Massage is offered in Farmingdale only.", or undefined where nothing is. */
 export function offeredOnlyAt(slug: StudioSlug): string | undefined {
-  const only = servicesOnlyAt(slug).map((s) => s.name);
-  if (only.length === 0) return undefined;
-  return `${list(only)} ${only.length === 1 ? "is" : "are"} offered in ${studio(slug).name} only.`;
+  const only = servicesOnlyAt(slug);
+  return only.length > 0 ? `${areOffered(only)} in ${studio(slug).name} only.` : undefined;
+}
+
+/** "Bethpage State Park and its golf courses are also in Farmingdale." */
+export function alsoInTown({ name, has, locality }: NearbyPlace): string {
+  return `${name} and its ${has} are also in ${locality}.`;
 }
 
 /** "Monday". */

@@ -15,7 +15,7 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { count, hoursOrBooking, list, massageTypes, offeredOnlyAt, phoneLabel, sentenceCase } from "../words";
+import { areOffered, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
@@ -46,8 +46,15 @@ const couples = couplesByPhone(slug);
 const couplesPath = services.find((s) => s.id === couples?.id)?.path;
 const others = business.locations.filter((l) => l.slug !== slug);
 const elsewhere = others
-  .map((l) => ({ l, missing: servicesMissingAt(slug, l.slug).map((s) => s.name) }))
+  .map((l) => ({ l, missing: servicesMissingAt(slug, l.slug) }))
   .filter(({ missing }) => missing.length > 0);
+// Each is the id of an h2 below.
+const sections = [
+  { id: "services", label: "Services" },
+  ...(couples ? [{ id: couples.id, label: sentenceCase(couples.name) }] : []),
+  { id: "hours", label: "Hours" },
+  { id: "before-you-book", label: "Before you book" },
+];
 ---
 
 <Base title={title} description={description} jsonLd={studioLd(slug, services)}>
@@ -58,18 +65,32 @@ const elsewhere = others
     <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
   </div>
 
+  <nav aria-label="On this page">
+    <ul class="jump" role="list">
+      {
+        sections.map(({ id, label }) => (
+          <li>
+            <a class="link" href={`#${id}`}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
   <div class="bleed">
     <StudioPanel studio={slug} {...photographs[slug]} ownPage />
   </div>
 
   <section>
-    <h2>Massage services in {name}</h2>
+    <h2 id="services">Massage services in {name}</h2>
     <ServiceSummaries services={services} />
     {offeredOnlyAt(slug) && <p>{offeredOnlyAt(slug)}</p>}
     {
       elsewhere.map(({ l, missing }) => (
         <p>
-          {list(missing)} {missing.length === 1 ? "is" : "are"} offered at{" "}
+          {areOffered(missing)} at{" "}
           <a href={path(l.slug)}>our {l.name} studio</a>.
         </p>
       ))
@@ -80,7 +101,7 @@ const elsewhere = others
   {
     (secondRooms[slug] || couples) && (
       <SecondRoom studio={slug}>
-        <h2>{couples ? `${sentenceCase(couples.name)} in ${locality}` : sentenceCase(roomCount)}</h2>
+        <h2 id={couples?.id}>{couples ? `${sentenceCase(couples.name)} in ${locality}` : sentenceCase(roomCount)}</h2>
         <p>
           Our {name} studio has {roomCount}
           {couples && partition && " with a partition between them, which opens for a couples massage"}.{" "}
@@ -109,7 +130,7 @@ const elsewhere = others
       }
     </div>
     <div>
-      <h2>Before you book</h2>
+      <h2 id="before-you-book">Before you book</h2>
       <h3>How do I book?</h3>
       <p><BookingPreference /></p>
       <h3>Can minors have a massage?</h3>

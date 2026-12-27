@@ -13,6 +13,16 @@ export const load = (file: string) => parseHTML(readFileSync(join(dist, file), "
 /** An element's text as a reader sees it, with runs of space made one. */
 export const clean = (e: Element | null | undefined) => (e?.textContent ?? "").replace(/\s+/g, " ").trim();
 
+/**
+ * All the text in an element, with a space between one piece and the next. For
+ * a search by whole words: textContent runs "<h3>Our reviews</h3><p>How" together.
+ */
+export function spaced(e: Element): string {
+  const pieces = (node: Node): string[] =>
+    node.nodeType === 3 ? [node.textContent ?? ""] : [...node.childNodes].flatMap(pieces);
+  return pieces(e).join(" ").replace(/\s+/g, " ").trim();
+}
+
 /** Every key and value in structured data, however deep. */
 export function entriesOf(value: unknown): [string, unknown][] {
   if (typeof value !== "object" || value === null) return [];

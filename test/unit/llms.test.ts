@@ -46,11 +46,12 @@ describe("buildLlmsTxt", () => {
     );
   });
 
-  it("says what is near the Farmingdale studio, and nothing of the kind for Wantagh", () => {
+  it("says what else is in Farmingdale, and nothing of the kind for Wantagh", () => {
     expect(entry("Well Kneaded Massage Farmingdale")).toContain(
-      " Near Bethpage State Park’s golf courses, also in Farmingdale. ",
+      " Bethpage State Park and its golf courses are also in Farmingdale. ",
     );
-    expect(entry("Well Kneaded Massage Wantagh")).not.toMatch(/near|undefined/i);
+    expect(entry("Well Kneaded Massage Wantagh")).not.toMatch(/bethpage|undefined/i);
+    expect(text).not.toMatch(/\bnear\b/i);
   });
 
   it("gives both policies", () => {
