@@ -1,14 +1,28 @@
 ---
+import "@fontsource/instrument-sans/latin-400.css";
+import "@fontsource/instrument-sans/latin-700.css";
+import "@fontsource/young-serif/latin-400.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
 import { business, canonicalUrl } from "../business";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import JsonLd from "../components/JsonLd.astro";
 
 interface Props {
   title: string;
   description: string;
   /** Keep a page out of search results, such as the 404 page. */
   noindex?: boolean;
+  /** Structured data, built by src/structured-data.ts. */
+  jsonLd?: object | object[];
+  /** The social share image: a path on this site. */
+  shareImage?: string;
+  /** Offer both studios' booking pages in the footer. Off for Table Talk Society only. */
+  booking?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, jsonLd, shareImage = "/share.jpg", booking = true } = Astro.props;
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
 
@@ -24,22 +38,15 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(shareImage, business.url).href} />
     {!noindex && <meta property="og:url" content={canonical} />}
+    {jsonLd && <JsonLd data={jsonLd} />}
   </head>
   <body>
-    <header>
-      <a href="/">{business.name}</a>
-      <nav aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/table-talk-society">Table Talk Society</a>
-      </nav>
-      <a href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
-    </header>
+    <Header />
     <main>
       <slot />
     </main>
-    <footer>
-      <p>{business.name}</p>
-    </footer>
+    <Footer booking={booking} />
   </body>
 </html>

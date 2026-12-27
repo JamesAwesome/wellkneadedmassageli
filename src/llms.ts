@@ -1,13 +1,13 @@
 // /llms.txt, the plain-text summary of the business for AI assistants, in the
 // format of llmstxt.org. Generated from the facts, never typed by hand.
-import { business, canonicalUrl, path, studio, type Location } from "./business";
+import { addressLine, business, canonicalUrl, path, studio, type Location } from "./business";
 import type { ServiceEntry } from "./services";
 import { serviceUrl } from "./structured-data";
 
 const link = (name: string, url: string) => `- [${name}](${url})`;
 
 function studioLine(l: Location): string {
-  const address = `${l.streetAddress}, ${l.locality}, ${l.region} ${l.postalCode} (inside ${l.inside})`;
+  const address = `${addressLine(l)} (inside ${l.inside})`;
   return `${link(l.displayName, canonicalUrl(path(l.slug)))}: ${address}. Phone ${business.phone.display}. Book online: ${l.bookingUrl}`;
 }
 

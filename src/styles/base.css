@@ -1,0 +1,332 @@
+/* Bare elements and shared classes. design.md is the system this follows. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The footer sits at the foot of the window on a short page. */
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+/* Page content sits in a centred column with a gutter. A direct child of main
+ * with class "bleed" runs the full width of the window instead. */
+main {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--page-gutter), 1fr)
+    [content-start] minmax(0, var(--page-width))
+    [content-end] minmax(var(--page-gutter), 1fr)
+    [full-end];
+  align-content: start;
+  row-gap: var(--space-md);
+  padding-block: var(--space-xl) var(--space-2xl);
+}
+
+main > * {
+  grid-column: content;
+  min-width: 0;
+}
+
+main > .bleed {
+  grid-column: full;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-style: normal;
+  line-height: var(--leading-heading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-title);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+/* A heading keeps clear of what it follows, and close to what it introduces. */
+* + h2 {
+  margin-top: var(--space-xl);
+}
+
+* + h3 {
+  margin-top: var(--space-lg);
+}
+
+h1 + h2,
+h2 + h3 {
+  margin-top: var(--space-sm);
+}
+
+/* Directly under main, the grid's row gap is part of the space. */
+main > h2 {
+  margin-top: var(--space-lg);
+}
+
+main > h3 {
+  margin-top: var(--space-xs);
+}
+
+main > * + section,
+main > section + * {
+  margin-top: var(--space-xl);
+}
+
+/* Where a jump link lands: a little air above it. */
+main [id] {
+  scroll-margin-top: var(--space-lg);
+}
+
+:where(p, ul, ol, address) {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+ul,
+ol {
+  padding-left: var(--space-lg);
+}
+
+address {
+  font-style: normal;
+  text-wrap: balance;
+}
+
+:where(h1, h2, h3, p, ul, ol, address) + :where(p, ul, ol, address) {
+  margin-top: var(--space-sm);
+}
+
+/* Long-form text: more space between paragraphs than a short section needs. */
+:where(.prose) > :where(p, ul, ol) + :where(p, ul, ol) {
+  margin-top: var(--space-md);
+}
+
+:where(* + table, table + *) {
+  margin-top: var(--space-md);
+}
+
+:where(.actions) + :where(p, ul, ol, address) {
+  margin-top: var(--space-lg);
+}
+
+/* The grid's row gap already spaces these. */
+main > :where(p, ul, ol, address, table) {
+  margin-top: 0;
+}
+
+/* Two columns, such as days and hours. */
+table {
+  width: 100%;
+  max-width: var(--size-table);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: var(--weight-bold);
+}
+
+:is(th, td):last-child {
+  padding-right: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--rule-hair);
+}
+
+a:active {
+  color: var(--color-accent-deep);
+}
+
+/* Never animated: a keyboard user needs it at once. */
+:focus-visible {
+  outline: var(--rule-focus) solid var(--color-focus);
+  outline-offset: var(--offset-focus);
+}
+
+/* A link that stands alone, in the header or footer: one line, thumb-sized. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  white-space: nowrap;
+}
+
+.tel {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* In running text the phone is underlined like any other link. */
+.link.tel {
+  text-decoration: none;
+}
+
+/* Who a service is not for. */
+.note {
+  color: var(--color-muted);
+}
+
+/* Links to the sections of a long page. Each is an <a class="link">. */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+/* Short names. On a phone they stand one to a line, and need no dots. Each name
+ * is a <span>, or an <a> when it has somewhere to go. */
+.run-in {
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--text-run-in);
+}
+
+.run-in :is(a, span) {
+  white-space: nowrap;
+}
+
+.run-in a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--size-tap);
+}
+
+@media (min-width: 44rem) {
+  .run-in :is(li, a) {
+    display: inline;
+  }
+
+  .run-in li:not(:last-child)::after {
+    content: "\00a0· ";
+    color: var(--color-ornament);
+  }
+}
+
+/* One or more buttons, after the text they act on. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+main > .actions {
+  margin-top: var(--space-xs);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  padding-inline: var(--space-lg);
+  border: var(--rule-button) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:active {
+  border-color: var(--color-accent-deep);
+  background: var(--color-accent-deep);
+  color: var(--color-accent-ink);
+}
+
+.button.outline {
+  border-color: var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.button.outline:active {
+  background: var(--color-rule);
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-accent-deep);
+  }
+
+  .link.tel:hover {
+    text-decoration: underline;
+  }
+
+  .button:hover {
+    border-color: var(--color-accent-deep);
+    background: var(--color-accent-deep);
+    color: var(--color-accent-ink);
+  }
+
+  .button.outline:hover {
+    border-color: var(--color-ink);
+    background: var(--color-rule);
+    color: var(--color-ink);
+  }
+}

@@ -1,0 +1,74 @@
+---
+import { business, canonicalUrl, path } from "../business";
+
+// The main navigation. Add a page here in the same pull request as the page.
+const links: { href: string; label: string }[] = [];
+
+const here = canonicalUrl(Astro.url.pathname);
+---
+
+<header>
+  <a class="link name" href={path("home")}>{business.name}</a>
+  <div class="row">
+    {
+      links.length > 0 && (
+        <nav aria-label="Main">
+          {links.map(({ href, label }) => (
+            <a class="link" href={href} aria-current={canonicalUrl(href) === here ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    <a class="link tel" href={`tel:${business.phone.e164}`}>{business.phone.display}</a>
+  </div>
+</header>
+
+<style>
+  header {
+    width: 100%;
+    max-width: calc(var(--page-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: var(--space-md) var(--page-gutter) 0;
+    text-align: center;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--text-name);
+    line-height: var(--leading-heading);
+    text-decoration: none;
+  }
+
+  .row,
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: var(--space-lg);
+  }
+
+  .row {
+    padding-bottom: var(--space-xs);
+    border-bottom: var(--rule-double) double var(--color-ornament);
+    font-size: var(--text-sm);
+  }
+
+  nav a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  @media (hover: hover) {
+    nav a:hover {
+      color: var(--color-accent);
+    }
+  }
+</style>

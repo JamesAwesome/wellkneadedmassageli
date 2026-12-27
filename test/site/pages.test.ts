@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { business } from "../../src/business";
+import { addressLine, business } from "../../src/business";
 
 const dist = join(import.meta.dirname, "../../dist");
 const origin = "https://wellkneadedmassageli.com";
@@ -127,6 +127,40 @@ describe.each(indexable)("%s", (file) => {
     expect(doc.querySelectorAll("script:not([type='application/ld+json'])").length).toBe(0);
   });
 
+  // Table Talk Society is for a different audience (spec section 4).
+  it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
+    const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
+    for (const l of business.locations) expect(hrefs).toContain(l.bookingUrl);
+    expect(hrefs).toContain(`tel:${business.phone.e164}`);
+  });
+
+  it("gives every image alt text and dimensions", () => {
+    for (const img of doc.querySelectorAll("img")) {
+      expect(img.hasAttribute("alt")).toBe(true);
+      expect(img.getAttribute("width")).toBeTruthy();
+      expect(img.getAttribute("height")).toBeTruthy();
+    }
+  });
+
+  it("requests nothing from another host", () => {
+    const urls = [...doc.querySelectorAll("link[href], img[src], script[src], source[srcset]")].map(
+      (e) => e.getAttribute("href") ?? e.getAttribute("src") ?? e.getAttribute("srcset") ?? "",
+    );
+    for (const u of urls.filter((u) => /^https?:/.test(u))) expect(u.startsWith(origin)).toBe(true);
+  });
+
+  it("has a share image", () => {
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toMatch(
+      /^https:\/\/wellkneadedmassageli\.com\//,
+    );
+  });
+
+  it("uses no internal link with a trailing slash or .html", () => {
+    for (const a of doc.querySelectorAll('a[href^="/"]')) {
+      expect(a.getAttribute("href")).toMatch(/^\/$|^\/[^.]*[^/.]$|^\/[^.]*#/);
+    }
+  });
+
   it("links only to internal pages that exist", () => {
     const paths = htmlFiles.map(urlPath);
     const pageUrl = origin + urlPath(file);
@@ -136,6 +170,93 @@ describe.each(indexable)("%s", (file) => {
       if (target.origin !== origin) continue; // tel:, mailto: and other sites
       expect(paths, `broken link "${href}" in ${file}`).toContain(target.pathname);
     }
+  });
+});
+
+describe("the home page", () => {
+  const doc = load("index.html");
+  const text = (selector: string) => (doc.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim();
+
+  it("leads with Farmingdale's booking page, then Wantagh's", () => {
+    const main = [...doc.querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    const [f, w] = business.locations.map((l) => main.indexOf(l.bookingUrl));
+    expect(f).toBeGreaterThanOrEqual(0);
+    expect(w).toBeGreaterThan(f);
+  });
+
+  it("makes Farmingdale's booking buttons solid and Wantagh's outlined, footer included", () => {
+    for (const l of business.locations) {
+      const buttons = [...doc.querySelectorAll("a.button")].filter((a) => a.getAttribute("href") === l.bookingUrl);
+      expect(buttons.length).toBeGreaterThan(1);
+      for (const b of buttons) expect(b.classList.contains("outline")).toBe(l.slug === "wantagh");
+    }
+  });
+
+  it("uses the descriptive line as its h1, not the tagline", () => {
+    expect(text("h1")).toBe("Massage therapy in Farmingdale and Wantagh");
+    expect(text("main")).toContain(business.tagline);
+  });
+
+  it("gives both studios' addresses as the facts write them", () => {
+    for (const l of business.locations) expect(text("main")).toContain(addressLine(l));
+  });
+
+  it("gives the phone number as a link", () => {
+    expect(text(`main a[href="tel:${business.phone.e164}"]`)).toBe(business.phone.display);
+  });
+
+  it("names every service", () => {
+    for (const { name } of business.services) expect(text("main")).toContain(name);
+  });
+
+  const panel = (town: string) =>
+    [...doc.querySelectorAll("main .panel")].find((p) => p.querySelector("h2")?.textContent === town)!;
+
+  it("offers couples massage by phone in Farmingdale's panel, and not in Wantagh's", () => {
+    const couples = business.services.find((s) => s.id === "couples-massage")!.name.toLowerCase();
+    const farmingdale = panel("Farmingdale");
+    expect(farmingdale.textContent?.toLowerCase()).toContain(couples);
+    expect(farmingdale.querySelector(`a[href="tel:${business.phone.e164}"]`)).not.toBeNull();
+    expect(panel("Wantagh").textContent?.toLowerCase()).not.toContain("couples");
+  });
+
+  it("gives the area served in Wantagh's panel only", () => {
+    const area = business.locations.find((l) => l.slug === "wantagh")!.areaServed;
+    expect(area).toBeTruthy();
+    expect(panel("Wantagh").textContent).toContain(area);
+    expect(panel("Farmingdale").textContent).not.toContain("South Shore");
+  });
+
+  it("describes the therapists as the facts do", () => {
+    expect(business.practitioners).toBeTruthy();
+    expect(text("main")).toContain(business.practitioners);
+  });
+
+  it("says which services only one studio offers", () => {
+    const line = [...doc.querySelectorAll("main .services p")].map((p) => p.textContent ?? "").join(" ");
+    expect(line).toContain("Farmingdale only");
+    for (const s of business.services) {
+      if (s.studios.length === 1) expect(line).toContain(s.name);
+      else expect(line).not.toContain(s.name);
+    }
+  });
+
+  it("does not lazy-load an image", () => {
+    const images = [...doc.querySelectorAll("main img")];
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) expect(img.getAttribute("loading")).not.toBe("lazy");
+  });
+
+  it("carries the organisation's structured data, matching the facts", () => {
+    const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
+    expect(JSON.stringify(ld)).toContain(business.phone.e164);
+  });
+});
+
+describe("table-talk-society.html", () => {
+  it("mentions neither studio's booking page, anywhere", () => {
+    const html = readFileSync(join(dist, "table-talk-society.html"), "utf8");
+    for (const l of business.locations) expect(html).not.toContain(l.bookingUrl);
   });
 });
 

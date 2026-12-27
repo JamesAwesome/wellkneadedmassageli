@@ -1,0 +1,12 @@
+---
+// Structured data from src/structured-data.ts, one script element per object.
+interface Props {
+  data: object | object[];
+}
+
+const items = [Astro.props.data].flat();
+// "<" is escaped so that no text in the data can close the script element.
+const serialize = (item: object) => JSON.stringify(item).replaceAll("<", "\\u003c");
+---
+
+{items.map((item) => <script is:inline type="application/ld+json" set:html={serialize(item)} />)}

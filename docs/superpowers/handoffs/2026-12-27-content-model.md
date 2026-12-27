@@ -1,6 +1,6 @@
 # Handoff: content model
 
-Written 2026-12-27, at the end of the first build step. The content model is built; no new page uses it yet.
+Written 2026-12-27, at the end of the first build step. Superseded as the starting point by `2026-12-27-design-home.md`; kept for what the content model contains.
 
 ## Start here
 
