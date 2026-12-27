@@ -7,6 +7,6 @@ ownPage: false
 
 Deep tissue massage is designed for severe tension. Your therapist works on both the muscles and the connective tissue below the surface.
 
-Many clients find that it eases tight areas, and it may help with range of motion and recovery. Tell your therapist where you are holding tension and about any injury.
+It may help with range of motion and recovery. Tell your therapist where you are holding tension and about any injury.
 
 Deep tissue massage is offered at both studios, and you can book it online.
