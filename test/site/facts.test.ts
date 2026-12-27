@@ -195,9 +195,10 @@ const barred: [what: string, pattern: RegExp][] = [
   ["a star rating", /[★⭐]|\b(\d(\.\d)?|one|two|three|four|five)[\s-]stars?\b|\brat(ed|ings?)\b/i],
   ["reviews", /\breviews?\b/i],
 ];
-// The one recognition on record is named by its event, which has the barred word in it.
+// Two confirmed facts carry barred wording: the recognition's event name and
+// the first-visit offer. Each is allowed only as the facts state it.
 const claimsIn = (text: string) => {
-  const rest = text.replaceAll(business.recognition.event, "");
+  const rest = text.replaceAll(business.recognition.event, "").replaceAll(business.firstVisitOffer, "");
   return barred.flatMap(([what, pattern]) => (pattern.test(rest) ? [what] : []));
 };
 

@@ -571,7 +571,10 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("has jump links after the action row, one for each place, in the order of the page", () => {
     const nav = doc.querySelector('main nav[aria-label="On this page"]')!;
-    expect(nav.previousElementSibling?.classList.contains("actions")).toBe(true);
+    // The first-visit offer sits between the two.
+    const offer = nav.previousElementSibling!;
+    expect(clean(offer)).toBe(business.firstVisitOffer);
+    expect(offer.previousElementSibling?.classList.contains("actions")).toBe(true);
     const links = [...nav.querySelectorAll("a.link")].map((a) => [clean(a), a.getAttribute("href")]);
     expect(links).toEqual([
       ["Hours", "#hours"],
