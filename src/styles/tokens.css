@@ -54,7 +54,6 @@
   --size-tap: 2.75rem;
   --size-button: 3rem;
   --size-table: 24rem; /* the widest a two-column table gets */
-  --size-logo: 17.5rem; /* the home page's logo, shown from the breakpoint up */
   --size-jump: 16rem; /* a column of jump links: the longest service name fits one line */
   --size-price: 6.75em; /* a session's length and price, "100 min $200", on one line; two fit side by side at 320px */
   --size-mark: 2.75rem; /* the logo beside the name in the header */

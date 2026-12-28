@@ -73,7 +73,6 @@ A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 6
 | `--size-tap` | 44px | The least height of a link that stands alone |
 | `--size-button` | 48px | Button height |
 | `--size-table` | 384px | The most a two-column table widens to |
-| `--size-logo` | 280px | The logo on the home page, shown from the breakpoint up. Change the image's `sizes` with it |
 | `--size-mark` | 44px | The logo beside the name in the header |
 | `--size-jump` | 16rem | The least width of a column of jump links, so the longest service name fits one line |
 | `--size-price` | 6.75em | A session's length and its price on one line, "100 min $200". Two stand side by side at 320px |
@@ -122,7 +121,7 @@ The `h1` names both towns. One `ServiceSection` for each service, in the order o
 - **Tables.** For two columns such as days and hours. Left-aligned, a `--color-rule` hairline under each row, header cells bold, no fill and no outer border. Each day is a `th` with `scope="row"`, and `aria-labelledby` points at the heading above the table. It fits a 320px window; anything that would need a sideways scroll is not a table here.
 - **Restriction.** Who a service is not for, as the facts word it, is part of the service's summary, word for word, and that wording appears once on the page, there. The body may tell the reader what to do about it, as the lymphatic drainage body does. No note of its own, warning colour, icon, box or bold.
 - **Closing line.** The last line of an inner page, class `closing`: one or more `.link`s to where a reader would go next, under a gold hairline.
-- **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through. It sits before the name in the header of every page, at `--size-mark`, inside the link home and with empty `alt` because the name beside it is the link's text. From the breakpoint up the home page also shows it large, with real `alt` text.
+- **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through. It sits before the name in the header of every page, at `--size-mark`, inside the link home and with empty `alt` because the name beside it is the link's text. It appears nowhere else on a page.
 - **Favicon.** `public/favicon.svg`: the W of the name in Young Serif, violet on the paper colour. It cannot read `tokens.css`, so it carries those two values in sRGB, and a test compares them. The share image, `public/share.jpg`, sets the whole name in the same face, from the outlines in `scripts/name.svg`.
 - **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never one studio's room standing in for the other's. They are listed in `src/photographs.ts`. The structured data names copies at addresses that do not change, `public/studio-<slug>.jpg` and `public/logo.jpg`: replace a copy with its original. Wantagh's and Farmingdale's second room are 620px copies: replace them when originals arrive. `SecondRoom` sets a studio's second photograph beside text. A second photograph on a page is no wider than half the column, beside the text it belongs to, and never wider than its own pixels.
 

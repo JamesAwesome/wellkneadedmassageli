@@ -492,7 +492,7 @@ describe("the home page", () => {
 
   it("lazy-loads only the second studio's photograph", () => {
     const loading = [...doc.querySelectorAll("main img")].map((img) => img.getAttribute("loading"));
-    expect(loading).toEqual(["eager", "eager", "lazy"]);
+    expect(loading).toEqual(["eager", "lazy"]);
   });
 
   it("carries the organisation's structured data, matching the facts", () => {

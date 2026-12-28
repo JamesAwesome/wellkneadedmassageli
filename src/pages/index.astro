@@ -1,6 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import logo from "../assets/logo-hands.jpg";
 import { business, path } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import CouplesByPhone from "../components/CouplesByPhone.astro";
@@ -30,14 +28,6 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
   jsonLd={organizationLd()}
 >
   <section class="hero">
-    <Image
-      class="logo"
-      src={logo}
-      alt="The Well Kneaded Massage LI logo: two hands pressed together, painted in violet with gold line work"
-      widths={[280, 560]}
-      sizes="280px"
-      loading="eager"
-    />
     <div>
       <p class="tagline">{tagline.slice(0, lastSpace)}<span>{tagline.slice(lastSpace)}</span></p>
       <h1>Massage therapy in Farmingdale and Wantagh</h1>
@@ -78,14 +68,6 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
     gap: var(--space-md);
   }
 
-  /* On a phone the logo is in the header instead. The file is a JPEG on white;
-   * the blend hides the white. */
-  .logo {
-    display: none;
-    width: var(--size-logo);
-    mix-blend-mode: multiply;
-  }
-
   .tagline {
     font-family: var(--font-display);
     font-size: var(--text-display);
@@ -121,18 +103,6 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
   }
 
   @media (min-width: 44rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-      align-items: center;
-      gap: var(--space-xl);
-    }
-
-    .logo {
-      display: block;
-      order: 1;
-      justify-self: center;
-    }
-
     h1 {
       font-size: var(--text-xl);
     }
