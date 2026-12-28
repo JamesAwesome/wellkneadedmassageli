@@ -56,3 +56,23 @@ Belongs on the cutover checklist, not done here: create the Cloudflare Web Analy
 - The owner's reading of the copy, her registered name, proof of the awards, what Table Talk Society is, and full-size originals of the two small photographs.
 - A manual AI-visibility baseline before the domain moves.
 - The About page is built, at `/about`. The footer of every page and the home page link to it. It is the fourth link in the header; below 400px the header's links share the row's width so that the four fit at 320px. The story of why the owner opened the practice came from the maintainer; the owner has yet to read it, with the rest of the copy.
+
+## Since the evaluation (2026-12-27, later)
+
+Done and deployed to the production workers.dev address:
+
+- An About page, with the founder's story and what a client can expect; About is in the header.
+- The logo sits in the header on every page and appears nowhere else.
+- The founder's recognition and the first-visit offer are stated from `src/business.ts`; the claims test allows only those two sentences as the facts word them.
+- List prices per service and studio (`PriceList`), from the owner's booking listings as read on 2026-12-27. Nothing checks them against the listings: a price change there needs a change in `src/business.ts`, including `pricesAsOf`.
+- Question-and-answer copy on the studio pages and on the two services with their own pages.
+- Merging to `main` deploys to production; there are no release tags.
+
+Open:
+
+- The cutover: `docs/superpowers/plans/2026-12-27-cutover-checklist.md`. It needs the owner's go-ahead.
+- Named therapists with credentials on the About page: needs each person's consent and details.
+- Web Analytics is set up as part of the cutover.
+- Off-site work (business profiles, booking listing text, directories, reviews) is tracked outside this repository by the maintainer.
+
+Start with the cutover checklist's "Before the day" list.
