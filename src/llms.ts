@@ -68,7 +68,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     `${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${business.phone.display}, takes calls${business.phone.acceptsText ? " and texts" : ""}.`,
     "",
-    business.firstVisitOffer,
+    `${business.firstVisitOffer} ${business.firstVisitBooking}`,
     "",
     "## About",
     "",

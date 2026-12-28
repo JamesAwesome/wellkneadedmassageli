@@ -666,6 +666,34 @@ describe.each(business.locations)("the $name page", (l) => {
     levels.slice(1).forEach((level, i) => expect(level - levels[i]).toBeLessThanOrEqual(1));
   });
 
+  // Typed out here on purpose, so that a slip in src/business.ts fails.
+  it("answers each question before booking, in the facts' words", () => {
+    const heading = doc.querySelector("main h2#before-you-book")!;
+    const questions = [...heading.parentElement!.querySelectorAll("h3")];
+    expect(questions.map((h) => [clean(h), clean(h.nextElementSibling)])).toEqual([
+      ["How do I book?", "We prefer online booking. You can also call or text (516) 749-8219."],
+      [
+        "Can I book my first visit online?",
+        `Yes. First-time clients can book online, like anyone else. You can also call or text us. ${business.firstVisitOffer}`,
+      ],
+      ["Is a 60-minute massage a full 60 minutes?", "Yes. A 60-minute massage is 60 minutes on the table."],
+      [
+        "Can I ask for the same therapist?",
+        "Yes. Once you find a therapist you like, you can ask for them each time you book.",
+      ],
+      ...(l.slug === "farmingdale"
+        ? [
+            [
+              "Are couples massages in the same room?",
+              "Yes. The two of you are side by side in one room, each with your own massage therapist, and each of you chooses your own massage. Couples massage is booked by phone or text.",
+            ],
+          ]
+        : []),
+      ["Can minors have a massage?", business.policies.minors],
+      ["Do you sell gift certificates?", business.policies.giftCertificates],
+    ]);
+  });
+
   it("answers the policy questions in the facts' words", () => {
     for (const answer of Object.values(business.policies)) expect(text("main")).toContain(answer);
   });
@@ -859,7 +887,43 @@ describe("the two service pages", () => {
       ["our massage services", "/services"],
       ["Swedish massage", "/services#swedish"],
       ["deep tissue massage", "/services#deep-tissue"],
+      [business.phone.display, `tel:${business.phone.e164}`], // how to book, after them
     ]);
+  });
+
+  /** Each question under "Before you book", with its answer. */
+  const answers = (file: string) => {
+    const heading = [...load(file).querySelectorAll("main h2")].find((h) => clean(h) === "Before you book")!;
+    return [...heading.parentElement!.querySelectorAll("h3")].map((h) => [clean(h), clean(h.nextElementSibling)]);
+  };
+
+  it("answer a couple's questions: one room, two choices, any two people, by phone", () => {
+    expect(answers("services/couples-massage.html")).toEqual([
+      ["Are we in the same room or separate rooms?", expect.stringMatching(/^The same room\. .*partition between them, which we open for a couples massage/)],
+      ["Can we choose different massages?", expect.stringMatching(/^Yes\. Each of you chooses your own massage/)],
+      ["Who is couples massage for?", "Any two people: partners, friends or family."],
+      ["How do we book?", "Book couples massage by phone or text at (516) 749-8219."],
+    ]);
+  });
+
+  it("answer questions about lymphatic drainage, and send its prices to the list on the page", () => {
+    const file = "services/lymphatic-drainage.html";
+    expect(answers(file)).toEqual([
+      [
+        "Can I book after surgery?",
+        "Not the standard service, which is not for people recovering from surgery. Please call us first instead of booking online.",
+      ],
+      ["What if I have a medical condition?", expect.stringContaining("ask us about contraindications")],
+      ["Which part of the body do you work on?", expect.stringMatching(/^Each session is for a targeted area of the body\./)],
+      [
+        "How long is a session, and what does it cost?",
+        "You choose the length. Each one is listed with its price under Lengths and prices.",
+      ],
+    ]);
+    const list = load(file).getElementById("lengths-and-prices")!;
+    expect(clean(list)).toBe("Lengths and prices");
+    expect(list.closest("section")!.querySelector("dl")).not.toBeNull();
+    expect(load(file).querySelector('main .prose a[href="#lengths-and-prices"]')).not.toBeNull();
   });
 
   it("say that couples share one room, here and wherever couples massage is mentioned", () => {

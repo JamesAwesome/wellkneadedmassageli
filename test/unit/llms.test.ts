@@ -89,6 +89,11 @@ describe("buildLlmsTxt", () => {
     expect(lines[4]).toBe("Online booking is preferred. The number, (516) 749-8219, takes calls and texts.");
   });
 
+  it("says once that a first visit can be booked online, after the first-visit offer", () => {
+    expect(lines[6]).toBe(`${business.firstVisitOffer} First-time clients can book online, like anyone else.`);
+    expect(text.split("First-time clients")).toHaveLength(2);
+  });
+
   it("lists all ten services, each with its summary", () => {
     expect(business.services).toHaveLength(10);
     for (const s of business.services) {
