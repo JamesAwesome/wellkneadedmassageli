@@ -308,9 +308,11 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     expect(links[0].getAttribute("aria-current")).toBe(file === "about.html" ? "page" : null);
   });
 
-  it("claims no rating, review, price or offer in its structured data", () => {
+  it("claims no rating, review or price range in its structured data, and no price unless it shows prices", () => {
     const keys = jsonLd(doc).flatMap(entriesOf).map(([key]) => key);
-    for (const key of ["aggregateRating", "review", "price", "priceRange", "offers"]) expect(keys).not.toContain(key);
+    for (const key of ["aggregateRating", "review", "priceRange"]) expect(keys).not.toContain(key);
+    const priced = doc.querySelector("main dl") !== null;
+    for (const key of ["price", "offers"]) expect(keys.includes(key), key).toBe(priced);
   });
 });
 

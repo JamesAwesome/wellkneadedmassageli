@@ -15,7 +15,7 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { areOffered, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, sentenceCase } from "../words";
+import { areOffered, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
@@ -90,7 +90,8 @@ const sections = [
 
   <section>
     <h2 id="services">Massage services in {name}</h2>
-    <ServiceSummaries services={services} />
+    <p>{priceNote}</p>
+    <ServiceSummaries services={services} studio={slug} />
     {offeredOnlyAt(slug) && <p>{offeredOnlyAt(slug)}</p>}
     {
       elsewhere.map(({ l, missing }) => (

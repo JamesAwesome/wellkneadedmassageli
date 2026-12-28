@@ -31,6 +31,10 @@ describe("joinServices", () => {
     expect(() => joinServices(facts, strays)).toThrow(/swedish.*sweedish.*hot-stones/s);
   });
 
+  it("refuses malformed prices, so that the build fails", () => {
+    expect(() => joinServices([{ ...facts[0], prices: { farmingdale: [[60, 0]] } }], [prose])).toThrow(/swedish.*farmingdale/);
+  });
+
   it("follows the order of the facts, not the files", () => {
     const two = [...facts, { id: "buccal", name: "Buccal Massage", studios: ["wantagh"], booking: "online" }] as const;
     const joined = joinServices(two, [{ ...prose, id: "buccal" }, prose]);

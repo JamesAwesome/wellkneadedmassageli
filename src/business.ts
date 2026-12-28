@@ -54,17 +54,53 @@ export interface Service {
   booking: "online" | "phone";
   restriction?: string; // who it is not for, in one sentence
   callFirst?: string; // who the restriction asks to call, in its own words
+  prices?: Prices; // absent where no price is confirmed, and then nothing is shown
 }
+
+/** A session's length in minutes and its list price in dollars. */
+export type Price = readonly [minutes: number, dollars: number];
+
+/** The prices at each studio that offers the service, the shortest session first. */
+export type Prices = Partial<Record<StudioSlug, readonly Price[]>>;
 
 export const DAYS: readonly Day[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 const both: readonly StudioSlug[] = ["farmingdale", "wantagh"];
 const farmingdaleOnly: readonly StudioSlug[] = ["farmingdale"];
 
+// Source for prices: the owner's two booking listings, read 2026-12-27; the maintainer approved showing them that
+// day. When they change, change pricesAsOf below too. Couples massage is on neither listing's menu, so it has none.
 const services: readonly Service[] = [
-  { id: "swedish", name: "Swedish Massage", studios: both, booking: "online" },
-  { id: "deep-tissue", name: "Deep Tissue Massage", studios: both, booking: "online" },
-  { id: "hot-stone", name: "Hot Stone Massage", studios: both, booking: "online" },
+  {
+    id: "swedish",
+    name: "Swedish Massage",
+    studios: both,
+    booking: "online",
+    prices: {
+      farmingdale: [[30, 80], [60, 140], [80, 170], [100, 200]],
+      wantagh: [[30, 80], [60, 140], [80, 170], [100, 200]],
+    },
+  },
+  {
+    id: "deep-tissue",
+    name: "Deep Tissue Massage",
+    studios: both,
+    booking: "online",
+    prices: {
+      farmingdale: [[30, 95], [60, 150], [80, 180], [100, 210]],
+      wantagh: [[60, 150], [80, 180], [100, 210]],
+    },
+  },
+  {
+    id: "hot-stone",
+    name: "Hot Stone Massage",
+    studios: both,
+    booking: "online",
+    prices: {
+      farmingdale: [[60, 150], [80, 180], [100, 205]],
+      wantagh: [[60, 145], [80, 175], [100, 205]],
+    },
+  },
   {
     id: "lymphatic-drainage",
     name: "Manual Lymphatic Drainage",
@@ -72,6 +108,10 @@ const services: readonly Service[] = [
     booking: "online",
     restriction: "The standard service is not for post-operative clients. Please call first.",
     callFirst: "post-operative clients",
+    prices: {
+      farmingdale: [[45, 110], [60, 140], [80, 170]],
+      wantagh: [[45, 110], [60, 140], [80, 170]],
+    },
   },
   {
     id: "prenatal",
@@ -79,11 +119,49 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     restriction: "Not available for high-risk pregnancies.",
+    prices: {
+      farmingdale: [[30, 80], [60, 140], [80, 170]],
+      wantagh: [[30, 80], [60, 140], [80, 170]],
+    },
   },
-  { id: "buccal", name: "Buccal Massage", studios: both, booking: "online" },
-  { id: "head-or-foot", name: "Therapeutic Head or Foot Massage", studios: both, booking: "online" },
-  { id: "pre-sports", name: "Pre-Sports Massage", studios: farmingdaleOnly, booking: "online" },
-  { id: "post-sports", name: "Post-Sports Massage", studios: farmingdaleOnly, booking: "online" },
+  {
+    id: "buccal",
+    name: "Buccal Massage",
+    studios: both,
+    booking: "online",
+    prices: {
+      farmingdale: [[70, 180]],
+      wantagh: [[70, 180]],
+    },
+  },
+  {
+    id: "head-or-foot",
+    name: "Therapeutic Head or Foot Massage",
+    studios: both,
+    booking: "online",
+    prices: {
+      farmingdale: [[30, 90]],
+      wantagh: [[30, 90]],
+    },
+  },
+  {
+    id: "pre-sports",
+    name: "Pre-Sports Massage",
+    studios: farmingdaleOnly,
+    booking: "online",
+    prices: {
+      farmingdale: [[45, 100]],
+    },
+  },
+  {
+    id: "post-sports",
+    name: "Post-Sports Massage",
+    studios: farmingdaleOnly,
+    booking: "online",
+    prices: {
+      farmingdale: [[45, 100]],
+    },
+  },
   { id: "couples-massage", name: "Couples Massage", studios: farmingdaleOnly, booking: "phone" },
 ];
 
@@ -167,6 +245,8 @@ export const business = {
   recognition: { event: "Long Island Beauty Awards", years: [2024, 2025], category: "Massage Therapist" },
   // Source: maintainer, 2026-12-27; also on both booking listings.
   firstVisitOffer: "New clients get 20% off their first appointment at either studio.",
+  // The month the prices were last read from the booking listings.
+  pricesAsOf: "December 2026",
   // Source: maintainer, 2026-12-27.
   ownership: "independent",
   // What a client gets. Source: maintainer, 2026-12-27.
@@ -192,6 +272,7 @@ export const business = {
   founder: { givenName: string; role: string };
   recognition: { event: string; years: number[]; category: string };
   firstVisitOffer: string;
+  pricesAsOf: string;
   ownership: "independent";
   practice: { tailored: string; requestTherapist: string; requestTherapistShort: string; timeOnTable: string };
   locations: readonly Location[];
@@ -218,6 +299,44 @@ export function fullHours(l: Location): Record<Day, DayHours> | undefined {
 
 export function servicesAt(slug: StudioSlug): readonly Service[] {
   return services.filter((s) => s.studios.includes(slug));
+}
+
+/** The studios that offer a service at the same lengths and prices, with those prices. */
+export interface PriceGroup {
+  studios: readonly StudioSlug[];
+  prices: readonly Price[];
+}
+
+/**
+ * A service's prices at these studios. One group where they all agree, one for
+ * each studio where any differs, and none where no price is confirmed.
+ */
+export function priceGroups({ prices }: Service, at: readonly StudioSlug[]): PriceGroup[] {
+  const each = at.flatMap((slug) => (prices?.[slug] ? [{ studios: [slug], prices: prices[slug] }] : []));
+  const same = new Set(each.map((group) => JSON.stringify(group.prices))).size === 1;
+  return same ? [{ studios: each.flatMap((group) => group.studios), prices: each[0].prices }] : each;
+}
+
+/**
+ * What is wrong with a service's prices, if it has any: every studio that offers
+ * it needs a list, no other may have one, and each list runs from the shortest
+ * session to the longest in whole minutes and dollars.
+ */
+export function priceProblems({ id, studios, prices }: Service): string[] {
+  if (!prices) return [];
+  const whole = (n: number) => Number.isInteger(n) && n > 0;
+  const priced = Object.keys(prices) as StudioSlug[];
+  return [
+    ...studios.filter((slug) => !prices[slug]?.length).map((slug) => `"${id}" has no prices for ${slug}`),
+    ...priced.filter((slug) => !studios.includes(slug)).map((slug) => `"${id}" has prices for ${slug}, which does not offer it`),
+    ...priced.flatMap((slug) => {
+      const list = prices[slug] ?? [];
+      const inOrder = list.every(([minutes], i) => i === 0 || minutes > list[i - 1][0]);
+      return inOrder && list.every((price) => price.length === 2 && price.every(whole))
+        ? []
+        : [`"${id}" has a malformed price list for ${slug}`];
+    }),
+  ];
 }
 
 /** What the other studio offers and this one does not. */

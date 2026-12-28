@@ -7,6 +7,8 @@ import {
   DAYS,
   fullHours,
   path,
+  priceGroups,
+  priceProblems,
   servicePath,
   servicesAt,
   servicesMissingAt,
@@ -14,8 +16,11 @@ import {
   studio,
   tableTalkSociety,
   type Location,
+  type Prices,
+  type Service,
 } from "../../src/business";
-import { dayName, hoursRows } from "../../src/words";
+import { dayName, hoursRows, priceLabels } from "../../src/words";
+import { differing, prices } from "../prices";
 import { schedules } from "../schedules";
 
 describe("canonicalUrl", () => {
@@ -202,6 +207,50 @@ describe("services and hours", () => {
     expect(path("farmingdale")).toBe("/farmingdale");
     expect(path("about")).toBe("/about");
     expect(path("table-talk-society")).toBe("/table-talk-society");
+  });
+});
+
+describe("prices", () => {
+  it.each(business.locations)("are the confirmed ones for every service at $name", ({ slug }) => {
+    const shown = servicesAt(slug).flatMap((s: Service) => {
+      const list = s.prices?.[slug];
+      return list ? [[s.id, list.map(priceLabels).map(({ length, price }) => [length, price])]] : [];
+    });
+    expect(Object.fromEntries(shown)).toEqual(prices[slug]);
+  });
+
+  it("are well formed for every service, and missing for couples massage alone", () => {
+    expect(business.services.flatMap(priceProblems)).toEqual([]);
+    expect(business.services.filter((s) => !s.prices).map((s) => s.id)).toEqual(["couples-massage"]);
+  });
+
+  const hotStone = business.services.find((s) => s.id === "hot-stone")!;
+  const good: Prices = { farmingdale: [[60, 1]], wantagh: [[60, 1]] };
+
+  it.each<[string, Prices, RegExp]>([
+    ["a studio with no list", { farmingdale: [[60, 1]] }, /no prices for wantagh/],
+    ["an empty list", { ...good, wantagh: [] }, /no prices for wantagh/],
+    ["a length given twice", { ...good, wantagh: [[60, 1], [60, 2]] }, /malformed.*wantagh/],
+    ["lengths out of order", { ...good, wantagh: [[80, 2], [60, 1]] }, /malformed.*wantagh/],
+    ["a price of nothing", { ...good, wantagh: [[60, 0]] }, /malformed.*wantagh/],
+    ["a price that is not a number", { ...good, wantagh: [[60, NaN]] }, /malformed.*wantagh/],
+    ["a length in part minutes", { ...good, wantagh: [[60.5, 1]] }, /malformed.*wantagh/],
+  ])("are refused with %s", (_, list, problem) => {
+    expect(priceProblems({ ...hotStone, prices: good })).toEqual([]);
+    expect(priceProblems({ ...hotStone, prices: list }).join()).toMatch(problem);
+  });
+
+  it("are refused for a studio that does not offer the service", () => {
+    expect(priceProblems({ ...hotStone, studios: ["farmingdale"], prices: good }).join()).toMatch(/wantagh.*not offer/);
+  });
+
+  it("come in one group where the studios agree, and one for each where they do not", () => {
+    for (const s of business.services.filter((s) => s.prices && s.studios.length > 1)) {
+      const expected = differing.includes(s.id) ? s.studios.map((slug) => [slug]) : [s.studios];
+      expect(priceGroups(s, s.studios).map((g) => g.studios), s.id).toEqual(expected);
+    }
+    expect(priceGroups(hotStone, ["wantagh"])).toEqual([{ studios: ["wantagh"], prices: hotStone.prices!.wantagh }]);
+    expect(priceGroups(business.services.find((s) => s.id === "couples-massage")!, ["farmingdale"])).toEqual([]);
   });
 });
 

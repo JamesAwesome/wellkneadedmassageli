@@ -9,6 +9,7 @@ import {
   type DayHours,
   type Location,
   type NearbyPlace,
+  type Price,
   type Service,
   type StudioSlug,
 } from "./business";
@@ -78,6 +79,14 @@ export function offeredOnlyAt(slug: StudioSlug): string | undefined {
 export function alsoInTown({ name, has, locality }: NearbyPlace): string {
   return `${name} and its ${has} are also in ${locality}.`;
 }
+
+/** A session's length and its price, "60 min" and "$140", as every page writes them. */
+export function priceLabels([minutes, dollars]: Price): { length: string; price: string } {
+  return { length: `${minutes} min`, price: `$${dollars}` };
+}
+
+/** Beside any prices: how recent they are, and that booking has the last word. */
+export const priceNote = `List prices as of ${business.pricesAsOf}. Current prices and availability are confirmed when you book.`;
 
 /** "Monday". */
 export function dayName(day: Day): string {

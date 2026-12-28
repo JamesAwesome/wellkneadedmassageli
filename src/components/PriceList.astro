@@ -1,0 +1,82 @@
+---
+// How long a service's sessions are and what each costs, in columns that line
+// up from one service to the next. At one studio, or at every studio that offers the service: one
+// list where they agree, and one under each studio's name where they do not.
+// Nothing at all where no price is confirmed.
+import { priceGroups, studio, type StudioSlug } from "../business";
+import type { ServiceEntry } from "../services";
+import { priceLabels } from "../words";
+
+interface Props {
+  entry: ServiceEntry;
+  /** Only this studio's prices, on its own page. */
+  at?: StudioSlug;
+}
+
+const { entry, at } = Astro.props;
+const groups = priceGroups(entry, at ? [at] : entry.studios);
+---
+
+{
+  groups.length > 0 && (
+    <div class="prices">
+      {groups.map(({ studios, prices }) => (
+        <div>
+          {groups.length > 1 && <p>{studio(studios[0]).name}</p>}
+          <dl>
+            {prices.map(priceLabels).map(({ length, price }) => (
+              <div>
+                <dt>{length}</dt>{" "}
+                <dd>{price}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  /* Hallmark · component: price list · design-system: design.md · not interactive, so no states
+   * pre-emit critique: P4 H4 E4 S4 R5 V4 */
+  .prices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Text after the list keeps the distance paragraphs do. */
+  .prices + :global(p) {
+    margin-top: var(--space-sm);
+  }
+
+  p {
+    margin: 0;
+    font-weight: var(--weight-bold);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--size-price));
+    column-gap: var(--space-lg);
+    margin: 0;
+  }
+
+  /* A length never parts from its price. */
+  dl div {
+    white-space: nowrap;
+  }
+
+  dt,
+  dd {
+    display: inline;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--color-muted);
+  }
+</style>

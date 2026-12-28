@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { business } from "../../src/business";
 import { buildLlmsTxt } from "../../src/llms";
 import { joinServices } from "../../src/services";
+import { note } from "../prices";
 
 const prose = business.services.map(({ id }) => ({
   id,
@@ -103,6 +104,31 @@ describe("buildLlmsTxt", () => {
   it("says where a service is offered and how it is booked", () => {
     expect(entry("Swedish Massage")).toContain("Offered in Farmingdale and Wantagh; book online.");
     expect(entry("Couples Massage")).toContain("Offered in Farmingdale; book by phone or text, (516) 749-8219.");
+  });
+
+  it("gives a service's lengths and prices once where the studios agree", () => {
+    expect(entry("Swedish Massage")).toContain(
+      ". Prices in Farmingdale and Wantagh: 30 min $80, 60 min $140, 80 min $170, 100 min $200. Offered in ",
+    );
+    expect(entry("Pre-Sports Massage")).toContain(". Prices in Farmingdale: 45 min $100. Offered in ");
+  });
+
+  it("gives them for each studio where they differ", () => {
+    expect(entry("Hot Stone Massage")).toContain(
+      ". Prices in Farmingdale: 60 min $150, 80 min $180, 100 min $205. Prices in Wantagh: 60 min $145, 80 min $175, 100 min $205. Offered in ",
+    );
+    expect(entry("Deep Tissue Massage")).toContain(
+      ". Prices in Farmingdale: 30 min $95, 60 min $150, 80 min $180, 100 min $210. Prices in Wantagh: 60 min $150, 80 min $180, 100 min $210. Offered in ",
+    );
+  });
+
+  it("gives no price for couples massage, and does not mention one", () => {
+    expect(entry("Couples Massage")).not.toMatch(/\$|price/i);
+  });
+
+  it("says once, above the services, how recent the prices are", () => {
+    expect(lines[lines.indexOf("## Services") + 2]).toBe(note);
+    expect(text.split(note)).toHaveLength(2);
   });
 
   it("leaves a service's restriction to its summary, which carries it", () => {

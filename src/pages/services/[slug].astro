@@ -1,5 +1,6 @@
 ---
-import { path, studio } from "../../business";
+import { business, path, studio } from "../../business";
+import PriceList from "../../components/PriceList.astro";
 import SecondRoom from "../../components/SecondRoom.astro";
 import ServiceActions from "../../components/ServiceActions.astro";
 import ServiceBody from "../../components/ServiceBody.astro";
@@ -8,7 +9,7 @@ import StudioDetails from "../../components/StudioDetails.astro";
 import Base from "../../layouts/Base.astro";
 import { getServices, type ServiceEntry } from "../../services";
 import { serviceLd } from "../../structured-data";
-import { sentenceCase, townsOf } from "../../words";
+import { priceNote, sentenceCase, townsOf } from "../../words";
 
 interface Props {
   entry: ServiceEntry;
@@ -30,6 +31,18 @@ const showRoom = entry.id === "couples-massage";
   <p>{entry.prose.summary}</p>
   <ServiceStudios entry={entry} />
   <ServiceActions entry={entry} callVariant="solid" />
+
+  {
+    entry.prices && (
+      <section>
+        <h2>Lengths and prices</h2>
+        <PriceList entry={entry} />
+        <p>
+          {priceNote} {business.firstVisitOffer}
+        </p>
+      </section>
+    )
+  }
 
   {
     showRoom ? (
