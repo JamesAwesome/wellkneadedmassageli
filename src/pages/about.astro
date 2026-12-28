@@ -60,8 +60,8 @@ const farmingdale = studio("farmingdale");
     <div>
       <h2>Recognition</h2>
       <p>
-        {founder.givenName} was a winner at the {recognition.event} in {recognition.years.join(" and ")}, most recently in
-        the {recognition.category} category.
+        {founder.givenName} was a winner at the <a href={recognition.url}>{recognition.event}</a> in{" "}
+        {recognition.years.join(" and ")}, most recently in the {recognition.category} category.
       </p>
     </div>
     <Picture
