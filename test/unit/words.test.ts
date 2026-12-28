@@ -77,7 +77,7 @@ describe("massageTypes", () => {
 describe("offeredOnlyAt", () => {
   it("names what one studio offers and the other does not", () => {
     expect(offeredOnlyAt("farmingdale")).toBe(
-      "Pre-Sports Massage, Post-Sports Massage and Couples Massage are offered in Farmingdale only.",
+      "Pre-Sports Massage, Sports Massage and Couples Massage are offered in Farmingdale only.",
     );
     expect(offeredOnlyAt("wantagh")).toBeUndefined();
   });

@@ -413,7 +413,7 @@ describe("published addresses", () => {
     "/services#buccal",
     "/services#head-or-foot",
     "/services#pre-sports",
-    "/services#post-sports",
+    "/services#sports",
     "/services#couples-massage",
   ])("%s still leads somewhere", (address) => {
     const [path, anchor] = address.split("#");

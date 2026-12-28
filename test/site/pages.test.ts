@@ -158,7 +158,7 @@ describe("Bethpage State Park", () => {
     }
   });
 
-  it.each(["pre-sports", "post-sports"])("is named in one sentence of %s, with no tie, distance or outcome", (id) => {
+  it.each(["pre-sports", "sports"])("is named in one sentence of %s, with no tie, distance or outcome", (id) => {
     const text = readFileSync(join(import.meta.dirname, `../../src/content/services/${id}.md`), "utf8");
     const sentences = text.split(/(?<=\.)\s+/).filter((s) => /bethpage/i.test(s));
     expect(sentences).toHaveLength(1);
@@ -605,7 +605,7 @@ describe.each(business.locations)("the $name page", (l) => {
   });
 
   it("says which services only one studio offers, and sends Wantagh's readers to it for them", () => {
-    const only = "Pre-Sports Massage, Post-Sports Massage and Couples Massage are offered";
+    const only = "Pre-Sports Massage, Sports Massage and Couples Massage are offered";
     const sentences = [...doc.querySelectorAll("main p")].filter((p) => clean(p).startsWith(only));
     expect(sentences.map(clean)).toEqual([
       l.slug === "farmingdale" ? `${only} in Farmingdale only.` : `${only} at our Farmingdale studio.`,
