@@ -6,7 +6,7 @@ import ServiceSection from "../components/ServiceSection.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
 import { servicesListLd } from "../structured-data";
-import { count, list, massageTypes, townsOf } from "../words";
+import { count, list, massageTypes, priceNote, townsOf } from "../words";
 
 // The services the description names, all offered at every studio. With the
 // towns and the phone, more would pass 160 characters.
@@ -19,7 +19,7 @@ const headline: readonly ServiceId[] = [
   "buccal",
 ];
 
-const { locations, name, phone, practitioners } = business;
+const { firstVisitOffer, locations, name, phone, practitioners } = business;
 const where = townsOf(locations.map((l) => l.slug));
 const services = await getServices();
 const towns = list(locations.map((l) => l.name));
@@ -38,6 +38,8 @@ const towns = list(locations.map((l) => l.name));
   <div class="actions">
     {locations.map((l) => <BookingAction studio={l.slug} />)}
   </div>
+
+  <p>{priceNote} {firstVisitOffer}</p>
 
   <nav aria-label="On this page">
     <ul class="jump columns" role="list">

@@ -146,13 +146,27 @@ describe("studioLd", () => {
     expect(studioLd("wantagh", [])).toMatchObject({ image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" });
   });
 
-  it("lists the studio's services, each as its own entry says, and no price", () => {
+  it("lists the studio's services, each as its own entry says, but for the prices", () => {
     const { hasOfferCatalog } = studioLd("wantagh", at("wantagh")) as any;
     expect(hasOfferCatalog["@type"]).toBe("OfferCatalog");
     expect(hasOfferCatalog.name).toBe("Massage services in Wantagh");
     const services = (servicesListLd(at("wantagh")) as any).itemListElement.map((e: any) => e.item);
     expect(services).toHaveLength(7);
-    expect(hasOfferCatalog.itemListElement).toEqual(services.map((s: any) => ({ "@type": "Offer", itemOffered: s })));
+    const withoutOffers = ({ offers, ...rest }: any) => (expect(offers).not.toEqual([]), rest);
+    expect(hasOfferCatalog.itemListElement.map((o: any) => ({ ...o, itemOffered: withoutOffers(o.itemOffered) }))).toEqual(
+      services.map((s: any) => ({ "@type": "Offer", itemOffered: withoutOffers(s) })),
+    );
+  });
+
+  it("gives this studio's prices for a service, and not the other's", () => {
+    const { hasOfferCatalog } = studioLd("wantagh", at("wantagh")) as any;
+    const hotStone = hasOfferCatalog.itemListElement.find((o: any) => o.itemOffered.name === "Hot Stone Massage");
+    const offeredBy = [{ "@id": "https://wellkneadedmassageli.com/wantagh#studio" }];
+    expect(hotStone.itemOffered.offers).toEqual([
+      { "@type": "Offer", name: "60 min", price: 145, priceCurrency: "USD", offeredBy },
+      { "@type": "Offer", name: "80 min", price: 175, priceCurrency: "USD", offeredBy },
+      { "@type": "Offer", name: "100 min", price: 205, priceCurrency: "USD", offeredBy },
+    ]);
   });
 
   it("leaves hours out when they are by appointment", () => {
@@ -244,7 +258,34 @@ describe("servicesListLd", () => {
   });
 });
 
-it("never emits a URL ending in .html, a rating or a price", () => {
+describe("a service's offers", () => {
+  const offersOf = (id: ServiceId) => (serviceLd(joinedFixture(id)) as any).offers;
+
+  it("name both studios where the price is the same", () => {
+    expect(offersOf("buccal")).toEqual([
+      {
+        "@type": "Offer",
+        name: "70 min",
+        price: 180,
+        priceCurrency: "USD",
+        offeredBy: [{ "@id": studioId("farmingdale") }, { "@id": studioId("wantagh") }],
+      },
+    ]);
+  });
+
+  it("are given for each studio where they differ", () => {
+    expect(offersOf("hot-stone").map((o: any) => [o.offeredBy.map((s: any) => s["@id"]), o.price])).toEqual([
+      ...[150, 180, 205].map((price) => [[studioId("farmingdale")], price]),
+      ...[145, 175, 205].map((price) => [[studioId("wantagh")], price]),
+    ]);
+  });
+
+  it("are left out where no price is confirmed", () => {
+    expect(serviceLd(joinedFixture("couples-massage"))).not.toHaveProperty("offers");
+  });
+});
+
+it("never emits a URL ending in .html, a rating or a price range", () => {
   const all = JSON.stringify([organizationLd(), studioLd("wantagh", at("wantagh")), servicesListLd([joinedFixture("swedish")])]);
-  expect(all).not.toMatch(/\.html|aggregateRating|review|price/i);
+  expect(all).not.toMatch(/\.html|aggregateRating|review|priceRange/i);
 });

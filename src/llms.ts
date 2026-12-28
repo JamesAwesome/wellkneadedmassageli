@@ -1,10 +1,22 @@
 // /llms.txt, the plain-text summary of the business for AI assistants, in the
 // format of llmstxt.org. Generated from the facts, never typed by hand.
-import { addressLine, business, canonicalUrl, path, studio, tableTalkSociety, type Location } from "./business";
+import {
+  addressLine,
+  business,
+  canonicalUrl,
+  path,
+  priceGroups,
+  studio,
+  tableTalkSociety,
+  type Location,
+  type StudioSlug,
+} from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { aboutHeading, alsoInTown, byPhone, count, hoursSummary, list, sentenceCase } from "./words";
+import { aboutHeading, alsoInTown, byPhone, count, hoursSummary, list, priceLabels, priceNote, sentenceCase } from "./words";
 
 const link = (name: string, url: string) => `- [${name}](${url})`;
+
+const townNames = (slugs: readonly StudioSlug[]) => list(slugs.map((slug) => studio(slug).locality));
 
 function studioLine(l: Location): string {
   const address = `${addressLine(l)} (inside ${l.inside})`;
@@ -33,10 +45,19 @@ function howToBook({ booking, callFirst }: ServiceEntry): string {
   return `book the standard service online. ${sentenceCase(callFirst)} should call ${display} first.`;
 }
 
+/** "Prices in Wantagh: 60 min $145, 80 min $175. ", once for each studio where they differ. Empty where there are none. */
+function pricesOf(entry: ServiceEntry): string {
+  return priceGroups(entry, entry.studios)
+    .map(({ studios, prices }) => {
+      const each = prices.map(priceLabels).map(({ length, price }) => `${length} ${price}`);
+      return `Prices in ${townNames(studios)}: ${each.join(", ")}. `;
+    })
+    .join("");
+}
+
 function serviceLine(entry: ServiceEntry): string {
-  const towns = list(entry.studios.map((slug) => studio(slug).locality));
   // The summary carries the service's restriction, word for word; a test holds it to that.
-  return `${link(entry.name, serviceUrl(entry))}: ${entry.prose.summary} Offered in ${towns}; ${howToBook(entry)}`;
+  return `${link(entry.name, serviceUrl(entry))}: ${entry.prose.summary} ${pricesOf(entry)}Offered in ${townNames(entry.studios)}; ${howToBook(entry)}`;
 }
 
 export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
@@ -63,6 +84,8 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     ...business.locations.map(studioLine),
     "",
     "## Services",
+    "",
+    priceNote,
     "",
     ...entries.map(serviceLine),
     "",

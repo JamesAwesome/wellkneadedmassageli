@@ -1,6 +1,7 @@
 ---
 // One service on the services page. The summary carries its restriction, if any.
 import type { ServiceEntry } from "../services";
+import PriceList from "./PriceList.astro";
 import ServiceActions from "./ServiceActions.astro";
 import ServiceBody from "./ServiceBody.astro";
 import ServiceStudios from "./ServiceStudios.astro";
@@ -19,6 +20,7 @@ const { entry, full } = Astro.props;
   <div>
     <p>{entry.prose.summary}</p>
     <ServiceStudios entry={entry} />
+    <PriceList entry={entry} />
     {
       full ? (
         <ServiceBody id={entry.id} />

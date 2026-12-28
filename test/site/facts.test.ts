@@ -4,7 +4,17 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { addressLine, business, servicePath, servicesAt, studio, type Location } from "../../src/business";
+import {
+  addressLine,
+  business,
+  servicePath,
+  servicesAt,
+  studio,
+  type Location,
+  type Service,
+  type StudioSlug,
+} from "../../src/business";
+import { differing, note, prices, type Row } from "../prices";
 import { hoursLines, schedules } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -102,6 +112,60 @@ describe("llms.txt", () => {
   });
 });
 
+/** A service's typed-out prices at these studios, in the groups a page shows them in. */
+const pricesOf = (s: Service, at: readonly StudioSlug[]): { studios: readonly StudioSlug[]; rows: Row[] }[] => {
+  const each = at.flatMap((slug) => (prices[slug][s.id] ? [{ studios: [slug], rows: prices[slug][s.id]! }] : []));
+  return each.length > 1 && !differing.includes(s.id) ? [{ studios: at, rows: each[0].rows }] : each;
+};
+
+/** The prices an element shows: for each list, the studio named above it, if any, and its lengths and prices. */
+const shownIn = (e: Element) =>
+  [...e.querySelectorAll("dl")].map((dl) => ({
+    label: clean(dl.previousElementSibling),
+    rows: [...dl.children].map((row) => [...row.children].map(clean)),
+  }));
+
+const pricedFiles = ["farmingdale.html", "services.html", "services/lymphatic-drainage.html", "wantagh.html"];
+
+describe("prices", () => {
+  /** What a page showing both studios has: a label only where they differ. */
+  const everywhere = (s: Service) =>
+    pricesOf(s, s.studios).map(({ studios, rows }, _, { length }) => ({
+      label: length > 1 ? studio(studios[0]).name : "",
+      rows,
+    }));
+
+  it.each(locations)("on $name's page are that studio's, beside each service it offers", ({ slug }) => {
+    const items = [...load(`${slug}.html`).getElementById("services")!.closest("section")!.querySelectorAll("li")];
+    expect(items.map((li) => [clean(li.querySelector("a")), shownIn(li).map(({ rows }) => rows)])).toEqual(
+      servicesAt(slug).map((s) => [s.name, prices[slug][s.id] ? [prices[slug][s.id]] : []]),
+    );
+  });
+
+  it.each(services)("of $id on the services page are the facts', under each studio's name where they differ", (s) => {
+    expect(shownIn(load("services.html").getElementById(s.id)!.closest("section")!)).toEqual(everywhere(s));
+  });
+
+  it.each(services.filter((s) => htmlFiles.includes(`services/${s.id}.html`)))("of $id on its own page are the facts'", (s) => {
+    const lists = shownIn(load(`services/${s.id}.html`).querySelector("main")!);
+    expect(lists.map(({ rows }) => rows)).toEqual(everywhere(s).map(({ rows }) => rows));
+  });
+
+  it("are on these pages alone, each of which says once how recent they are", () => {
+    expect(htmlFiles.filter((f) => load(f).querySelector("dl")).sort()).toEqual(pricedFiles);
+    for (const file of htmlFiles) {
+      expect(clean(load(file).body).split(note), file).toHaveLength(pricedFiles.includes(file) ? 2 : 1);
+    }
+  });
+
+  it("come after the first booking button", () => {
+    for (const file of pricedFiles) {
+      const all = [...load(file).querySelectorAll("main a.button, main dl")];
+      expect(all[0].tagName, file).toBe("A");
+    }
+  });
+});
+
 type Node = Record<string, unknown>;
 
 describe.each(htmlFiles)("structured data in %s", (file) => {
@@ -166,8 +230,25 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
     if (own) expect(ofType("Service").map((n) => n.name)).toEqual(servicesAt(own.slug).map((s) => s.name));
   });
 
-  it("offers a service and says nothing else of the offer", () => {
-    for (const node of ofType("Offer")) expect(Object.keys(node).sort()).toEqual(["@type", "itemOffered"]);
+  it("offers a service, or a session at a price, and says nothing else of the offer", () => {
+    for (const node of ofType("Offer")) {
+      const keys = "itemOffered" in node ? ["@type", "itemOffered"] : ["@type", "name", "offeredBy", "price", "priceCurrency"];
+      expect(Object.keys(node).sort()).toEqual(keys);
+    }
+  });
+
+  it("prices each service as the page shows it, in dollars, at the studios that charge it", () => {
+    const own = locations.find((l) => file === `${l.slug}.html`);
+    for (const node of ofType("Service")) {
+      const s = services.find((x) => x.name === node.name)!;
+      const offers = (node.offers ?? []) as Node[];
+      for (const offer of offers) expect(offer.priceCurrency).toBe("USD");
+      const given = offers.map((o) => [(o.offeredBy as Node[]).map((by) => by["@id"]), o.name, `$${o.price}`]);
+      const expected = pricesOf(s, own ? [own.slug] : s.studios).flatMap(({ studios, rows }) =>
+        rows.map((row) => [studios.map((slug) => idOf(studio(slug))), ...row]),
+      );
+      expect(given, s.id).toEqual(expected);
+    }
   });
 
   it("says nothing that the page does not", () => {
@@ -184,7 +265,8 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
 });
 
 // Claims the owner has not confirmed, or that New York's advertising rules bar:
-// prices, offers, awards, superlatives, ratings and reviews.
+// offers, awards, superlatives, ratings and reviews. A price is confirmed only
+// for its length, service and studio, so it is barred everywhere else.
 const barred: [what: string, pattern: RegExp][] = [
   ["a currency amount", /[$€£]\s*\d|\b\d+(\.\d+)?\s*(dollars?|bucks|usd)\b/i],
   ["a percentage", /\d\s*(%|percent\b)|\bhalf[\s-](off|price)\b/i],
@@ -196,10 +278,23 @@ const barred: [what: string, pattern: RegExp][] = [
   ["reviews", /\breviews?\b/i],
 ];
 // Two confirmed facts carry barred wording: the recognition's event name and
-// the first-visit offer. Each is allowed only as the facts state it.
-const claimsIn = (text: string) => {
-  const rest = text.replaceAll(business.recognition.event, "").replaceAll(business.firstVisitOffer, "");
+// the first-visit offer. Each is allowed only as the facts state it. A price is
+// allowed only straight after its length, whole, and where the caller expects it.
+const claimsIn = (text: string, allowed: readonly Row[] = []) => {
+  let rest = text.replaceAll(business.recognition.event, "").replaceAll(business.firstVisitOffer, "");
+  for (const [length, price] of allowed) {
+    rest = rest.replace(new RegExp(`(?<![\\d.,])${length} \\${price}(?![.,]?\\d)`, "g"), "");
+  }
   return barred.flatMap(([what, pattern]) => (pattern.test(rest) ? [what] : []));
+};
+
+/** The prices a page may state: its studio's, its service's, or on the services page all of them. */
+const allowedIn = (file: string): Row[] => {
+  const at = locations.filter((l) => file === `${l.slug}.html`);
+  if (at.length > 0) return at.flatMap((l) => Object.values(prices[l.slug]).flat());
+  return services
+    .filter((s) => file === "services.html" || file === `services/${s.id}.html`)
+    .flatMap((s) => pricesOf(s, s.studios).flatMap(({ rows }) => rows));
 };
 
 describe("claims", () => {
@@ -218,6 +313,25 @@ describe("claims", () => {
     ["7 reviews", "reviews"],
   ])("would catch %j", (text, what) => {
     expect(claimsIn(text)).toContain(what);
+  });
+
+  it.each([
+    ["60 min $999", "a price that is not in the facts"],
+    ["60 min $1400", "a longer number that starts with a price"],
+    ["60 min $140.50", "a price with cents"],
+    ["160 min $140", "a longer number that ends with a length"],
+    ["Sessions from $140", "a price with no length"],
+    ["30 min $140", "another length's price"],
+    ["30 min $95", "the other studio's price"],
+    ["60 min $140, was $180", "a second amount beside a price"],
+  ])("would catch %j on Wantagh's page: %s", (text) => {
+    expect(claimsIn(text, allowedIn("wantagh.html"))).toContain("a currency amount");
+  });
+
+  it("allows a price only on the pages it is confirmed for", () => {
+    expect(claimsIn("30 min $95", allowedIn("farmingdale.html"))).toEqual([]);
+    expect(claimsIn("60 min $140, 80 min $170.", allowedIn("wantagh.html"))).toEqual([]);
+    expect(htmlFiles.filter((f) => allowedIn(f).length > 0).sort()).toEqual(pricedFiles);
   });
 
   it.each([
@@ -240,13 +354,15 @@ describe("claims", () => {
       [...doc.querySelectorAll(`[${name}]`)].map((e) => e.getAttribute(name)!),
     );
     const data = jsonLd(doc).flatMap(entriesOf).map(([, v]) => v);
-    for (const text of [spaced(doc.body), clean(doc.querySelector("title")), ...attributes, ...data.map(String)]) {
+    expect(claimsIn(spaced(doc.body), allowedIn(file))).toEqual([]);
+    for (const text of [clean(doc.querySelector("title")), ...attributes, ...data.map(String)]) {
       expect(claimsIn(text), text).toEqual([]);
     }
   });
 
   it("llms.txt makes none that is barred", () => {
-    expect(claimsIn(readFileSync(join(dist, "llms.txt"), "utf8"))).toEqual([]);
+    const everyPrice = Object.values(prices).flatMap((at) => Object.values(at).flat());
+    expect(claimsIn(readFileSync(join(dist, "llms.txt"), "utf8"), everyPrice)).toEqual([]);
   });
 });
 

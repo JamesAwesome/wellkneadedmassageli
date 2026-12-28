@@ -1,9 +1,19 @@
 // schema.org JSON-LD, generated from the facts. Pages never type it by hand, and
 // everything in it is also in the page's text. The one exception is
 // addressCountry: the written address leaves the country out.
-import { business, canonicalUrl, DAYS, fullHours, path, studio, type Location, type StudioSlug } from "./business";
+import {
+  business,
+  canonicalUrl,
+  DAYS,
+  fullHours,
+  path,
+  priceGroups,
+  studio,
+  type Location,
+  type StudioSlug,
+} from "./business";
 import { serviceUrl, type ServiceEntry } from "./services";
-import { aboutHeading, dayName, townsOf } from "./words";
+import { aboutHeading, dayName, priceLabels, townsOf } from "./words";
 
 const context = "https://schema.org";
 
@@ -100,17 +110,32 @@ export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): o
     parentOrganization: { "@id": ORG_ID },
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
     ...(openingHours && { openingHoursSpecification: openingHours }),
-    // schema.org lists what a business offers as Offers. These say what the
-    // service is and nothing of its price.
+    // schema.org lists what a business offers as Offers. Each of these says what
+    // the service is; the service itself carries this studio's prices.
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `Massage services in ${l.name}`,
-      itemListElement: services.map((entry) => ({ "@type": "Offer", itemOffered: service(entry) })),
+      itemListElement: services.map((entry) => ({ "@type": "Offer", itemOffered: service(entry, [slug]) })),
     },
   };
 }
 
-function service(entry: ServiceEntry): object {
+/** An Offer for each length and price at these studios, as the page groups them. */
+function priceOffers(entry: ServiceEntry, at: readonly StudioSlug[]): object[] {
+  return priceGroups(entry, at).flatMap(({ studios, prices }) =>
+    prices.map((price) => ({
+      "@type": "Offer",
+      name: priceLabels(price).length,
+      price: price[1],
+      priceCurrency: "USD",
+      offeredBy: studios.map((slug) => ({ "@id": studioId(slug) })),
+    })),
+  );
+}
+
+/** A service, with its prices at the studios whose prices the page shows. */
+function service(entry: ServiceEntry, pricedAt: readonly StudioSlug[] = entry.studios): object {
+  const offers = priceOffers(entry, pricedAt);
   return {
     "@type": "Service",
     name: entry.name,
@@ -118,6 +143,7 @@ function service(entry: ServiceEntry): object {
     description: entry.prose.summary,
     areaServed: entry.studios.map((slug) => townsOf([slug])),
     provider: entry.studios.map((slug) => ({ "@id": studioId(slug) })),
+    ...(offers.length > 0 && { offers }),
   };
 }
 

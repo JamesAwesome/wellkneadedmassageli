@@ -1,21 +1,30 @@
 ---
 // Each service's name, linked to its description, beside its one-sentence
-// summary. For a studio's own page; the home page keeps the short ServiceList.
+// summary and this studio's prices. For a studio's own page; the home page keeps
+// the short ServiceList.
+import type { StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
+import PriceList from "./PriceList.astro";
 
 interface Props {
   services: readonly ServiceEntry[];
+  studio: StudioSlug;
 }
+
+const { services, studio } = Astro.props;
 ---
 
 <ul role="list">
   {
-    Astro.props.services.map((s) => (
+    services.map((s) => (
       <li>
         <a class="link" href={s.path}>
           {s.name}
         </a>
-        <p>{s.prose.summary}</p>
+        <div>
+          <p>{s.prose.summary}</p>
+          <PriceList entry={s} at={studio} />
+        </div>
       </li>
     ))
   }

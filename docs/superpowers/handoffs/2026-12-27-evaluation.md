@@ -44,6 +44,13 @@ The outside review showed that a wrong hour, phone link, address or booking link
 
 Belongs on the cutover checklist, not done here: create the Cloudflare Web Analytics site for the real hostname and add its script (plan Task 11), with the maintainer's approval; lift `noindex` on the real domain only; redirect `http`, `www` and trailing-slash forms to the canonical addresses; list every address of the old site that search engines know and redirect any that change; run the built pages through a rich-results validator; check in Safari, Firefox and on real phones.
 
+## Since then: prices
+
+- The maintainer decided that the site shows full prices for each service. They are in `src/business.ts`, per studio, and on the services page, the lymphatic drainage page, both studio pages and `/llms.txt`, with matching `offers` in the structured data.
+- Couples massage has no listed price, so it shows none.
+- When a price changes on the booking listings, change it in the facts register, `src/business.ts` and `test/prices.ts`, and bring `pricesAsOf` up to date. Nothing checks the site against the listings.
+- The claims test now allows an amount only straight after its session length, and only on a page whose studio or service has that price.
+
 ## Open
 
 - The owner's reading of the copy, her registered name, proof of the awards, what Table Talk Society is, and full-size originals of the two small photographs.

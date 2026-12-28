@@ -1,4 +1,4 @@
-import { business, canonicalUrl, servicePath, type Service } from "./business";
+import { business, canonicalUrl, priceProblems, servicePath, type Service } from "./business";
 
 // Each service's facts live in src/business.ts and its writing in
 // src/content/services/<id>.md. This joins the two, and refuses a mismatch.
@@ -27,7 +27,7 @@ function repeated(ids: readonly string[]): string[] {
   return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
 }
 
-/** Pure. Throws an Error naming every id that has facts and no prose, prose and no facts, or appears twice. */
+/** Pure. Throws an Error naming every id that has facts and no prose, prose and no facts, appears twice, or has malformed prices. */
 export function joinServices(facts: readonly Service[], prose: readonly ServiceProse[]): ServiceEntry[] {
   const factIds: string[] = facts.map((s) => s.id);
   const proseById = new Map(prose.map((p) => [p.id, p]));
@@ -40,6 +40,8 @@ export function joinServices(facts: readonly Service[], prose: readonly ServiceP
   if (problems.length > 0) {
     throw new Error(`src/business.ts and src/content/services/ do not match: ${problems.join("; ")}`);
   }
+  const badPrices = facts.flatMap(priceProblems);
+  if (badPrices.length > 0) throw new Error(`src/business.ts: ${badPrices.join("; ")}`);
   return facts.map((service) => {
     const found = proseById.get(service.id)!;
     return { ...service, prose: found, path: servicePath(service, found.ownPage) };
