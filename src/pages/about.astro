@@ -6,7 +6,7 @@ import { Picture } from "astro:assets";
 import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import Base from "../layouts/Base.astro";
-import { teamPhotograph } from "../photographs";
+import { certificate, teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
 import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
@@ -44,10 +44,6 @@ const farmingdale = studio("farmingdale");
         That idea still shapes the practice. Massage is our whole focus, with <a href={path("services")}>a full range of styles</a> to
         choose from, and the time you book is yours.
       </p>
-      <p>
-        {founder.givenName} was a winner at the {recognition.event} in {recognition.years.join(" and ")}, most recently in
-        the {recognition.category} category.
-      </p>
     </div>
     <Picture
       src={teamPhotograph.image}
@@ -57,6 +53,26 @@ const farmingdale = studio("farmingdale");
       widths={[320, 480, 768, 1120]}
       sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
       loading="eager"
+    />
+  </section>
+
+  <section class="recognition">
+    <div>
+      <h2>Recognition</h2>
+      <p>
+        {founder.givenName} was a winner at the {recognition.event} in {recognition.years.join(" and ")}, most recently in
+        the {recognition.category} category.
+      </p>
+    </div>
+    <Picture
+      class="certificate"
+      src={certificate.image}
+      alt={certificate.imageAlt}
+      formats={["avif", "webp"]}
+      fallbackFormat="jpg"
+      widths={[320, 480, 768, 1120]}
+      sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
+      loading="lazy"
     />
   </section>
 
@@ -129,10 +145,16 @@ const farmingdale = studio("farmingdale");
   }
 
   .story,
+  .recognition,
   .studios {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg) var(--space-2xl);
+  }
+
+  /* The certificate is a white sheet: a hairline marks its edge on the paper. */
+  .certificate {
+    border: var(--rule-hair) solid var(--color-rule);
   }
 
   /* The headings share a column, each beside its text, so a reader can run down them. */
@@ -149,12 +171,19 @@ const farmingdale = studio("farmingdale");
     }
 
     .story,
+    .recognition,
     .studios {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .story {
+    .story,
+    .recognition {
       align-items: center;
+    }
+
+    /* The certificate stands on the left, so the two pictures alternate down the page. */
+    .recognition :global(picture) {
+      order: -1;
     }
 
     .studios h2 {
