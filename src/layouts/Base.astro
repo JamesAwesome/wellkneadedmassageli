@@ -8,6 +8,7 @@ import { business, canonicalUrl } from "../business";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import JsonLd from "../components/JsonLd.astro";
+import OfferBanner from "../components/OfferBanner.astro";
 
 interface Props {
   title: string;
@@ -18,7 +19,7 @@ interface Props {
   jsonLd?: object | object[];
   /** The social share image: a path on this site. */
   shareImage?: string;
-  /** Offer both studios' booking pages in the footer. Off for Table Talk Society only. */
+  /** Offer booking: the first-visit banner above the header and both studios' booking pages in the footer. Off for Table Talk Society only. */
   booking?: boolean;
 }
 
@@ -44,6 +45,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
     {jsonLd && <JsonLd data={jsonLd} />}
   </head>
   <body>
+    {booking && <OfferBanner />}
     <Header />
     <main>
       <slot />

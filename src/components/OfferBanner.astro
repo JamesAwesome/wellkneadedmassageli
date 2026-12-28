@@ -1,0 +1,23 @@
+---
+import { business } from "../business";
+---
+
+{/* The first-visit offer, once, at the top of every page that offers booking. */}
+<p class="offer">{business.firstVisitOffer}</p>
+
+<style>
+  /* Hallmark · component: banner · genre: editorial · theme: Violet and gold line (design.md)
+   * states: default only: it is a sentence, not a control
+   * contrast: pass
+   * pre-emit critique: P4 H4 E4 S4 R5 V3 */
+  .offer {
+    max-width: none;
+    margin: 0;
+    padding: var(--space-xs) var(--page-gutter);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-sm);
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

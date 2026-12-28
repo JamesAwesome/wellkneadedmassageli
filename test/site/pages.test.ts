@@ -364,6 +364,13 @@ describe.each(indexable)("%s", (file) => {
   });
 
   // Table Talk Society is for a different audience (spec section 4).
+  it("announces the first-visit offer above the header, except on Table Talk Society", () => {
+    const banner = load(file).querySelector("body > .offer");
+    if (file === "table-talk-society.html") return expect(banner).toBeNull();
+    expect(clean(banner!)).toBe(business.firstVisitOffer);
+    expect(banner!.nextElementSibling?.tagName).toBe("HEADER");
+  });
+
   it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
     const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
     for (const l of business.locations) expect(hrefs).toContain(l.bookingUrl);
@@ -573,10 +580,7 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("has jump links after the action row, one for each place, in the order of the page", () => {
     const nav = doc.querySelector('main nav[aria-label="On this page"]')!;
-    // The first-visit offer sits between the two.
-    const offer = nav.previousElementSibling!;
-    expect(clean(offer)).toBe(business.firstVisitOffer);
-    expect(offer.previousElementSibling?.classList.contains("actions")).toBe(true);
+    expect(nav.previousElementSibling?.classList.contains("actions")).toBe(true);
     const links = [...nav.querySelectorAll("a.link")].map((a) => [clean(a), a.getAttribute("href")]);
     expect(links).toEqual([
       ["Hours", "#hours"],
