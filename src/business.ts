@@ -46,7 +46,7 @@ export type ServiceId =
   | "buccal"
   | "head-or-foot"
   | "pre-sports"
-  | "post-sports"
+  | "sports"
   | "couples-massage";
 
 export interface Service {
@@ -156,8 +156,8 @@ const services: readonly Service[] = [
     },
   },
   {
-    id: "post-sports",
-    name: "Post-Sports Massage",
+    id: "sports",
+    name: "Sports Massage",
     studios: farmingdaleOnly,
     booking: "online",
     prices: {

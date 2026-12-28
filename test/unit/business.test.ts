@@ -153,11 +153,11 @@ describe("services and hours", () => {
 
   it("offers the two sports services at Farmingdale only", () => {
     expect(servicesAt("wantagh").map((s) => s.id)).not.toContain("pre-sports");
-    expect(servicesAt("farmingdale").map((s) => s.id)).toEqual(expect.arrayContaining(["pre-sports", "post-sports"]));
+    expect(servicesAt("farmingdale").map((s) => s.id)).toEqual(expect.arrayContaining(["pre-sports", "sports"]));
   });
 
   it("lists what one studio offers and the other does not", () => {
-    expect(servicesOnlyAt("farmingdale").map((s) => s.id)).toEqual(["pre-sports", "post-sports", "couples-massage"]);
+    expect(servicesOnlyAt("farmingdale").map((s) => s.id)).toEqual(["pre-sports", "sports", "couples-massage"]);
     expect(servicesOnlyAt("wantagh")).toEqual([]);
     expect(servicesMissingAt("wantagh", "farmingdale")).toEqual(servicesOnlyAt("farmingdale"));
     expect(servicesMissingAt("farmingdale", "wantagh")).toEqual([]);

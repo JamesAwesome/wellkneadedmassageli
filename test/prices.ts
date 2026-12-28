@@ -22,7 +22,7 @@ export const prices: Record<StudioSlug, Partial<Record<ServiceId, Row[]>>> = {
     buccal,
     "head-or-foot": headOrFoot,
     "pre-sports": sports,
-    "post-sports": sports,
+    "sports": sports,
   },
   wantagh: {
     swedish,
