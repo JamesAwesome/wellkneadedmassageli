@@ -15,7 +15,7 @@ import {
   type StudioSlug,
 } from "../../src/business";
 import { differing, note, prices, type Row } from "../prices";
-import { hoursLines, schedules } from "../schedules";
+import { coordinates, hoursLines, schedules } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
 const { locations, phone, services } = business;
@@ -166,6 +166,16 @@ describe("prices", () => {
   });
 });
 
+it("marks up hours on the studios' pages and their services' own, and there alone", () => {
+  const marked = htmlFiles.filter((f) => jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "openingHoursSpecification"));
+  expect(marked.sort()).toEqual([
+    "farmingdale.html",
+    "services/couples-massage.html",
+    "services/lymphatic-drainage.html",
+    "wantagh.html",
+  ]);
+});
+
 type Node = Record<string, unknown>;
 
 describe.each(htmlFiles)("structured data in %s", (file) => {
@@ -204,11 +214,27 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
     if (file === "index.html") expect(ofType("HealthAndBeautyBusiness").map((n) => n["@id"])).toEqual(locations.map(idOf));
   });
 
-  it("gives no opening times: both studios work by appointment", () => {
-    expect(Object.values(schedules).flat().every(([, label]) => /^(Closed|By appointment)$/.test(label))).toBe(true);
-    for (const node of nodes) {
-      expect(node).not.toHaveProperty("openingHoursSpecification");
-      expect(node).not.toHaveProperty("openingHours");
+  it("gives a studio's appointment windows, as its line of hours does, where the page shows that line and nowhere else", () => {
+    const shown = [...doc.querySelectorAll("main p")].map(clean);
+    for (const node of ofType("HealthAndBeautyBusiness")) {
+      const { slug } = locations.find((s) => idOf(s) === node["@id"])!;
+      const spec = node.openingHoursSpecification as { dayOfWeek: string[]; opens: string; closes: string }[] | undefined;
+      expect(spec !== undefined, slug).toBe(shown.includes(hoursLines[slug]));
+      if (!spec) continue;
+      const windows = spec.flatMap(({ dayOfWeek, opens, closes }) => dayOfWeek.map((day) => [day, opens, closes]));
+      const open = schedules[slug].flatMap(([day, , opens, closes]) => (opens ? [[`https://schema.org/${day}`, opens, closes]] : []));
+      expect(windows).toEqual(open);
+    }
+    const holders = nodes.filter((n) => "openingHoursSpecification" in n).map((n) => n["@type"]);
+    expect(holders.every((type) => type === "HealthAndBeautyBusiness")).toBe(true);
+    for (const node of nodes) expect(node).not.toHaveProperty("openingHours");
+  });
+
+  // No page's text has coordinates: they stand for the address, which it does have.
+  it("puts each studio it describes on the map, and nothing else", () => {
+    for (const node of nodes.filter((n) => "geo" in n || n["@type"] === "HealthAndBeautyBusiness")) {
+      const { slug } = locations.find((s) => idOf(s) === node["@id"])!;
+      expect(node.geo).toEqual({ "@type": "GeoCoordinates", ...coordinates[slug] });
     }
   });
 

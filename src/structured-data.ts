@@ -1,10 +1,11 @@
 // schema.org JSON-LD, generated from the facts. Pages never type it by hand, and
-// everything in it is also in the page's text. The one exception is
-// addressCountry: the written address leaves the country out.
+// everything in it is also in the page's text. The two exceptions are
+// addressCountry, which the written address leaves out, and geo, the point on a
+// map that the address stands for.
 import {
   business,
   canonicalUrl,
-  DAYS,
+  daysByHours,
   fullHours,
   path,
   priceGroups,
@@ -41,8 +42,37 @@ function studioNode(l: Location): object {
       postalCode: l.postalCode,
       addressCountry: l.country,
     },
+    geo: { "@type": "GeoCoordinates", ...l.coordinates },
     telephone: business.phone.e164,
   };
+}
+
+/**
+ * When a studio takes appointments, an entry for the days that share the same
+ * times. A closed day has none, which reads as closed, so there are no entries
+ * at all unless every day is known and every open day has its times.
+ */
+export function openingHoursLd(l: Location): object[] | undefined {
+  const week = fullHours(l);
+  if (!week) return undefined;
+  const spec: object[] = [];
+  for (const { hours, days } of daysByHours(week)) {
+    if (hours === "closed") continue;
+    if (hours === "by-appointment") return undefined;
+    spec.push({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: days.map((day) => `${context}/${dayName(day)}`),
+      opens: hours.opens,
+      closes: hours.closes,
+    });
+  }
+  return spec;
+}
+
+/** A studio with its hours, for the pages whose text gives them: its own, and those of its services. */
+function studioWithHours(l: Location): object {
+  const openingHours = openingHoursLd(l);
+  return { ...studioNode(l), ...(openingHours && { openingHoursSpecification: openingHours }) };
 }
 
 /** The studio's photograph, for the pages that show it. */
@@ -78,38 +108,15 @@ export function aboutPageLd(): object {
   };
 }
 
-/**
- * Undefined unless all seven days have opening and closing times: markup with a
- * missing time reads as closed.
- */
-export function openingHoursLd(l: Location): object[] | undefined {
-  const hours = fullHours(l);
-  if (!hours) return undefined;
-  const spec: object[] = [];
-  for (const day of DAYS) {
-    const times = hours[day];
-    if (typeof times === "string") return undefined;
-    spec.push({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: `${context}/${dayName(day)}`,
-      opens: times.opens,
-      closes: times.closes,
-    });
-  }
-  return spec;
-}
-
 /** A studio, for its own page, with the services that page describes. */
 export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): object {
   const l = studio(slug);
-  const openingHours = openingHoursLd(l);
   return {
     "@context": context,
-    ...studioNode(l),
+    ...studioWithHours(l),
     ...studioImage(l),
     parentOrganization: { "@id": ORG_ID },
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
-    ...(openingHours && { openingHoursSpecification: openingHours }),
     // schema.org lists what a business offers as Offers. Each of these says what
     // the service is; the service itself carries this studio's prices.
     hasOfferCatalog: {
@@ -147,9 +154,9 @@ function service(entry: ServiceEntry, pricedAt: readonly StudioSlug[] = entry.st
   };
 }
 
-/** One service, for its own page, which gives each studio's name, address and phone too. */
+/** One service, for its own page, which gives each studio's name, address, hours and phone too. */
 export function serviceLd(entry: ServiceEntry): object {
-  return { "@context": context, ...service(entry), provider: entry.studios.map((slug) => studioNode(studio(slug))) };
+  return { "@context": context, ...service(entry), provider: entry.studios.map((slug) => studioWithHours(studio(slug))) };
 }
 
 /** Every service, for the page that lists them all. */
