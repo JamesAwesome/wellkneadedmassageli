@@ -10,7 +10,7 @@ import { getServices } from "../services";
 import { organizationLd } from "../structured-data";
 import { count, list, offeredOnlyAt } from "../words";
 
-const { tagline, phone, practitioners, locations, firstVisitOffer } = business;
+const { tagline, phone, practitioners, locations } = business;
 // The tagline's last word carries the accent.
 const lastSpace = tagline.lastIndexOf(" ") + 1;
 
@@ -35,7 +35,6 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
         <BookingAction studio="farmingdale" />
         <BookingAction studio="wantagh" />
       </div>
-      <p>{firstVisitOffer}</p>
       <p class="practice">
         We are {practitioners} with {count(locations.length, "studio")} on Long Island. Read{" "}
         <a href={path("about")}>our story</a>.

@@ -46,6 +46,7 @@ Well Kneaded Massage LI's marketing website: a mostly static site for a two-loca
 ## Design
 
 - Every page design and redesign goes through the `hallmark` skill before it is shown or built.
+- A change to how a page looks is shown to the maintainer as a mockup or a screenshot, on a phone and on a wide screen, before the request to merge it.
 - Once `design.md` exists at the repository root it is the locked design system: new pages follow it rather than inventing their own look.
 
 ## Three models, three jobs
