@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { business, DAYS, studio } from "../../src/business";
+import { business, DAYS, studio, type Day, type DayHours } from "../../src/business";
 import {
   byPhone,
   count,
@@ -14,6 +14,7 @@ import {
   sentenceCase,
   townsOf,
 } from "../../src/words";
+import { hoursLines } from "../schedules";
 
 describe("count", () => {
   it("writes small numbers as words, with the noun to match", () => {
@@ -104,12 +105,14 @@ describe("hoursRows", () => {
       tuesday: { opens: "00:00", closes: "12:00" },
       wednesday: "by-appointment",
       thursday: "closed",
+      friday: { opens: "10:00", closes: "13:30", byAppointment: true },
     } as const;
-    expect(hoursRows({ ...wantagh, hours })!.slice(0, 4)).toEqual([
+    expect(hoursRows({ ...wantagh, hours })!.slice(0, 5)).toEqual([
       { day: "Monday", label: "9am to 5:30pm" },
       { day: "Tuesday", label: "12am to 12pm" },
       { day: "Wednesday", label: "By appointment" },
       { day: "Thursday", label: "Closed" },
+      { day: "Friday", label: "10am to 1:30pm, by appointment" },
     ]);
   });
 
@@ -122,10 +125,29 @@ describe("hoursRows", () => {
 describe("hoursSummary", () => {
   const wantagh = studio("wantagh");
   const open = { opens: "09:00", closes: "17:00" };
+  const window = { ...open, byAppointment: true } as const;
+  const everyDay = <T>(hours: T) => Object.fromEntries(DAYS.map((day) => [day, hours])) as Record<Day, T>;
 
   it("puts each studio's week in a line", () => {
-    expect(hoursSummary(studio("farmingdale"))).toBe("By appointment. Closed Mondays.");
-    expect(hoursSummary(wantagh)).toBe("By appointment. Closed Thursdays.");
+    for (const l of business.locations) expect(hoursSummary(l)).toBe(hoursLines[l.slug]);
+  });
+
+  it("says that a week with the same appointment window every day is by appointment, every day", () => {
+    expect(hoursSummary({ ...wantagh, hours: everyDay(window) })).toBe("By appointment, every day, 9am to 5pm.");
+  });
+
+  it("puts days apart from each other together when their windows match", () => {
+    const hours = { ...everyDay(window), tuesday: "closed", thursday: { ...window, closes: "12:30" } } as const;
+    expect(hoursSummary({ ...wantagh, hours })).toBe(
+      "By appointment: Monday, Wednesday and Friday to Sunday 9am to 5pm, Thursday 9am to 12:30pm. Closed Tuesdays.",
+    );
+  });
+
+  it("keeps hours to walk in apart from an appointment window with the same times", () => {
+    const hours = { ...everyDay<DayHours>(open), monday: "closed", tuesday: window } as const;
+    expect(hoursSummary({ ...wantagh, hours })).toBe(
+      "9am to 5pm, by appointment, Tuesday. 9am to 5pm, Wednesday to Sunday. Closed Monday.",
+    );
   });
 
   it("groups the days of a week with clock times, and names two in a row one by one", () => {
@@ -144,13 +166,12 @@ describe("hoursSummary", () => {
   });
 
   it("names every closed day of a week by appointment", () => {
-    const hours = { ...wantagh.hours, monday: "closed" } as const;
+    const hours = { ...everyDay<DayHours>("by-appointment"), monday: "closed", thursday: "closed" } as const;
     expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment. Closed Mondays and Thursdays.");
   });
 
   it("says so where no day is closed", () => {
-    const hours = Object.fromEntries(DAYS.map((day) => [day, "by-appointment" as const]));
-    expect(hoursSummary({ ...wantagh, hours })).toBe("By appointment, seven days a week.");
+    expect(hoursSummary({ ...wantagh, hours: everyDay("by-appointment") })).toBe("By appointment, seven days a week.");
   });
 
   it("gives nothing when a day is unknown", () => {
@@ -162,13 +183,15 @@ describe("hoursOrBooking", () => {
   const wantagh = studio("wantagh");
   const { hours, bookingUrl } = wantagh;
 
-  it("gives one line, and no table, when no day has clock times", () => {
+  it("gives one line, and no table, for a studio that works by appointment", () => {
     expect(hoursOrBooking(wantagh)).toEqual({ summary: hoursSummary(wantagh) });
     expect(hoursOrBooking(studio("farmingdale"))).toEqual({ summary: hoursSummary(studio("farmingdale")) });
+    const untimed = Object.fromEntries(DAYS.map((day) => [day, "by-appointment" as const]));
+    expect(hoursOrBooking({ ...wantagh, hours: untimed })).toEqual({ summary: "By appointment, seven days a week." });
   });
 
   // No studio is in either of the next two states, so no built page shows them.
-  it("gives the table of all seven days when any day has clock times", () => {
+  it("gives the table of all seven days when any day has hours to walk in", () => {
     const l = { ...wantagh, hours: { ...hours, saturday: { opens: "09:00", closes: "17:00" } } };
     expect(hoursOrBooking(l)).toEqual({ rows: hoursRows(l) });
     expect(hoursRows(l)).toHaveLength(7);

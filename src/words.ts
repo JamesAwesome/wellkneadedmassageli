@@ -2,6 +2,7 @@
 import {
   business,
   DAYS,
+  daysByHours,
   fullHours,
   servicesOnlyAt,
   studio,
@@ -100,10 +101,13 @@ function clock(time: string): string {
   return `${h % 12 || 12}${minute === "00" ? "" : `:${minute}`}${h < 12 ? "am" : "pm"}`;
 }
 
+/** "9am to 7pm". */
+const span = ({ opens, closes }: { opens: string; closes: string }) => `${clock(opens)} to ${clock(closes)}`;
+
 function hoursLabel(hours: DayHours): string {
   if (hours === "closed") return "Closed";
   if (hours === "by-appointment") return "By appointment";
-  return `${clock(hours.opens)} to ${clock(hours.closes)}`;
+  return `${span(hours)}${hours.byAppointment ? ", by appointment" : ""}`;
 }
 
 /** One row of a studio's hours table. */
@@ -134,38 +138,50 @@ function dayRanges(days: readonly Day[]): string {
   );
 }
 
-/** Whether any day has an opening and a closing time. */
-const hasTimes = (hours: Record<Day, DayHours>) => DAYS.some((day) => typeof hours[day] === "object");
+/** "By appointment", with the window for each day that has one, where a studio sees nobody without one. */
+function appointmentsLine(week: Record<Day, DayHours>): string | undefined {
+  const open = daysByHours(week).filter(({ hours }) => hours !== "closed");
+  if (open.every(({ hours }) => hours === "by-appointment")) return "By appointment";
+  const windows = open.flatMap(({ hours, days }) =>
+    typeof hours === "object" && hours.byAppointment ? [{ days: dayRanges(days), times: span(hours) }] : [],
+  );
+  if (windows.length < open.length) return undefined;
+  if (windows.length === 1) return `By appointment, ${windows[0].days}, ${windows[0].times}`;
+  return `By appointment: ${windows.map(({ days, times }) => `${days} ${times}`).join(", ")}`;
+}
 
 /**
- * A studio's hours in a line, "By appointment. Closed Mondays.", or undefined
- * unless all seven days are known. A week with clock times names its open days
- * too: "9am to 5pm, Tuesday to Sunday. Closed Monday."
+ * A studio's hours in a line, or undefined unless all seven days are known.
+ * "By appointment, Tuesday to Sunday, 9am to 7pm. Closed Mondays." where every
+ * open day has an appointment window, and "By appointment. Closed Mondays."
+ * where none does. Any other week goes by its hours: "9am to 5pm, Tuesday to
+ * Sunday. Closed Monday."
  */
 export function hoursSummary(l: Location): string | undefined {
-  const hours = fullHours(l);
-  if (!hours) return undefined;
-  if (!hasTimes(hours)) {
-    const closedDays = DAYS.filter((day) => hours[day] === "closed").map((day) => `${dayName(day)}s`);
-    return closedDays.length > 0 ? `By appointment. Closed ${list(closedDays)}.` : "By appointment, seven days a week.";
+  const week = fullHours(l);
+  if (!week) return undefined;
+  const closed = DAYS.filter((day) => week[day] === "closed");
+  const appointments = appointmentsLine(week);
+  if (appointments) {
+    if (closed.length > 0) return `${appointments}. Closed ${list(closed.map((day) => `${dayName(day)}s`))}.`;
+    return appointments === "By appointment" ? "By appointment, seven days a week." : `${appointments}.`;
   }
-  const daysByLabel = Map.groupBy(DAYS, (day) => hoursLabel(hours[day]));
-  const closed = daysByLabel.get("Closed");
-  daysByLabel.delete("Closed");
   return [
-    ...[...daysByLabel].map(([label, days]) => `${label}, ${dayRanges(days)}.`),
-    ...(closed ? [`Closed ${dayRanges(closed)}.`] : []),
+    ...daysByHours(week)
+      .filter(({ hours }) => hours !== "closed")
+      .map(({ hours, days }) => `${hoursLabel(hours)}, ${dayRanges(days)}.`),
+    ...(closed.length > 0 ? [`Closed ${dayRanges(closed)}.`] : []),
   ].join(" ");
 }
 
 /**
- * What a studio's page shows under "Hours". The table when any day has clock
- * times, or its booking page when a day is unknown, since a missing day would
- * read as closed: each in a section of its own. One line when no day has clock
- * times: in the studio's panel, beside how to park.
+ * What a studio's page shows under "Hours". One line for a studio that works by
+ * appointment, with or without windows: in the studio's panel, beside how to
+ * park. Otherwise a section of its own, with the table of all seven days, or its
+ * booking page when a day is unknown, since a missing day would read as closed.
  */
 export function hoursOrBooking(l: Location): { rows: HoursRow[] } | { summary: string } | { bookingUrl: string } {
-  const hours = fullHours(l);
-  if (!hours) return { bookingUrl: l.bookingUrl };
-  return hasTimes(hours) ? { rows: hoursRows(l)! } : { summary: hoursSummary(l)! };
+  const week = fullHours(l);
+  if (!week) return { bookingUrl: l.bookingUrl };
+  return appointmentsLine(week) ? { summary: hoursSummary(l)! } : { rows: hoursRows(l)! };
 }

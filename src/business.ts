@@ -6,7 +6,8 @@ export type StudioSlug = "farmingdale" | "wantagh";
 
 export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 
-export type DayHours = "closed" | "by-appointment" | { opens: string; closes: string }; // "09:00"
+/** With `byAppointment`, the times are the window appointments are offered in, not hours to walk in. */
+export type DayHours = "closed" | "by-appointment" | { opens: string; closes: string; byAppointment?: true }; // "09:00"
 
 /** A well-known place in the studio's own town. The business has no tie to it. */
 export interface NearbyPlace {
@@ -31,6 +32,7 @@ export interface Location {
   partition?: true; // between its rooms; it opens to make one room for a couples massage
   parking: readonly string[];
   areaServed?: string;
+  coordinates: { latitude: number; longitude: number };
   nearby?: readonly NearbyPlace[];
   hours?: Partial<Record<Day, DayHours>>;
 }
@@ -165,6 +167,10 @@ const services: readonly Service[] = [
   { id: "couples-massage", name: "Couples Massage", studios: farmingdaleOnly, booking: "phone" },
 ];
 
+/** A day's appointment window. */
+const appointments = (opens: string, closes: string): DayHours => ({ opens, closes, byAppointment: true });
+
+// Source for each studio's coordinates and hours: the studio's booking listing, read 2026-12-27.
 const locations: readonly Location[] = [
   {
     slug: "farmingdale",
@@ -181,16 +187,17 @@ const locations: readonly Location[] = [
     rooms: 2,
     partition: true,
     parking: ["The lot is metered from 5pm, Monday to Saturday.", "Head-in parking only."],
+    coordinates: { latitude: 40.731319, longitude: -73.445288 },
     // Source: New York State Parks, https://parks.ny.gov/parks/108 (99 Quaker Meeting House Road, Farmingdale, NY 11735).
     nearby: [{ name: "Bethpage State Park", has: "golf courses", locality: "Farmingdale" }],
     hours: {
       monday: "closed",
-      tuesday: "by-appointment",
-      wednesday: "by-appointment",
-      thursday: "by-appointment",
-      friday: "by-appointment",
-      saturday: "by-appointment",
-      sunday: "by-appointment",
+      tuesday: appointments("09:00", "19:00"),
+      wednesday: appointments("09:00", "19:00"),
+      thursday: appointments("09:00", "19:00"),
+      friday: appointments("09:00", "19:00"),
+      saturday: appointments("09:00", "19:00"),
+      sunday: appointments("09:00", "19:00"),
     },
   },
   {
@@ -208,14 +215,15 @@ const locations: readonly Location[] = [
     rooms: 1,
     parking: ["Valet parking on Saturdays."],
     areaServed: "Long Island’s South Shore",
+    coordinates: { latitude: 40.6639649, longitude: -73.5156 },
     hours: {
-      monday: "by-appointment",
-      tuesday: "by-appointment",
-      wednesday: "by-appointment",
+      monday: appointments("10:00", "13:30"),
+      tuesday: appointments("10:00", "14:00"),
+      wednesday: appointments("10:00", "18:00"),
       thursday: "closed",
-      friday: "by-appointment",
-      saturday: "by-appointment",
-      sunday: "by-appointment",
+      friday: appointments("09:00", "19:00"),
+      saturday: appointments("09:00", "19:00"),
+      sunday: appointments("09:00", "19:00"),
     },
   },
 ];
@@ -302,6 +310,12 @@ export function fullHours(l: Location): Record<Day, DayHours> | undefined {
   const { hours } = l;
   if (!hours || !DAYS.every((day) => hours[day])) return undefined;
   return hours as Record<Day, DayHours>;
+}
+
+/** The days of a week that have the same hours, together, in the order each first comes. */
+export function daysByHours(week: Record<Day, DayHours>): { hours: DayHours; days: Day[] }[] {
+  const groups = Map.groupBy(DAYS, (day) => JSON.stringify(week[day]));
+  return [...groups.values()].map((days) => ({ hours: week[days[0]], days }));
 }
 
 export function servicesAt(slug: StudioSlug): readonly Service[] {

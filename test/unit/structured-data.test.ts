@@ -43,6 +43,7 @@ const farmingdaleNode = {
     postalCode: "11735",
     addressCountry: "US",
   },
+  geo: { "@type": "GeoCoordinates", latitude: 40.731319, longitude: -73.445288 },
   telephone: "+15167498219",
 };
 
@@ -59,8 +60,24 @@ const wantaghNode = {
     postalCode: "11793",
     addressCountry: "US",
   },
+  geo: { "@type": "GeoCoordinates", latitude: 40.6639649, longitude: -73.5156 },
   telephone: "+15167498219",
 };
+
+const days = (...names: string[]) => names.map((name) => `https://schema.org/${name}`);
+const entry = (dayOfWeek: string[], opens: string, closes: string) => ({
+  "@type": "OpeningHoursSpecification",
+  dayOfWeek,
+  opens,
+  closes,
+});
+const farmingdaleHours = [entry(days("Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"), "09:00", "19:00")];
+const wantaghHours = [
+  entry(days("Monday"), "10:00", "13:30"),
+  entry(days("Tuesday"), "10:00", "14:00"),
+  entry(days("Wednesday"), "10:00", "18:00"),
+  entry(days("Friday", "Saturday", "Sunday"), "09:00", "19:00"),
+];
 
 describe("organizationLd", () => {
   it("names the practice, its phone and its social profiles", () => {
@@ -169,8 +186,9 @@ describe("studioLd", () => {
     ]);
   });
 
-  it("leaves hours out when they are by appointment", () => {
-    expect(studioLd("farmingdale", at("farmingdale"))).not.toHaveProperty("openingHoursSpecification");
+  it("gives each studio its appointment windows and its place on a map", () => {
+    expect(studioLd("farmingdale", [])).toMatchObject({ ...farmingdaleNode, openingHoursSpecification: farmingdaleHours });
+    expect(studioLd("wantagh", [])).toMatchObject({ ...wantaghNode, openingHoursSpecification: wantaghHours });
   });
 });
 
@@ -187,19 +205,20 @@ describe("openingHoursLd", () => {
   };
   const at = (hours: Location["hours"]): Location => ({ ...studio("farmingdale"), hours });
 
-  it("gives each day its times when all seven have them", () => {
-    const spec = openingHoursLd(at(week)) as any[];
-    expect(spec).toHaveLength(7);
-    expect(spec[6]).toEqual({
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: "https://schema.org/Sunday",
-      opens: "10:00",
-      closes: "14:00",
-    });
+  it("gives the days with the same times one entry", () => {
+    expect(openingHoursLd(at(week))).toEqual([
+      entry(days("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"), "09:00", "17:00"),
+      entry(days("Sunday"), "10:00", "14:00"),
+    ]);
   });
 
-  it.each(["closed", "by-appointment"] as const)("gives nothing when a day is %s", (day) => {
-    expect(openingHoursLd(at({ ...week, monday: day }))).toBeUndefined();
+  it("leaves out a closed day", () => {
+    const spec = openingHoursLd(at({ ...week, sunday: "closed" })) as any[];
+    expect(spec.flatMap((s) => s.dayOfWeek)).toEqual(days("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"));
+  });
+
+  it("gives nothing when an open day has no times", () => {
+    expect(openingHoursLd(at({ ...week, monday: "by-appointment" }))).toBeUndefined();
   });
 
   it("gives nothing when a day or all hours are unknown", () => {
@@ -210,11 +229,16 @@ describe("openingHoursLd", () => {
 
 describe("serviceLd", () => {
   it("describes only the studios that offer a service, in full", () => {
-    expect((serviceLd(joinedFixture("couples-massage")) as any).provider).toEqual([farmingdaleNode]);
+    expect((serviceLd(joinedFixture("couples-massage")) as any).provider).toEqual([
+      { ...farmingdaleNode, openingHoursSpecification: farmingdaleHours },
+    ]);
   });
 
   it("describes every studio that offers a service", () => {
-    expect((serviceLd(joinedFixture("swedish")) as any).provider).toEqual([farmingdaleNode, wantaghNode]);
+    expect((serviceLd(joinedFixture("swedish")) as any).provider).toEqual([
+      { ...farmingdaleNode, openingHoursSpecification: farmingdaleHours },
+      { ...wantaghNode, openingHoursSpecification: wantaghHours },
+    ]);
   });
 
   it("says what a service is and which towns it is offered in", () => {

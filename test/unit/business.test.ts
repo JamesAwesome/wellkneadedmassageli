@@ -21,7 +21,7 @@ import {
 } from "../../src/business";
 import { dayName, hoursRows, priceLabels } from "../../src/words";
 import { differing, prices } from "../prices";
-import { schedules } from "../schedules";
+import { coordinates, schedules } from "../schedules";
 
 describe("canonicalUrl", () => {
   it("gives the https apex with a slash for the home page", () => {
@@ -174,13 +174,17 @@ describe("services and hours", () => {
     for (const s of callFirst) expect(s.restriction).toContain(s.callFirst);
   });
 
-  const words = { Closed: "closed", "By appointment": "by-appointment" };
-
   it.each(business.locations)("has the confirmed week for $name, all seven days", (l) => {
     const week = schedules[l.slug];
     expect(week.map(([day]) => day)).toEqual(DAYS.map(dayName));
-    expect(DAYS.map((day) => l.hours?.[day])).toEqual(week.map(([, label]) => words[label as keyof typeof words]));
-    expect(hoursRows(l)!.map(({ day, label }) => [day, label])).toEqual(week);
+    expect(DAYS.map((day) => l.hours?.[day])).toEqual(
+      week.map(([, , opens, closes]) => (opens ? { opens, closes, byAppointment: true } : "closed")),
+    );
+    expect(hoursRows(l)!.map(({ day, label }) => [day, label])).toEqual(week.map(([day, label]) => [day, label]));
+  });
+
+  it.each(business.locations)("has the confirmed coordinates for $name", (l) => {
+    expect(l.coordinates).toEqual(coordinates[l.slug]);
   });
 
   // The site offers bookings at every studio it lists, so one that never opens should not be listed.
