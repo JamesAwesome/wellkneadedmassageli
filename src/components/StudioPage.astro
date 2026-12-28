@@ -15,7 +15,7 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { areOffered, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase } from "../words";
+import { areOffered, byPhone, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
@@ -35,7 +35,7 @@ const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "hot-stone", "
 const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
-const { phone, policies, practitioners, firstVisitOffer } = business;
+const { phone, policies, practice, practitioners, firstVisitBooking, firstVisitOffer, couplesTogether } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const inDescription = massageTypes(services.filter((s) => headline.includes(s.id)));
 const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
@@ -141,6 +141,22 @@ const sections = [
       <h2 id="before-you-book">Before you book</h2>
       <h3>How do I book?</h3>
       <p><BookingPreference /></p>
+      <h3>Can I book my first visit online?</h3>
+      <p>Yes. {firstVisitBooking} You can also {callOrText} us. {firstVisitOffer}</p>
+      <h3>Is a 60-minute massage a full 60 minutes?</h3>
+      <p>Yes. {practice.timeOnTable}</p>
+      <h3>Can I ask for the same therapist?</h3>
+      <p>Yes. {practice.requestTherapist}</p>
+      {
+        couples && (
+          <>
+            <h3>Are couples massages in the same room?</h3>
+            <p>
+              Yes. {couplesTogether} {sentenceCase(couples.name)} is booked {byPhone}.
+            </p>
+          </>
+        )
+      }
       <h3>Can minors have a massage?</h3>
       <p>{policies.minors}</p>
       <h3>Do you sell gift certificates?</h3>

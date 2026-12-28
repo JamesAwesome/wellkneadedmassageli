@@ -1,5 +1,6 @@
 ---
 import { business, path, studio } from "../../business";
+import CouplesByPhone from "../../components/CouplesByPhone.astro";
 import PriceList from "../../components/PriceList.astro";
 import SecondRoom from "../../components/SecondRoom.astro";
 import ServiceActions from "../../components/ServiceActions.astro";
@@ -35,7 +36,7 @@ const showRoom = entry.id === "couples-massage";
   {
     entry.prices && (
       <section>
-        <h2>Lengths and prices</h2>
+        <h2 id="lengths-and-prices">Lengths and prices</h2>
         <PriceList entry={entry} />
         <p>
           {priceNote} {business.firstVisitOffer}
@@ -49,6 +50,15 @@ const showRoom = entry.id === "couples-massage";
       <SecondRoom studio={studios[0].slug} loading="eager">
         <div class="prose">
           <ServiceBody id={entry.id} />
+          {/* The last of the body's questions: how to book comes from the facts, not the Markdown. */}
+          {entry.booking === "phone" && (
+            <>
+              <h3>How do we book?</h3>
+              <p>
+                <CouplesByPhone studio={studios[0].slug} intro={false} />
+              </p>
+            </>
+          )}
           <ServiceActions entry={entry} callVariant="solid" />
         </div>
       </SecondRoom>
