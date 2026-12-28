@@ -250,7 +250,12 @@ export const business = {
   founder: { givenName: "Allison", role: "licensed massage therapist" },
   // Source: the organiser's winners page for 2025; the owner for 2024. The
   // category is recorded for 2025 only.
-  recognition: { event: "Long Island Beauty Awards", years: [2024, 2025], category: "Massage Therapist" },
+  recognition: {
+    event: "Long Island Beauty Awards",
+    url: "https://beautyaffairli.com/beauty-awards",
+    years: [2024, 2025],
+    category: "Massage Therapist",
+  },
   // Source: maintainer, 2026-12-27; also on both booking listings.
   firstVisitOffer: "New clients get 20% off their first appointment.",
   // Source: maintainer, 2026-12-27.
@@ -283,7 +288,7 @@ export const business = {
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
   founder: { givenName: string; role: string };
-  recognition: { event: string; years: number[]; category: string };
+  recognition: { event: string; url: string; years: number[]; category: string };
   firstVisitOffer: string;
   firstVisitBooking: string;
   couplesTogether: string;

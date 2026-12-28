@@ -1026,6 +1026,12 @@ describe("the About page", () => {
     );
   });
 
+  it("links the event's name, in the sentence, to the organiser's page", () => {
+    const { event, url } = business.recognition;
+    const link = [...main().querySelectorAll("p a")].find((a) => clean(a) === event);
+    expect(link?.getAttribute("href")).toBe(url);
+  });
+
   it("shows the certificate for the latest year beside it, described by the facts", () => {
     const { event, years, category } = business.recognition;
     const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Recognition")!.closest("section")!;
