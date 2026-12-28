@@ -252,7 +252,7 @@ export const business = {
   // category is recorded for 2025 only.
   recognition: { event: "Long Island Beauty Awards", years: [2024, 2025], category: "Massage Therapist" },
   // Source: maintainer, 2026-12-27; also on both booking listings.
-  firstVisitOffer: "New clients get 20% off their first appointment at either studio.",
+  firstVisitOffer: "New clients get 20% off their first appointment.",
   // Source: maintainer, 2026-12-27.
   firstVisitBooking: "First-time clients can book online, like anyone else.",
   // Source: maintainer, 2026-12-27.
