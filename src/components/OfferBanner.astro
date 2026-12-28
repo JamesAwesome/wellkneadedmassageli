@@ -1,23 +1,45 @@
 ---
 import { business } from "../business";
+
+// The amount stands out: the sentence is split around it, and reads the same.
+const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
 ---
 
 {/* The first-visit offer, once, at the top of every page that offers booking. */}
-<p class="offer">{business.firstVisitOffer}</p>
+<p class="offer">{before}<strong>{amount}</strong>{after}</p>
 
 <style>
   /* Hallmark · component: banner · genre: editorial · theme: Violet and gold line (design.md)
    * states: default only: it is a sentence, not a control
    * contrast: pass
-   * pre-emit critique: P4 H4 E4 S4 R5 V3 */
+   * pre-emit critique: P4 H5 E4 S4 R4 V3 */
   .offer {
     max-width: none;
     margin: 0;
     padding: var(--space-xs) var(--page-gutter);
     background: var(--color-accent);
     color: var(--color-accent-ink);
-    font-size: var(--text-sm);
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    line-height: var(--leading-heading);
     text-align: center;
     text-wrap: balance;
+  }
+
+  strong {
+    font-weight: inherit;
+    font-size: var(--text-lg);
+    text-decoration: underline var(--color-ornament);
+    text-underline-offset: var(--space-2xs);
+  }
+
+  /* On a wide screen it is one line and stays at the top. On a phone it is two,
+     so it scrolls away with the page. */
+  @media (min-width: 44rem) {
+    .offer {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
   }
 </style>
