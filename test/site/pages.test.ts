@@ -1012,8 +1012,8 @@ describe("the About page", () => {
 
   it("shows the team in one photograph, loaded at once, with no caption", () => {
     const images = [...main().querySelectorAll("img")];
-    expect(images).toHaveLength(1);
-    expect(images[0].getAttribute("loading")).toBe("eager");
+    expect(images).toHaveLength(2);
+    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy"]);
     expect(images[0].getAttribute("alt")).toMatch(/^The massage therapists of Well Kneaded Massage LI, in black uniforms/);
     expect(main().querySelector("figcaption, figure")).toBeNull();
   });
@@ -1026,6 +1026,16 @@ describe("the About page", () => {
     );
   });
 
+  it("shows the certificate for the latest year beside it, described by the facts", () => {
+    const { event, years, category } = business.recognition;
+    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Recognition")!.closest("section")!;
+    const images = [...section.querySelectorAll("img")];
+    expect(images).toHaveLength(1);
+    expect(images[0].getAttribute("alt")).toBe(
+      `Certificate from the ${event}: winner, ${years.at(-1)}, Wellness, ${category}.`,
+    );
+  });
+
   it("tells how the practice started: the founder's name from the facts, the year and the town", () => {
     const { givenName } = business.founder;
     const { opened } = studio("wantagh");
@@ -1034,10 +1044,13 @@ describe("the About page", () => {
     expect([...heading!.closest("section")!.querySelectorAll("p")].map(clean)).toEqual([
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
-      `${givenName} was a winner at the Long Island Beauty Awards in 2024 and 2025, most recently in the Massage Therapist category.`,
     ]);
-    // Before what to expect.
-    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 2)).toEqual(["How we started", "What you can expect"]);
+    // Before the recognition, then what to expect.
+    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 3)).toEqual([
+      "How we started",
+      "Recognition",
+      "What you can expect",
+    ]);
   });
 
   it("says nothing of the pandemic", () => {
