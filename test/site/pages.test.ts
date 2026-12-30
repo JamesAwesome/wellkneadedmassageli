@@ -678,7 +678,7 @@ describe.each(business.locations)("the $name page", (l) => {
     const description = doc.querySelector('meta[name="description"]')!.getAttribute("content")!;
     expect(description).toBe(
       l.slug === "farmingdale"
-        ? "Swedish, deep tissue, prenatal, sports and couples massage at 337 Main Street, Suites 403 + 404, Farmingdale, NY 11735. Book online or call (516) 749-8219."
+        ? "Swedish, deep tissue, prenatal and sports massage at 337 Main Street, Suites 403 + 404, Farmingdale, NY 11735. Book online; couples by phone: (516) 749-8219."
         : "Swedish, deep tissue and prenatal massage and manual lymphatic drainage at 3001 Merrick Road, Suite 102, Wantagh, NY 11793. Book online or call (516) 749-8219.",
     );
   });

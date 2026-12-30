@@ -35,8 +35,13 @@ function studioLine(l: Location): string {
 
 const founderName = `${business.founder.givenName} ${business.founder.familyName}`;
 /** The practice began with its Wantagh studio. */
-const founded = `- Founded in ${studio("wantagh").opened} by ${founderName}, a ${business.founder.role}.`;
-const recognised = `- ${founderName} won the ${business.recognition.category} category at the ${business.recognition.event} in ${[...business.recognition.years].reverse().join(", and ")}.`;
+const aboutDetails = [
+  `Founded in ${studio("wantagh").opened} by ${founderName}, a ${business.founder.role}.`,
+  `${founderName} won the ${business.recognition.category} category at the ${business.recognition.event} in ${[...business.recognition.years].reverse().join(", and ")}.`,
+  business.practice.tailored,
+  business.practice.requestTherapist,
+  business.practice.timeOnTable,
+].join(" ");
 
 /** How to book a service, for the end of "Offered in Farmingdale; ". */
 function howToBook({ booking, callFirst }: ServiceEntry): string {
@@ -93,14 +98,17 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     ...bookingNotes(entries),
     "",
+    "### Prices",
+    "",
+    priceNote,
+    "",
+    "### Policies",
+    "",
+    ...Object.values(business.policies).map((policy) => `- ${policy}`),
+    "",
     "## About",
     "",
-    link(aboutHeading, canonicalUrl(path("about"))),
-    founded,
-    recognised,
-    ...[business.practice.tailored, business.practice.requestTherapist, business.practice.timeOnTable].map(
-      (fact) => `- ${fact}`,
-    ),
+    `${link(aboutHeading, canonicalUrl(path("about")))}: ${aboutDetails}`,
     "",
     "## Studios",
     "",
@@ -108,13 +116,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     "## Services",
     "",
-    priceNote,
-    "",
     ...entries.map(serviceLine),
-    "",
-    "## Policies",
-    "",
-    ...Object.values(business.policies).map((policy) => `- ${policy}`),
     "",
   ].join("\n");
 }

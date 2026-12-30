@@ -29,10 +29,10 @@ interface Props {
   studio: StudioSlug;
 }
 
-// The services each studio's description names. With the address and phone,
-// more would pass 160 characters.
+// The online-bookable services each studio's description names. With the
+// address and phone, more would pass 160 characters.
 const headline: Record<StudioSlug, readonly ServiceId[]> = {
-  farmingdale: ["swedish", "deep-tissue", "prenatal", "sports", "couples-massage"],
+  farmingdale: ["swedish", "deep-tissue", "prenatal", "sports"],
   wantagh: ["swedish", "deep-tissue", "prenatal", "lymphatic-drainage"],
 };
 
@@ -42,11 +42,12 @@ const { name, displayName, locality, region, rooms, partition } = location;
 const { phone, policies, practice, practitioners, firstVisitBooking, firstVisitOffer, couplesTogether } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const inDescription = massageTypes(services.filter((s) => headline[slug].includes(s.id)));
-const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
 const roomCount = count(rooms, "room");
 const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
 const hours = hoursOrBooking(location);
 const couples = couplesByPhone(slug);
+const cta = couples ? `Book online; couples by phone: ${phone.display}.` : `Book online or call ${phone.display}.`;
+const description = `${inDescription} at ${addressLine(location)}. ${cta}`;
 const couplesPath = services.find((s) => s.id === couples?.id)?.path;
 const others = business.locations.filter((l) => l.slug !== slug);
 const elsewhere = others

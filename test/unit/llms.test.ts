@@ -24,21 +24,25 @@ describe("buildLlmsTxt", () => {
     ]);
   });
 
-  it("has its sections in order", () => {
-    expect(lines.filter((line) => line.startsWith("## "))).toEqual([
-      "## About",
-      "## Studios",
-      "## Services",
-      "## Policies",
-    ]);
+  it("has its link sections in order, with only markdown link items inside every H2 section", () => {
+    expect(lines.filter((line) => line.startsWith("## "))).toEqual(["## About", "## Studios", "## Services"]);
+    const afterFirstH2 = lines.slice(lines.indexOf("## About"));
+    for (const line of afterFirstH2) {
+      if (line === "" || line.startsWith("## ")) continue;
+      expect(line).toMatch(/^- \[.+\]\(https:\/\/[^)]+\)/);
+    }
   });
 
-  it("puts booking rules, studio booking links and special cases in the intro before the first H2", () => {
+  it("puts booking rules, studio booking links, pricing note and policies in the intro before the first H2", () => {
     const start = lines.indexOf("### How to book");
-    const end = lines.indexOf("## About");
+    const prices = lines.indexOf("### Prices");
+    const policies = lines.indexOf("### Policies");
+    const firstH2 = lines.indexOf("## About");
     expect(start).toBeGreaterThan(2);
-    expect(start).toBeLessThan(end);
-    expect(lines.slice(start + 2, end - 1)).toEqual([
+    expect(start).toBeLessThan(prices);
+    expect(prices).toBeLessThan(policies);
+    expect(policies).toBeLessThan(firstH2);
+    expect(lines.slice(start + 2, prices - 1)).toEqual([
       "- Online booking is preferred. The number, (516) 749-8219, takes calls and texts.",
       `- ${business.firstVisitOffer} First-time clients can book online, like anyone else.`,
       "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li",
@@ -46,21 +50,18 @@ describe("buildLlmsTxt", () => {
       "- Manual Lymphatic Drainage: book the standard service online. Post-operative clients should call (516) 749-8219 first.",
       `- Couples Massage is offered in Farmingdale only. ${business.couplesTogether} Book by phone or text, (516) 749-8219.`,
     ]);
+    expect(lines[prices + 2]).toBe(note);
+    expect(text.split(note)).toHaveLength(2);
+    expect(lines.slice(policies + 2, firstH2 - 1)).toEqual(Object.values(business.policies).map((p) => `- ${p}`));
     expect(text.split("First-time clients")).toHaveLength(2);
   });
 
-  it("links to the About page, with who founded the practice and what a client gets under it", () => {
+  it("links to the About page with who founded the practice and what a client gets in its description", () => {
     const founderName = `${business.founder.givenName} ${business.founder.familyName}`;
     const start = lines.indexOf("## About");
-    expect(lines.slice(start + 2, start + 9)).toEqual([
-      "- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about)",
-      `- Founded in 2020 by ${founderName}, a licensed massage therapist.`,
-      `- ${founderName} won the Massage Therapist category at the Long Island Beauty Awards in 2025, and 2024.`,
-      "- Each session is tailored to you.",
-      "- Once you find a therapist you like, you can ask for them each time you book.",
-      "- A 60-minute massage is 60 minutes on the table.",
-      "",
-    ]);
+    expect(lines[start + 2]).toBe(
+      `- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about): Founded in 2020 by ${founderName}, a licensed massage therapist. ${founderName} won the Massage Therapist category at the Long Island Beauty Awards in 2025, and 2024. Each session is tailored to you. Once you find a therapist you like, you can ask for them each time you book. A 60-minute massage is 60 minutes on the table.`,
+    );
   });
 
   it("gives each studio its address, phone, booking URL and page URL", () => {
@@ -136,11 +137,6 @@ describe("buildLlmsTxt", () => {
 
   it("gives no price for couples massage, and does not mention one", () => {
     expect(entry("Couples Massage")).not.toMatch(/\$|price/i);
-  });
-
-  it("says once, above the services, how recent the prices are", () => {
-    expect(lines[lines.indexOf("## Services") + 2]).toBe(note);
-    expect(text.split(note)).toHaveLength(2);
   });
 
   it("leaves a service's restriction to its summary, which carries it", () => {
