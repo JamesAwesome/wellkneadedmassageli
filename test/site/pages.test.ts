@@ -1026,6 +1026,9 @@ describe("the About page", () => {
       [`${givenName} ${familyName}`, `Founder, ${role}`],
     ]);
     expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(`${givenName} ${familyName}`);
+    // Her own account of herself, as a quotation and nowhere else on the page.
+    expect(clean(people[0].querySelector("blockquote"))).toBe(business.founder.statement);
+    expect(clean(main()).split(business.founder.statement)).toHaveLength(2);
   });
 
   it("states the recognition on record, with its event, years and category from the facts", () => {

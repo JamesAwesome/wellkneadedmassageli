@@ -74,6 +74,9 @@ const farmingdale = studio("farmingdale");
           <p>Founder, {founder.role}</p>
         </div>
         <div class="more">
+          <blockquote>
+            <p>{founder.statement}</p>
+          </blockquote>
           <p>
             {founder.givenName} was a winner at the <a href={recognition.url}>{recognition.event}</a> in{" "}
             {recognition.years.join(" and ")}, most recently in the {recognition.category} category.
@@ -191,6 +194,13 @@ const farmingdale = studio("farmingdale");
 
   .more {
     grid-column: 1 / -1;
+  }
+
+  /* Her own words: a gold hairline down the side, and no quotation marks. */
+  .more blockquote {
+    margin: 0 0 var(--space-md);
+    padding-left: var(--space-md);
+    border-left: var(--rule-hair) solid var(--color-ornament);
   }
 
   .more :global(picture) {
