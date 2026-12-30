@@ -11,7 +11,7 @@ import { count, list, massageTypes, priceNote, townsOf } from "../words";
 // Shared services across both studios; Farmingdale-only services are qualified separately below.
 const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "prenatal", "buccal", "lymphatic-drainage"];
 
-const { firstVisitOffer, locations, name, practitioners } = business;
+const { firstVisitOffer, firstVisitOfferApplied, locations, name, practitioners } = business;
 const where = townsOf(locations.map((l) => l.slug));
 const services = await getServices();
 const towns = list(locations.map((l) => l.name));
@@ -38,7 +38,7 @@ const description = `${shared} in ${where}; ${farmingdaleExtras} in ${studio("fa
     {locations.map((l) => <BookingAction studio={l.slug} />)}
   </div>
 
-  <p>{priceNote} {firstVisitOffer}</p>
+  <p>{priceNote} {firstVisitOffer} {firstVisitOfferApplied}</p>
 
   <nav aria-label="On this page">
     <ul class="jump columns" role="list">

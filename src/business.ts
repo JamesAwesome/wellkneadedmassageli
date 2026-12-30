@@ -266,6 +266,8 @@ export const business = {
   },
   // Source: maintainer, 2026-12-27; also on both booking listings.
   firstVisitOffer: "New clients get 20% off their first appointment.",
+  // Source: maintainer, 2026-12-30.
+  firstVisitOfferApplied: "It is applied in the studio at checkout.",
   // Source: maintainer, 2026-12-27.
   firstVisitBooking: "First-time clients can book online, like anyone else.",
   // Source: maintainer, 2026-12-27.
@@ -298,6 +300,7 @@ export const business = {
   founder: { givenName: string; familyName: string; role: string; statement: string };
   recognition: { event: string; url: string; years: number[]; category: string };
   firstVisitOffer: string;
+  firstVisitOfferApplied: string;
   firstVisitBooking: string;
   couplesTogether: string;
   pricesAsOf: string;
