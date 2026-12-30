@@ -168,15 +168,17 @@ describe("studioLd", () => {
     expect(studioLd("wantagh", [])).toMatchObject({ image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" });
   });
 
-  it("lists the studio's services, each as its own entry says, but for the prices", () => {
+  it("lists the studio's services, each as its own entry says, but for the prices and the other studio", () => {
     const { hasOfferCatalog } = studioLd("wantagh", at("wantagh")) as any;
     expect(hasOfferCatalog["@type"]).toBe("OfferCatalog");
     expect(hasOfferCatalog.name).toBe("Massage services in Wantagh");
     const services = (servicesListLd(at("wantagh")) as any).itemListElement.map((e: any) => e.item);
     expect(services).toHaveLength(7);
+    // The page speaks for this studio alone: its prices, and no other as provider or area.
+    const here = { areaServed: ["Wantagh, NY"], provider: [{ "@id": "https://wellkneadedmassageli.com/wantagh#studio" }] };
     const withoutOffers = ({ offers, ...rest }: any) => (expect(offers).not.toEqual([]), rest);
     expect(hasOfferCatalog.itemListElement.map((o: any) => ({ ...o, itemOffered: withoutOffers(o.itemOffered) }))).toEqual(
-      services.map((s: any) => ({ "@type": "Offer", itemOffered: withoutOffers(s) })),
+      services.map((s: any) => ({ "@type": "Offer", itemOffered: { ...withoutOffers(s), ...here } })),
     );
   });
 

@@ -245,8 +245,11 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
       const own = htmlFiles.includes(`services/${s.id}.html`);
       expect(node.url).toBe(origin + servicePath(s, own));
       const providers = [node.provider].flat() as Node[];
-      expect(providers.map((p) => p["@id"])).toEqual(s.studios.map((slug) => idOf(studio(slug))));
-      expect(node.areaServed).toEqual(s.studios.map((slug) => `${studio(slug).locality}, NY`));
+      // A studio's own page shows the service there only, and says no more than that.
+      const here = locations.find((l) => file === `${l.slug}.html`);
+      const shown = here ? [here.slug] : s.studios;
+      expect(providers.map((p) => p["@id"])).toEqual(shown.map((slug) => idOf(studio(slug))));
+      expect(node.areaServed).toEqual(shown.map((slug) => `${studio(slug).locality}, NY`));
       // On its own page a service describes its studios, rather than pointing to them.
       if (file.startsWith("services/")) expect(providers.map((p) => p.name)).toEqual(s.studios.map((slug) => studio(slug).displayName));
     }

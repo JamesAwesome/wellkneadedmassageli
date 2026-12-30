@@ -145,16 +145,20 @@ function priceOffers(entry: ServiceEntry, at: readonly StudioSlug[]): object[] {
   );
 }
 
-/** A service, with its prices at the studios whose prices the page shows. */
-function service(entry: ServiceEntry, pricedAt: readonly StudioSlug[] = entry.studios): object {
-  const offers = priceOffers(entry, pricedAt);
+/**
+ * A service as the page shows it: at these studios, with their prices. A
+ * studio's own page speaks for that studio alone, so it names no other as the
+ * provider or the area.
+ */
+function service(entry: ServiceEntry, at: readonly StudioSlug[] = entry.studios): object {
+  const offers = priceOffers(entry, at);
   return {
     "@type": "Service",
     name: entry.name,
     url: serviceUrl(entry),
     description: entry.prose.summary,
-    areaServed: entry.studios.map((slug) => townsOf([slug])),
-    provider: entry.studios.map((slug) => ({ "@id": studioId(slug) })),
+    areaServed: at.map((slug) => townsOf([slug])),
+    provider: at.map((slug) => ({ "@id": studioId(slug) })),
     ...(offers.length > 0 && { offers }),
   };
 }
