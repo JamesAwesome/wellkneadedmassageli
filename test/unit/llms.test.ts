@@ -30,7 +30,6 @@ describe("buildLlmsTxt", () => {
       "## Studios",
       "## Services",
       "## Policies",
-      "## Other",
     ]);
   });
 
@@ -140,10 +139,6 @@ describe("buildLlmsTxt", () => {
     const { name, restriction } = business.services.find((s) => s.id === "prenatal")!;
     expect(restriction).toBeTruthy();
     expect(entry(name)).not.toContain(restriction);
-  });
-
-  it("links to the Table Talk Society", () => {
-    expect(text).toContain(`](${business.url}/table-talk-society)`);
   });
 
   it("contains no .html URL", () => {

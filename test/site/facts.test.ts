@@ -407,7 +407,6 @@ describe("published addresses", () => {
     "/farmingdale",
     "/wantagh",
     "/about",
-    "/table-talk-society",
     "/services",
     "/services/couples-massage",
     "/services/lymphatic-drainage",
