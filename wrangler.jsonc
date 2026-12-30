@@ -8,16 +8,19 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // Until the domain moves, production is served at
-  // wellkneadedmassageli.<account>.workers.dev. public/_headers marks every
-  // workers.dev host noindex, so it cannot compete with the live site.
+  // Production is also reachable at wellkneadedmassageli.<account>.workers.dev.
+  // public/_headers marks every workers.dev host noindex, so it cannot compete
+  // with the real domain.
   "workers_dev": true,
   // Pull request previews (.github/workflows/preview.yml) go to a second
   // Worker, wellkneadedmassageli-preview, so the token that pull request
   // branches can reach has no power over this one.
   "preview_urls": true,
-  "previews": {}
-  // No custom domain yet, on purpose. The live domain still points at the old
-  // host; it is added here at cutover, with the owner's and maintainer's
-  // approval.
+  "previews": {},
+  // The real domain, moved here at cutover. The apex is the canonical address;
+  // a Cloudflare redirect rule on the zone sends www to it.
+  "routes": [
+    { "pattern": "wellkneadedmassageli.com", "custom_domain": true },
+    { "pattern": "www.wellkneadedmassageli.com", "custom_domain": true }
+  ]
 }
