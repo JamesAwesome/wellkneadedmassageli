@@ -1055,7 +1055,7 @@ describe("the About page", () => {
     const { event, years, category } = business.recognition;
     const line = [...main().querySelectorAll("p")].map(clean).find((p) => p.includes(event));
     expect(line).toBe(
-      `${business.founder.givenName} won the ${category} category at the ${event} in ${years.at(-1)}, and was also a winner in ${years.slice(0, -1).join(" and ")}.`,
+      `${business.founder.givenName} won the ${category} category at the ${event} in ${[...years].reverse().join(", and ")}.`,
     );
   });
 

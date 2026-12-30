@@ -256,8 +256,8 @@ export const business = {
     statement:
       "Using my hands as well as my heart, I help my clients relax and bring them back to a world where life is manageable. If you’re looking for a break from reality or maybe need some relief from medical issues, I can help. You’ll find me to be friendly, respectful and professional. I love what I do and I hope to share that with the world. Feel free to make an appointment or contact me for any information.",
   },
-  // Source: the organiser's winners page for 2025; the owner for 2024. The
-  // category is recorded for 2025 only.
+  // Source: the organiser's winners page for 2025; the owner for 2024, and the
+  // maintainer, on 2026-12-30, that the category was the same in both years.
   recognition: {
     event: "Long Island Beauty Awards",
     url: "https://beautyaffairli.com/beauty-awards",

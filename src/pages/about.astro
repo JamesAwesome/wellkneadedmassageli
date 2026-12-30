@@ -11,6 +11,8 @@ import { aboutPageLd, organizationLd } from "../structured-data";
 import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
 const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
+// "2025, and 2024": the latest year first.
+const recognisedIn = [...recognition.years].reverse().join(", and ");
 const towns = locations.map((l) => l.locality);
 const where = townsOf(locations.map((l) => l.slug));
 const wantagh = studio("wantagh");
@@ -79,8 +81,7 @@ const farmingdale = studio("farmingdale");
           </blockquote>
           <p>
             {founder.givenName} won the {recognition.category} category at the{" "}
-            <a href={recognition.url}>{recognition.event}</a> in {recognition.years.at(-1)}, and was also a winner in{" "}
-            {recognition.years.slice(0, -1).join(" and ")}.
+            <a href={recognition.url}>{recognition.event}</a> in {recognisedIn}.
           </p>
           <Picture
             class="certificate"
