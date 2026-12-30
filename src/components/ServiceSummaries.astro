@@ -1,9 +1,11 @@
 ---
-// Each service's name, linked to its description, beside its one-sentence
-// summary and this studio's prices. For a studio's own page; the home page keeps
-// the short ServiceList.
+// A studio's services as a menu, for its own page: each name beside that
+// studio's prices. The name opens the service's one-sentence summary in place,
+// so the list stays short and nobody is sent to the services page to learn what
+// a service is. The home page keeps the short ServiceList.
 import type { StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
+import { byPhone } from "../words";
 import PriceList from "./PriceList.astro";
 
 interface Props {
@@ -18,54 +20,120 @@ const { services, studio } = Astro.props;
   {
     services.map((s) => (
       <li>
-        <a class="link" href={s.path}>
-          {s.name}
-        </a>
-        <div>
+        <details>
+          <summary>{s.name}</summary>
           <p>{s.prose.summary}</p>
-          <PriceList entry={s} at={studio} />
-        </div>
+          {s.prose.ownPage && (
+            <a class="link" href={s.path}>
+              More about {s.name.toLowerCase()}
+            </a>
+          )}
+        </details>
+        {s.booking === "phone" ? <p class="how">Booked {byPhone}.</p> : <PriceList entry={s} at={studio} />}
       </li>
     ))
   }
 </ul>
 
 <style>
+  /* Hallmark · component: service menu · design-system: design.md
+   * states: default · hover · focus · active · open (a disclosure: no disabled, loading, error or success)
+   * pre-emit critique: P4 H4 E4 S4 R5 V4 */
   ul {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     max-width: none;
     margin-top: var(--space-md);
     padding: 0;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
     list-style: none;
   }
 
   li {
-    padding-block: var(--space-xs) var(--space-md);
+    padding-bottom: var(--space-sm);
     border-top: var(--rule-hair) solid var(--color-rule);
   }
 
-  a {
+  /* The name is the control: thumb-sized, with a plus that turns to a minus. */
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: var(--size-tap);
+    color: var(--color-accent);
     font-family: var(--font-display);
     font-size: var(--text-entry);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "+";
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+
+  details[open] summary::after {
+    content: "\2212";
+  }
+
+  summary:active {
+    color: var(--color-accent-deep);
   }
 
   p {
     margin: 0;
   }
 
-  /* The names share a column as wide as the longest, so none of them wraps. */
-  @media (min-width: 44rem) {
-    ul {
-      grid-template-columns: max-content minmax(0, 1fr);
-      column-gap: var(--space-xl);
-    }
+  details p {
+    color: var(--color-muted);
+  }
 
+  details[open] {
+    padding-bottom: var(--space-xs);
+  }
+
+  .how {
+    color: var(--color-muted);
+  }
+
+  /* The prices sit straight under the name. */
+  li :global(.prices) {
+    margin-top: 0;
+  }
+
+  @media (hover: hover) {
+    summary:hover {
+      color: var(--color-accent-deep);
+    }
+  }
+
+  /* Names in the left third, each beside its prices; a summary opens under its name. */
+  @media (min-width: 44rem) {
     li {
       display: grid;
-      grid-template-columns: subgrid;
-      grid-column: 1 / -1;
-      align-items: baseline;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-xl);
+      padding-bottom: 0;
+    }
+
+    /* Level with the name, which is centred in its 44px. */
+    li > :global(.prices),
+    .how {
+      align-self: start;
+      margin-top: 0;
+      padding-top: calc((var(--size-tap) - 1lh) / 2);
+    }
+
+    details[open] {
+      padding-bottom: var(--space-md);
     }
   }
 </style>

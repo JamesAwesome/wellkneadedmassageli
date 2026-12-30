@@ -100,7 +100,10 @@ const sections = [
         </p>
       ))
     }
-    <a class="link" href={path("services")}>See all massage services</a>
+    <div class="actions">
+      <BookingAction studio={slug} variant="solid" />
+      <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+    </div>
   </section>
 
   {

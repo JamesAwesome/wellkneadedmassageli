@@ -137,7 +137,7 @@ describe("prices", () => {
 
   it.each(locations)("on $name's page are that studio's, beside each service it offers", ({ slug }) => {
     const items = [...load(`${slug}.html`).getElementById("services")!.closest("section")!.querySelectorAll("li")];
-    expect(items.map((li) => [clean(li.querySelector("a")), shownIn(li).map(({ rows }) => rows)])).toEqual(
+    expect(items.map((li) => [clean(li.querySelector("summary")), shownIn(li).map(({ rows }) => rows)])).toEqual(
       servicesAt(slug).map((s) => [s.name, prices[slug][s.id] ? [prices[slug][s.id]] : []]),
     );
   });
