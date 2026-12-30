@@ -137,7 +137,7 @@ export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): o
     "@context": context,
     ...studioWithHours(l),
     ...studioImage(l),
-    sameAs: [l.bookingUrl, business.social.facebook, business.social.instagram],
+    sameAs: [l.bookingUrl],
     parentOrganization: { "@id": ORG_ID },
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
     // schema.org lists what a business offers as Offers. Each of these says what

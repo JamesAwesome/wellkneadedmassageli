@@ -26,7 +26,6 @@ describe("buildLlmsTxt", () => {
 
   it("has its sections in order", () => {
     expect(lines.filter((line) => line.startsWith("## "))).toEqual([
-      "## How to book",
       "## About",
       "## Studios",
       "## Services",
@@ -34,9 +33,11 @@ describe("buildLlmsTxt", () => {
     ]);
   });
 
-  it("puts booking rules, studio booking links and special cases under How to book", () => {
-    const start = lines.indexOf("## How to book");
+  it("puts booking rules, studio booking links and special cases in the intro before the first H2", () => {
+    const start = lines.indexOf("### How to book");
     const end = lines.indexOf("## About");
+    expect(start).toBeGreaterThan(2);
+    expect(start).toBeLessThan(end);
     expect(lines.slice(start + 2, end - 1)).toEqual([
       "- Online booking is preferred. The number, (516) 749-8219, takes calls and texts.",
       `- ${business.firstVisitOffer} First-time clients can book online, like anyone else.`,

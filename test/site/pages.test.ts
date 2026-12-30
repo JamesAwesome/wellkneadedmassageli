@@ -517,7 +517,7 @@ describe("the home page", () => {
 
   it("describes both towns and main services in its meta description", () => {
     expect(doc.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "Massage therapy in Farmingdale and Wantagh, NY: Swedish, deep tissue, prenatal, sports and couples massage. Book online or call (516) 749-8219.",
+      "Swedish and deep tissue massage and manual lymphatic drainage in Farmingdale and Wantagh, NY; sports and couples (by phone) in Farmingdale. Call (516) 749-8219.",
     );
   });
 });
@@ -793,7 +793,7 @@ describe("the services page", () => {
     );
     expect(page().querySelector("h1")?.textContent).toBe("Massage services in Farmingdale and Wantagh, NY");
     expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "Swedish, deep tissue, prenatal, sports and couples massage and manual lymphatic drainage in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219.",
+      "Swedish, deep tissue, prenatal and buccal massage and manual lymphatic drainage in Farmingdale and Wantagh, NY; sports and couples (by phone) in Farmingdale.",
     );
   });
 

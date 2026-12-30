@@ -195,20 +195,12 @@ describe("studioLd", () => {
     expect(studioLd("wantagh", [])).toMatchObject({ image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" });
   });
 
-  it("links a studio to its booking listing and social profiles in sameAs", () => {
+  it("links each studio to its own booking listing in sameAs", () => {
     expect(studioLd("farmingdale", [])).toMatchObject({
-      sameAs: [
-        "https://www.massagebook.com/biz/well-kneaded-massage-li",
-        business.social.facebook,
-        business.social.instagram,
-      ],
+      sameAs: ["https://www.massagebook.com/biz/well-kneaded-massage-li"],
     });
     expect(studioLd("wantagh", [])).toMatchObject({
-      sameAs: [
-        "https://www.massagebook.com/therapists/WellKneadedMassageLI",
-        business.social.facebook,
-        business.social.instagram,
-      ],
+      sameAs: ["https://www.massagebook.com/therapists/WellKneadedMassageLI"],
     });
   });
 

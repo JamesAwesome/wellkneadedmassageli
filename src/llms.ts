@@ -89,7 +89,7 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     "> Massage therapy at two studios on Long Island, New York: Farmingdale and Wantagh.",
     "",
-    "## How to book",
+    "### How to book",
     "",
     ...bookingNotes(entries),
     "",
