@@ -31,8 +31,7 @@ jobs:
   # request whose `site` check passed ("protect main" ruleset), and the
   # production environment accepts deployments from main only, so a workflow on
   # another branch cannot reach the production token. To roll back, revert the
-  # pull request. Until the custom domain is added to wrangler.jsonc at cutover,
-  # production is the Worker's workers.dev address.
+  # pull request. Production is the real domain, named in wrangler.jsonc.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: site

@@ -3,7 +3,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
 
-# Production before the domain moves, and every pull request preview, is served
-# from a workers.dev host. Keep all of them out of search results.
+# Production's workers.dev address and every pull request preview are served
+# from a workers.dev host. Keep all of them out of search results; the real
+# domain carries no such header.
 https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
