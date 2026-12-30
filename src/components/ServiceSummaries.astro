@@ -20,7 +20,8 @@ const { services, studio } = Astro.props;
   {
     services.map((s) => (
       <li>
-        <details>
+        {/* Who a service is not for is in its summary: that one starts open, beside the booking button. */}
+        <details open={Boolean(s.restriction)}>
           <summary>{s.name}</summary>
           <p>{s.prose.summary}</p>
           {s.prose.ownPage && (
@@ -96,6 +97,11 @@ const { services, studio } = Astro.props;
 
   details p {
     color: var(--color-muted);
+  }
+
+  /* Small, so the longest fits one line at 320px. */
+  details .link {
+    font-size: var(--text-sm);
   }
 
   details[open] {

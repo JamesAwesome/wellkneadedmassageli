@@ -596,11 +596,11 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(names).toEqual(servicesAt(l.slug).map((s) => s.name));
   });
 
-  it("opens each service's summary, in its own words, under its name, closed at first", () => {
+  it("opens each service's summary, in its own words, under its name: closed at first, unless it says who the service is not for", () => {
     for (const li of servicesSection.querySelectorAll("li")) {
       const s = business.services.find((x) => x.name === clean(li.querySelector("summary")))!;
       const file = readFileSync(join(import.meta.dirname, `../../src/content/services/${s.id}.md`), "utf8");
-      expect(li.querySelector("details")!.hasAttribute("open")).toBe(false);
+      expect(li.querySelector("details")!.hasAttribute("open")).toBe(Boolean(s.restriction));
       expect(clean(li.querySelector("details p"))).toBe(file.match(/^summary: "(.*)"$/m)![1]);
     }
   });
