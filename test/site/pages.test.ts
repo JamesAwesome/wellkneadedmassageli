@@ -568,6 +568,8 @@ describe.each(business.locations)("the $name page", (l) => {
     const link = [...doc.querySelectorAll("main .closing a")].find((a) => a.getAttribute("href") === `/${other.slug}`);
     expect(clean(link!)).toBe(`See our ${other.name} studio`);
     expect(link!.classList.contains("link")).toBe(true);
+    // The link is the whole line.
+    expect(clean(link!.closest(".closing"))).toBe(`See our ${other.name} studio`);
   });
 
   it("has jump links after the action row, one for each place, in the order of the page", () => {
