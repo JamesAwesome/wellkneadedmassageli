@@ -44,7 +44,7 @@ describe("buildLlmsTxt", () => {
     expect(policies).toBeLessThan(firstH2);
     expect(lines.slice(start + 2, prices - 1)).toEqual([
       "- Online booking is preferred. The number, (516) 749-8219, takes calls and texts.",
-      `- ${business.firstVisitOffer} First-time clients can book online, like anyone else.`,
+      `- ${business.firstVisitOffer} ${business.firstVisitOfferApplied} First-time clients can book online, like anyone else.`,
       "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li",
       "- Book Wantagh online: https://www.massagebook.com/therapists/WellKneadedMassageLI",
       "- Manual Lymphatic Drainage: book the standard service online. Post-operative clients should call (516) 749-8219 first.",
