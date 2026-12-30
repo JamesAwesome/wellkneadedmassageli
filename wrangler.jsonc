@@ -17,10 +17,8 @@
   // branches can reach has no power over this one.
   "preview_urls": true,
   "previews": {},
-  // The real domain, moved here at cutover. The apex is the canonical address;
-  // a Cloudflare redirect rule on the zone sends www to it.
-  "routes": [
-    { "pattern": "wellkneadedmassageli.com", "custom_domain": true },
-    { "pattern": "www.wellkneadedmassageli.com", "custom_domain": true }
-  ]
+  // The real domain, moved here at cutover. Only the apex belongs to the
+  // Worker. www is a DNS record on the zone, and redirect rules there send www
+  // and plain http to the https apex address before the Worker is asked.
+  "routes": [{ "pattern": "wellkneadedmassageli.com", "custom_domain": true }]
 }
