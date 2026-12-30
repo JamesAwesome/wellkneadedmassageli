@@ -35,7 +35,6 @@ afterAll(() => {
 describe("serving", () => {
   it.each([
     "/",
-    "/table-talk-society",
     "/farmingdale",
     "/wantagh",
     "/about",
@@ -50,8 +49,9 @@ describe("serving", () => {
   });
 
   it.each([
-    ["/table-talk-society/", "/table-talk-society"],
-    ["/table-talk-society.html", "/table-talk-society"],
+    ["/table-talk-society", "/"],
+    ["/table-talk-society/", "/"],
+    ["/table-talk-society.html", "/"],
     ["/index.html", "/"],
     ["/farmingdale/", "/farmingdale"],
     ["/services/", "/services"],

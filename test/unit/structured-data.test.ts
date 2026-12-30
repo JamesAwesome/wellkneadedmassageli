@@ -100,10 +100,15 @@ describe("organizationLd", () => {
 });
 
 describe("organizationLd with the founder", () => {
-  it("adds the founder's given name, and nothing else", () => {
+  it("adds the founder's name, and nothing else", () => {
     expect(organizationLd({ founder: true })).toEqual({
       ...organizationLd(),
-      founder: { "@type": "Person", givenName: business.founder.givenName },
+      founder: {
+        "@type": "Person",
+        name: `${business.founder.givenName} ${business.founder.familyName}`,
+        givenName: business.founder.givenName,
+        familyName: business.founder.familyName,
+      },
     });
   });
 });

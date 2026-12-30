@@ -20,6 +20,7 @@ import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import Hours from "./Hours.astro";
+import RoomPhotographs from "./RoomPhotographs.astro";
 import SecondRoom from "./SecondRoom.astro";
 import ServiceSummaries from "./ServiceSummaries.astro";
 import StudioPanel from "./StudioPanel.astro";
@@ -123,6 +124,7 @@ const sections = [
       </SecondRoom>
     )
   }
+  <RoomPhotographs studio={slug} />
 
   <section class:list={{ pair: !hoursInPanel }}>
     {

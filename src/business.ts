@@ -247,7 +247,15 @@ export const business = {
     giftCertificates: "Gift certificates are sold through MassageBook and are non-refundable.",
   },
   // Source: maintainer, 2026-12-27.
-  founder: { givenName: "Allison", role: "licensed massage therapist" },
+  founder: {
+    givenName: "Allison",
+    familyName: "Morelli",
+    role: "licensed massage therapist",
+    // Source: the owner's own account of herself on her booking profile, supplied by the maintainer on 2026-12-30.
+    // Her words, printed as hers; "and or maybe" tidied to "or maybe".
+    statement:
+      "Using my hands as well as my heart, I help my clients relax and bring them back to a world where life is manageable. If you’re looking for a break from reality or maybe need some relief from medical issues, I can help. You’ll find me to be friendly, respectful and professional. I love what I do and I hope to share that with the world. Feel free to make an appointment or contact me for any information.",
+  },
   // Source: the organiser's winners page for 2025; the owner for 2024. The
   // category is recorded for 2025 only.
   recognition: {
@@ -287,7 +295,7 @@ export const business = {
   preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
-  founder: { givenName: string; role: string };
+  founder: { givenName: string; familyName: string; role: string; statement: string };
   recognition: { event: string; url: string; years: number[]; category: string };
   firstVisitOffer: string;
   firstVisitBooking: string;
@@ -380,7 +388,7 @@ export function couplesByPhone(slug: StudioSlug): Service | undefined {
   return servicesAt(slug).find((s) => s.id === "couples-massage" && s.booking === "phone");
 }
 
-export function path(page: "home" | StudioSlug | "about" | "services" | "table-talk-society"): string {
+export function path(page: "home" | StudioSlug | "about" | "services"): string {
   return page === "home" ? "/" : `/${page}`;
 }
 
@@ -388,25 +396,9 @@ export function servicePath(s: Service, ownPage: boolean): string {
   return `${path("services")}${ownPage ? "/" : "#"}${s.id}`;
 }
 
-interface SocietyEvent {
-  name: string;
-  schedule?: string;
-}
-
-// Source: the owner's previous website. The maintainer confirmed the two schedules on 2026-12-27.
-export const tableTalkSociety: { name: string; path: string; events: readonly SocietyEvent[] } = {
-  name: "Table Talk Society",
-  path: path("table-talk-society"),
-  events: [
-    { name: "Sunday Supper Club" },
-    { name: "Evenings in the Park", schedule: "First Friday of the month" },
-    { name: "Morning Brews & Views", schedule: "Every Saturday" },
-  ],
-};
-
 /**
- * The canonical URL for a page, from its site path ("/table-talk-society") or
- * from the built file's path as Astro reports it ("/table-talk-society.html").
+ * The canonical URL for a page, from its site path ("/about") or
+ * from the built file's path as Astro reports it ("/about.html").
  */
 export function canonicalUrl(path: string): string {
   if (!path.startsWith("/")) throw new Error(`path must start with "/": ${path}`);

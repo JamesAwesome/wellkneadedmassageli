@@ -16,7 +16,7 @@ Well Kneaded Massage LI's marketing website: a mostly static site for a two-loca
 - `src/business.ts` holds the business facts pages may state. A fact goes into `private/research/business-facts.md` with its source first, then there.
 - Service facts (studios, booking method, restriction) live in `src/business.ts`. Each service's writing is one Markdown file in `src/content/services/`, named by the service id. `src/services.ts` joins the two, and the build fails if an id is missing on either side.
 - Every page uses `src/layouts/Base.astro`, which writes the title, description and canonical link.
-- URLs have no trailing slash and no `.html`. `/` and `/table-talk-society` existed on the old site and must keep answering 200 at exactly those paths.
+- URLs have no trailing slash and no `.html`. `/` existed on the old site and must keep answering 200 at exactly that path. The old site's `/table-talk-society` redirects to `/` (`public/_redirects`): the owner moved those events off the site.
 - A new page needs no test of its own: the built-HTML tests run on every page in `dist/`.
 
 ## Changes go through pull requests

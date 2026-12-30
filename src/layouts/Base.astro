@@ -19,11 +19,9 @@ interface Props {
   jsonLd?: object | object[];
   /** The social share image: a path on this site. */
   shareImage?: string;
-  /** Offer booking: the first-visit banner above the header and both studios' booking pages in the footer. Off for Table Talk Society only. */
-  booking?: boolean;
 }
 
-const { title, description, noindex = false, jsonLd, shareImage = "/share.jpg", booking = true } = Astro.props;
+const { title, description, noindex = false, jsonLd, shareImage = "/share.jpg" } = Astro.props;
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
 
@@ -45,11 +43,11 @@ const canonical = canonicalUrl(Astro.url.pathname);
     {jsonLd && <JsonLd data={jsonLd} />}
   </head>
   <body>
-    {booking && <OfferBanner />}
+    <OfferBanner />
     <Header />
     <main>
       <slot />
     </main>
-    <Footer booking={booking} />
+    <Footer />
   </body>
 </html>

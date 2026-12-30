@@ -14,7 +14,6 @@ import {
   servicesMissingAt,
   servicesOnlyAt,
   studio,
-  tableTalkSociety,
   type Location,
   type Prices,
   type Service,
@@ -29,13 +28,13 @@ describe("canonicalUrl", () => {
   });
 
   it("gives inner pages no trailing slash", () => {
-    expect(canonicalUrl("/table-talk-society")).toBe("https://wellkneadedmassageli.com/table-talk-society");
-    expect(canonicalUrl("/table-talk-society/")).toBe("https://wellkneadedmassageli.com/table-talk-society");
+    expect(canonicalUrl("/about")).toBe("https://wellkneadedmassageli.com/about");
+    expect(canonicalUrl("/about/")).toBe("https://wellkneadedmassageli.com/about");
   });
 
   it("drops the file name Astro reports for a built page", () => {
     expect(canonicalUrl("/index.html")).toBe("https://wellkneadedmassageli.com/");
-    expect(canonicalUrl("/table-talk-society.html")).toBe("https://wellkneadedmassageli.com/table-talk-society");
+    expect(canonicalUrl("/about.html")).toBe("https://wellkneadedmassageli.com/about");
     expect(canonicalUrl("/services/index.html")).toBe("https://wellkneadedmassageli.com/services");
   });
 
@@ -93,9 +92,11 @@ describe("business facts", () => {
     });
   });
 
-  it("has the founder's given name and role", () => {
+  it("has the founder's name and role", () => {
     expect(business.founder).toEqual({
       givenName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      familyName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      statement: expect.stringMatching(/^Using my hands .* for any information\.$/),
       role: "licensed massage therapist",
     });
   });
@@ -103,20 +104,6 @@ describe("business facts", () => {
   it("gives an area served for Wantagh only", () => {
     expect(studio("wantagh").areaServed).toBe("Long Island’s South Shore");
     expect(studio("farmingdale").areaServed).toBeUndefined();
-  });
-});
-
-describe("Table Talk Society", () => {
-  it("has the owner's three events, two of them with a schedule", () => {
-    expect(tableTalkSociety).toEqual({
-      name: "Table Talk Society",
-      path: "/table-talk-society",
-      events: [
-        { name: "Sunday Supper Club" },
-        { name: "Evenings in the Park", schedule: "First Friday of the month" },
-        { name: "Morning Brews & Views", schedule: "Every Saturday" },
-      ],
-    });
   });
 });
 
@@ -210,7 +197,7 @@ describe("services and hours", () => {
     expect(path("home")).toBe("/");
     expect(path("farmingdale")).toBe("/farmingdale");
     expect(path("about")).toBe("/about");
-    expect(path("table-talk-society")).toBe("/table-talk-society");
+    expect(path("services")).toBe("/services");
   });
 });
 

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
-import { addressLine, business, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
+import { addressLine, business, path, servicePath, servicesAt, studio } from "../../src/business";
 import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -52,12 +52,7 @@ function expectOwnHost(address: string, fileUrl: string) {
 const phoneNumbers = (text: string) => text.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? [];
 
 describe("the build", () => {
-  it("keeps the two URLs the old site had", () => {
-    expect(htmlFiles).toContain("index.html");
-    expect(htmlFiles).toContain("table-talk-society.html");
-  });
-
-  it("builds exactly the eight pages and the 404", () => {
+  it("builds exactly the seven pages and the 404", () => {
     expect([...htmlFiles].sort()).toEqual(
       [
         "404.html",
@@ -67,7 +62,6 @@ describe("the build", () => {
         "services.html",
         "services/couples-massage.html",
         "services/lymphatic-drainage.html",
-        "table-talk-society.html",
         "wantagh.html",
       ].sort(),
     );
@@ -327,7 +321,7 @@ it("names the founder in structured data only on a page whose text does", () => 
 
 it("puts structured data, with this site's own URLs in it, on every page about the business", () => {
   const without = htmlFiles.filter((f) => !jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "url"));
-  expect(without.sort()).toEqual(["404.html", "table-talk-society.html"]);
+  expect(without.sort()).toEqual(["404.html"]);
 });
 
 describe.each(indexable)("%s", (file) => {
@@ -363,15 +357,13 @@ describe.each(indexable)("%s", (file) => {
     expect(names.filter((n) => n === "robots" || n.endsWith("bot"))).toEqual([]);
   });
 
-  // Table Talk Society is for a different audience (spec section 4).
-  it("announces the first-visit offer above the header, except on Table Talk Society", () => {
+  it("announces the first-visit offer above the header", () => {
     const banner = load(file).querySelector("body > .offer");
-    if (file === "table-talk-society.html") return expect(banner).toBeNull();
     expect(clean(banner!)).toBe(business.firstVisitOffer);
     expect(banner!.nextElementSibling?.tagName).toBe("HEADER");
   });
 
-  it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
+  it("offers both booking pages and the phone, site-wide", () => {
     const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
     for (const l of business.locations) expect(hrefs).toContain(l.bookingUrl);
     expect(hrefs).toContain(`tel:${business.phone.e164}`);
@@ -564,7 +556,7 @@ describe.each(business.locations)("the $name page", (l) => {
   it("shows its own rooms only, each named in its alt text, the first at once", () => {
     const images = [...doc.querySelectorAll("main img")];
     expect(images.map((img) => img.getAttribute("loading"))).toEqual(
-      l.slug === "farmingdale" ? ["eager", "lazy"] : ["eager"],
+      l.slug === "farmingdale" ? ["eager", "lazy", "lazy", "lazy", "lazy"] : ["eager"],
     );
     for (const img of images) {
       expect(img.getAttribute("alt")).toContain(l.displayName);
@@ -1031,17 +1023,30 @@ describe("the About page", () => {
 
   it("shows the team in one photograph, loaded at once, with no caption", () => {
     const images = [...main().querySelectorAll("img")];
-    expect(images).toHaveLength(2);
-    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy"]);
+    expect(images).toHaveLength(3);
+    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy"]);
     expect(images[0].getAttribute("alt")).toMatch(/^The massage therapists of Well Kneaded Massage LI, in black uniforms/);
     expect(main().querySelector("figcaption, figure")).toBeNull();
+  });
+
+  it("shows the founder among the therapists, by the name and role in the facts, and nobody else", () => {
+    const { givenName, familyName, role } = business.founder;
+    const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists");
+    const people = [...heading!.closest("section")!.querySelectorAll("li")];
+    expect(people.map((li) => [...li.querySelectorAll(".who > *")].map(clean))).toEqual([
+      [`${givenName} ${familyName}`, `Founder, ${role}`],
+    ]);
+    expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(`${givenName} ${familyName}`);
+    // Her own account of herself, as a quotation and nowhere else on the page.
+    expect(clean(people[0].querySelector("blockquote"))).toBe(business.founder.statement);
+    expect(clean(main()).split(business.founder.statement)).toHaveLength(2);
   });
 
   it("states the recognition on record, with its event, years and category from the facts", () => {
     const { event, years, category } = business.recognition;
     const line = [...main().querySelectorAll("p")].map(clean).find((p) => p.includes(event));
     expect(line).toBe(
-      `${business.founder.givenName} was a winner at the ${event} in ${years.join(" and ")}, most recently in the ${category} category.`,
+      `${business.founder.givenName} won the ${category} category at the ${event} in ${years.at(-1)}, and was also a winner in ${years.slice(0, -1).join(" and ")}.`,
     );
   });
 
@@ -1053,8 +1058,8 @@ describe("the About page", () => {
 
   it("shows the certificate for the latest year beside it, described by the facts", () => {
     const { event, years, category } = business.recognition;
-    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Recognition")!.closest("section")!;
-    const images = [...section.querySelectorAll("img")];
+    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists")!.closest("section")!;
+    const images = [...section.querySelectorAll(".more img")];
     expect(images).toHaveLength(1);
     expect(images[0].getAttribute("alt")).toBe(
       `Certificate from the ${event}: winner, ${years.at(-1)}, Wellness, ${category}.`,
@@ -1070,10 +1075,10 @@ describe("the About page", () => {
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
     ]);
-    // Before the recognition, then what to expect.
+    // Before the therapists, the founder's recognition among them, then what to expect.
     expect([...main().querySelectorAll("h2")].map(clean).slice(0, 3)).toEqual([
       "How we started",
-      "Recognition",
+      "Our therapists",
       "What you can expect",
     ]);
   });
@@ -1086,11 +1091,11 @@ describe("the About page", () => {
     expect(main().querySelector("img")!.getAttribute("alt")).not.toContain(business.founder.givenName);
   });
 
-  it("uses no honorific or title for anyone, and compares the practice with no other", () => {
+  it("uses no honorific for anyone, calls nobody but the founder by a title, and compares the practice with no other", () => {
     const texts = [spaced(main()), ...[...main().querySelectorAll("img")].map((img) => img.getAttribute("alt")!)];
     expect(texts.length).toBeGreaterThan(1);
     for (const text of texts) {
-      expect(text).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
+      expect(text.replace(`Founder, ${business.founder.role}`, "")).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
       expect(text).not.toMatch(/franchise|chain|membership|competitor/i);
     }
   });
@@ -1117,33 +1122,6 @@ describe("the About page", () => {
     expect(withoutFounder).toEqual({ ...home, subOrganization: studios });
     const keys = entriesOf(organization).map(([key]) => key);
     for (const key of ["logo", "image"]) expect(keys).not.toContain(key);
-  });
-});
-
-describe("table-talk-society.html", () => {
-  const doc = load("table-talk-society.html");
-
-  it("lists each event by name, with its schedule where it has one, and nothing else", () => {
-    const items = [...doc.querySelectorAll("main li")].map((li) => [...li.children].map(clean));
-    expect(items).toEqual(tableTalkSociety.events.map((e) => [e.name, e.schedule].filter(Boolean)));
-  });
-
-  it("has no empty element where an event has no schedule", () => {
-    expect(tableTalkSociety.events.some((e) => !e.schedule)).toBe(true);
-    for (const e of doc.querySelectorAll("main *")) expect(clean(e)).not.toBe("");
-  });
-
-  it("says who presents it, linking home, and does not say what it is", () => {
-    const main = doc.querySelector("main")!;
-    expect(clean(main.querySelector("h1"))).toBe(tableTalkSociety.name);
-    expect(clean(main)).toContain(`${tableTalkSociety.name} is presented by ${business.name}`);
-    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([path("home")]);
-    expect(clean(main)).not.toMatch(/network|communit|massage therap/i);
-  });
-
-  it("mentions neither studio's booking page, anywhere", () => {
-    const html = readFileSync(join(dist, "table-talk-society.html"), "utf8");
-    for (const l of business.locations) expect(html).not.toContain(l.bookingUrl);
   });
 });
 

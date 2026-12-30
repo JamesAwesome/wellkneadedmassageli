@@ -296,7 +296,8 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
 const barred: [what: string, pattern: RegExp][] = [
   ["a currency amount", /[$€£]\s*\d|\b\d+(\.\d+)?\s*(dollars?|bucks|usd)\b/i],
   ["a percentage", /\d\s*(%|percent\b)|\bhalf[\s-](off|price)\b/i],
-  ["a free offer", /\bfree\b|\bcomplimentary\b/i],
+  // "Feel free to" is an invitation, not an offer.
+  ["a free offer", /(?<!\bfeel )\bfree\b|\bcomplimentary\b/i],
   ["a discount", /\bdiscount(s|ed)?\b/i],
   ["an award", /\baward(s|ed)?\b/i],
   ["a superlative", /\bbest\b/i],
@@ -354,6 +355,11 @@ describe("claims", () => {
     expect(claimsIn(text, allowedIn("wantagh.html"))).toContain("a currency amount");
   });
 
+  it("does not take an invitation for a free offer", () => {
+    expect(claimsIn("Feel free to make an appointment.")).toEqual([]);
+    expect(claimsIn("Feel free: the first visit is free.")).toEqual(["a free offer"]);
+  });
+
   it("allows a price only on the pages it is confirmed for", () => {
     expect(claimsIn("30 min $95", allowedIn("farmingdale.html"))).toEqual([]);
     expect(claimsIn("60 min $140, 80 min $170.", allowedIn("wantagh.html"))).toEqual([]);
@@ -401,7 +407,6 @@ describe("published addresses", () => {
     "/farmingdale",
     "/wantagh",
     "/about",
-    "/table-talk-society",
     "/services",
     "/services/couples-massage",
     "/services/lymphatic-drainage",

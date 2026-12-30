@@ -1,2 +1,7 @@
 # The old GoDaddy site listed this path in robots.txt.
 /sitemap.xml /sitemap-index.xml 301
+
+# The old site had this page. The owner moved it off the site.
+/table-talk-society / 301
+/table-talk-society/ / 301
+/table-talk-society.html / 301
