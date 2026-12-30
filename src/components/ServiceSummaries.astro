@@ -5,7 +5,7 @@
 // a link under the summary goes on to the fuller description. The home page keeps the short ServiceList.
 import type { StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
-import { byPhone } from "../words";
+import { toBook } from "../words";
 import PriceList from "./PriceList.astro";
 import Summary from "./Summary.astro";
 
@@ -30,7 +30,7 @@ const { services, studio } = Astro.props;
             More about {s.name.toLowerCase()}
           </a>
         </details>
-        {s.booking === "phone" ? <p class="how">Booked {byPhone}.</p> : <PriceList entry={s} at={studio} />}
+        {s.booking === "phone" ? <p class="how">{toBook}</p> : <PriceList entry={s} at={studio} />}
       </li>
     ))
   }
