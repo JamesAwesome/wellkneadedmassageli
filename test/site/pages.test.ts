@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
-import { addressLine, business, path, servicePath, servicesAt, studio, tableTalkSociety } from "../../src/business";
+import { addressLine, business, path, servicePath, servicesAt, studio } from "../../src/business";
 import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -52,12 +52,7 @@ function expectOwnHost(address: string, fileUrl: string) {
 const phoneNumbers = (text: string) => text.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? [];
 
 describe("the build", () => {
-  it("keeps the two URLs the old site had", () => {
-    expect(htmlFiles).toContain("index.html");
-    expect(htmlFiles).toContain("table-talk-society.html");
-  });
-
-  it("builds exactly the eight pages and the 404", () => {
+  it("builds exactly the seven pages and the 404", () => {
     expect([...htmlFiles].sort()).toEqual(
       [
         "404.html",
@@ -67,7 +62,6 @@ describe("the build", () => {
         "services.html",
         "services/couples-massage.html",
         "services/lymphatic-drainage.html",
-        "table-talk-society.html",
         "wantagh.html",
       ].sort(),
     );
@@ -327,7 +321,7 @@ it("names the founder in structured data only on a page whose text does", () => 
 
 it("puts structured data, with this site's own URLs in it, on every page about the business", () => {
   const without = htmlFiles.filter((f) => !jsonLd(load(f)).flatMap(entriesOf).some(([key]) => key === "url"));
-  expect(without.sort()).toEqual(["404.html", "table-talk-society.html"]);
+  expect(without.sort()).toEqual(["404.html"]);
 });
 
 describe.each(indexable)("%s", (file) => {
@@ -363,15 +357,13 @@ describe.each(indexable)("%s", (file) => {
     expect(names.filter((n) => n === "robots" || n.endsWith("bot"))).toEqual([]);
   });
 
-  // Table Talk Society is for a different audience (spec section 4).
-  it("announces the first-visit offer above the header, except on Table Talk Society", () => {
+  it("announces the first-visit offer above the header", () => {
     const banner = load(file).querySelector("body > .offer");
-    if (file === "table-talk-society.html") return expect(banner).toBeNull();
     expect(clean(banner!)).toBe(business.firstVisitOffer);
     expect(banner!.nextElementSibling?.tagName).toBe("HEADER");
   });
 
-  it.skipIf(file === "table-talk-society.html")("offers both booking pages and the phone, site-wide", () => {
+  it("offers both booking pages and the phone, site-wide", () => {
     const hrefs = [...doc.querySelectorAll("header a, footer a")].map((a) => a.getAttribute("href"));
     for (const l of business.locations) expect(hrefs).toContain(l.bookingUrl);
     expect(hrefs).toContain(`tel:${business.phone.e164}`);
@@ -1098,33 +1090,6 @@ describe("the About page", () => {
     expect(withoutFounder).toEqual({ ...home, subOrganization: studios });
     const keys = entriesOf(organization).map(([key]) => key);
     for (const key of ["logo", "image"]) expect(keys).not.toContain(key);
-  });
-});
-
-describe("table-talk-society.html", () => {
-  const doc = load("table-talk-society.html");
-
-  it("lists each event by name, with its schedule where it has one, and nothing else", () => {
-    const items = [...doc.querySelectorAll("main li")].map((li) => [...li.children].map(clean));
-    expect(items).toEqual(tableTalkSociety.events.map((e) => [e.name, e.schedule].filter(Boolean)));
-  });
-
-  it("has no empty element where an event has no schedule", () => {
-    expect(tableTalkSociety.events.some((e) => !e.schedule)).toBe(true);
-    for (const e of doc.querySelectorAll("main *")) expect(clean(e)).not.toBe("");
-  });
-
-  it("says who presents it, linking home, and does not say what it is", () => {
-    const main = doc.querySelector("main")!;
-    expect(clean(main.querySelector("h1"))).toBe(tableTalkSociety.name);
-    expect(clean(main)).toContain(`${tableTalkSociety.name} is presented by ${business.name}`);
-    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([path("home")]);
-    expect(clean(main)).not.toMatch(/network|communit|massage therap/i);
-  });
-
-  it("mentions neither studio's booking page, anywhere", () => {
-    const html = readFileSync(join(dist, "table-talk-society.html"), "utf8");
-    for (const l of business.locations) expect(html).not.toContain(l.bookingUrl);
   });
 });
 

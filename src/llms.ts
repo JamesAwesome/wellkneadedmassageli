@@ -7,7 +7,6 @@ import {
   path,
   priceGroups,
   studio,
-  tableTalkSociety,
   type Location,
   type StudioSlug,
 } from "./business";
@@ -92,10 +91,6 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "## Policies",
     "",
     ...Object.values(business.policies).map((policy) => `- ${policy}`),
-    "",
-    "## Other",
-    "",
-    link(tableTalkSociety.name, canonicalUrl(tableTalkSociety.path)),
     "",
   ].join("\n");
 }

@@ -1,15 +1,8 @@
 ---
-import { business, canonicalUrl, path, tableTalkSociety } from "../business";
+import { business, canonicalUrl, path } from "../business";
 import Address from "./Address.astro";
 import BookingAction from "./BookingAction.astro";
 
-interface Props {
-  /** Offer each studio's booking page. */
-  booking?: boolean;
-}
-
-const { booking = true } = Astro.props;
-const society = tableTalkSociety;
 const here = canonicalUrl(Astro.url.pathname);
 const current = (href: string) => (canonicalUrl(href) === here ? "page" : undefined);
 ---
@@ -30,7 +23,7 @@ const current = (href: string) => (canonicalUrl(href) === here ? "page" : undefi
               </a>
             </p>
             <Address studio={l.slug} />
-            {booking && <BookingAction studio={l.slug} />}
+            <BookingAction studio={l.slug} />
           </li>
         ))
       }
@@ -39,7 +32,6 @@ const current = (href: string) => (canonicalUrl(href) === here ? "page" : undefi
       <li><a class="link" href={path("about")} aria-current={current(path("about"))}>About</a></li>
       <li><a class="link" href={business.social.facebook}>Facebook</a></li>
       <li><a class="link" href={business.social.instagram}>Instagram</a></li>
-      <li><a class="link" href={society.path} aria-current={current(society.path)}>{society.name}</a></li>
     </ul>
   </div>
 </footer>
