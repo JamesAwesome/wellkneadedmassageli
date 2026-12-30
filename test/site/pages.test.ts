@@ -1022,7 +1022,7 @@ describe("the About page", () => {
     const { givenName, role } = business.founder;
     const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists");
     const people = [...heading!.closest("section")!.querySelectorAll("li")];
-    expect(people.map((li) => [...li.querySelectorAll("h3, p")].map(clean))).toEqual([
+    expect(people.map((li) => [...li.querySelectorAll(".who > *")].map(clean))).toEqual([
       [givenName, role[0].toUpperCase() + role.slice(1)],
     ]);
     expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(givenName);
@@ -1044,8 +1044,8 @@ describe("the About page", () => {
 
   it("shows the certificate for the latest year beside it, described by the facts", () => {
     const { event, years, category } = business.recognition;
-    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Recognition")!.closest("section")!;
-    const images = [...section.querySelectorAll("img")];
+    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists")!.closest("section")!;
+    const images = [...section.querySelectorAll(".more img")];
     expect(images).toHaveLength(1);
     expect(images[0].getAttribute("alt")).toBe(
       `Certificate from the ${event}: winner, ${years.at(-1)}, Wellness, ${category}.`,
@@ -1061,10 +1061,9 @@ describe("the About page", () => {
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
     ]);
-    // Before the recognition, then the therapists and what to expect.
-    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 4)).toEqual([
+    // Before the therapists, the founder's recognition among them, then what to expect.
+    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 3)).toEqual([
       "How we started",
-      "Recognition",
       "Our therapists",
       "What you can expect",
     ]);

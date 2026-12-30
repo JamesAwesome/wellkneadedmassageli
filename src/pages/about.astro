@@ -56,26 +56,6 @@ const farmingdale = studio("farmingdale");
     />
   </section>
 
-  <section class="recognition">
-    <div>
-      <h2>Recognition</h2>
-      <p>
-        {founder.givenName} was a winner at the <a href={recognition.url}>{recognition.event}</a> in{" "}
-        {recognition.years.join(" and ")}, most recently in the {recognition.category} category.
-      </p>
-    </div>
-    <Picture
-      class="certificate"
-      src={certificate.image}
-      alt={certificate.imageAlt}
-      formats={["avif", "webp"]}
-      fallbackFormat="jpg"
-      widths={[320, 480, 768, 1120]}
-      sizes="(min-width: 44rem) min(45vw, 544px), 100vw"
-      loading="lazy"
-    />
-  </section>
-
   <section>
     <h2>Our therapists</h2>
     <ul class="people" role="list">
@@ -86,12 +66,28 @@ const farmingdale = studio("farmingdale");
           formats={["avif", "webp"]}
           fallbackFormat="jpg"
           widths={[160, 320, 480, 640]}
-          sizes="(min-width: 44rem) 224px, 40vw"
+          sizes="(min-width: 44rem) min(30vw, 352px), 40vw"
           loading="lazy"
         />
-        <div>
+        <div class="who">
           <h3>{founder.givenName}</h3>
           <p>{sentenceCase(founder.role)}</p>
+        </div>
+        <div class="more">
+          <p>
+            {founder.givenName} was a winner at the <a href={recognition.url}>{recognition.event}</a> in{" "}
+            {recognition.years.join(" and ")}, most recently in the {recognition.category} category.
+          </p>
+          <Picture
+            class="certificate"
+            src={certificate.image}
+            alt={certificate.imageAlt}
+            formats={["avif", "webp"]}
+            fallbackFormat="jpg"
+            widths={[320, 480, 768]}
+            sizes="(min-width: 44rem) 384px, 100vw"
+            loading="lazy"
+          />
         </div>
       </li>
     </ul>
@@ -165,12 +161,12 @@ const farmingdale = studio("farmingdale");
     border-top: var(--rule-hair) solid var(--color-rule);
   }
 
-  /* One therapist to a row on a phone, the photograph beside the name; side by
-   * side where two fit. */
+  /* One therapist to a row: the photograph, the name beside it, and anything
+   * more about them beneath on a phone and under the name from the breakpoint up. */
   .people {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-person)), 1fr));
-    gap: var(--space-lg) var(--space-2xl);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
     max-width: none;
     margin-top: var(--space-md);
     padding: 0;
@@ -180,7 +176,7 @@ const farmingdale = studio("farmingdale");
   .people li {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    column-gap: var(--space-lg);
+    gap: var(--space-md) var(--space-lg);
     align-items: center;
   }
 
@@ -188,13 +184,22 @@ const farmingdale = studio("farmingdale");
     margin: 0;
   }
 
-  .people p {
+  .who p {
     margin: 0;
     color: var(--color-muted);
   }
 
+  .more {
+    grid-column: 1 / -1;
+  }
+
+  .more :global(picture) {
+    display: block;
+    max-width: var(--size-table);
+    margin-top: var(--space-sm);
+  }
+
   .story,
-  .recognition,
   .studios {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -220,19 +225,32 @@ const farmingdale = studio("farmingdale");
     }
 
     .story,
-    .recognition,
     .studios {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .story,
-    .recognition {
+    .story {
       align-items: center;
     }
 
-    /* The certificate stands on the left, so the two pictures alternate down the page. */
-    .recognition :global(picture) {
-      order: -1;
+    /* The photograph fills the left third, with the name and the rest beside it. */
+    .people li {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-rows: auto auto;
+      column-gap: var(--space-xl);
+    }
+
+    .people li > :global(picture) {
+      grid-row: 1 / -1;
+    }
+
+    .who {
+      align-self: end;
+    }
+
+    .more {
+      grid-column: 2;
+      align-self: start;
     }
 
     .studios h2 {

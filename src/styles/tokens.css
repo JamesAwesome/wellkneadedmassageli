@@ -58,7 +58,6 @@
   --size-price: 6.75em; /* a session's length and price, "100 min $200", on one line; two fit side by side at 320px */
   --size-mark: 2.75rem; /* the logo beside the name in the header */
   --size-studio: 18.25em; /* the least width of a studio beside another: its full name fits one line. In em, for the text around it */
-  --size-person: 22rem; /* the least width of a therapist beside another on the About page: photograph and name */
   --crop-farmingdale: 68% 50%; /* the point of each photograph a crop keeps */
   --crop-wantagh: 50% 50%;
 
