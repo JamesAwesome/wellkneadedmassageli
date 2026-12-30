@@ -394,7 +394,7 @@ export interface PriceGroup {
 /** Direct MassageBook booking link for one session length at a studio. */
 export function priceBookingUrl(slug: StudioSlug, [, , bookingId]: Price): string | undefined {
   if (!bookingId) return undefined;
-  return `https://www.massagebook.com/business/${studio(slug).massageBookId}/booking/?service_id=${bookingId}`;
+  return `https://www.massagebook.com/business/${studio(slug).massageBookId}/booking/?service_id=${bookingId}&src=external`;
 }
 
 /** Direct booking link for a service with a single duration at this studio, or the studio's booking page. */

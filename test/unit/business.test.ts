@@ -224,7 +224,9 @@ describe("prices", () => {
   it("builds direct MassageBook links per length and for single-duration services", () => {
     const swedish = business.services.find((s) => s.id === "swedish")!;
     const buccal = business.services.find((s) => s.id === "buccal")!;
-    expect(priceBookingUrl("farmingdale", swedish.prices!.farmingdale![1])).toBe(deepLink("farmingdale", 1569322));
+    const direct = priceBookingUrl("farmingdale", swedish.prices!.farmingdale![1])!;
+    expect(direct).toBe(deepLink("farmingdale", 1569322));
+    expect(new URL(direct).searchParams.get("src")).toBe("external");
     expect(priceBookingUrl("wantagh", [60, 140])).toBeUndefined();
     expect(serviceBookingUrl(swedish, "farmingdale")).toBe(studio("farmingdale").bookingUrl);
     expect(serviceBookingUrl(buccal, "farmingdale")).toBe(deepLink("farmingdale", 1569378));

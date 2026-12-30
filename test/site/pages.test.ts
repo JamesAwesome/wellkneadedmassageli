@@ -302,6 +302,14 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     expect(links[0].getAttribute("aria-current")).toBe(file === "about.html" ? "page" : null);
   });
 
+  it("includes the visible text inside every link's aria-label", () => {
+    for (const a of doc.querySelectorAll("a[aria-label]")) {
+      const visible = clean(a);
+      if (!visible) continue;
+      expect(a.getAttribute("aria-label")!.toLowerCase(), visible).toContain(visible.toLowerCase());
+    }
+  });
+
   it("claims no rating, review or price range in its structured data, and no price unless it shows prices", () => {
     const keys = jsonLd(doc).flatMap(entriesOf).map(([key]) => key);
     for (const key of ["aggregateRating", "review", "priceRange"]) expect(keys).not.toContain(key);
@@ -642,7 +650,7 @@ describe.each(business.locations)("the $name page", (l) => {
     const priceLinks = [...servicesSection.querySelectorAll("li .prices a")];
     const expectedPriceLinks = servicesAt(l.slug).flatMap((s) =>
       (s.prices?.[l.slug] ?? []).map((row) => [
-        `Book ${row[0]} min ${s.name} in ${l.name}`,
+        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name}`,
         priceBookingUrl(l.slug, row),
       ]),
     );

@@ -65,7 +65,7 @@ export const bookingIds: Record<StudioSlug, Partial<Record<ServiceId, readonly n
 };
 
 export const deepLink = (slug: StudioSlug, serviceId: number) =>
-  `https://www.massagebook.com/business/${businessIds[slug]}/booking/?service_id=${serviceId}`;
+  `https://www.massagebook.com/business/${businessIds[slug]}/booking/?service_id=${serviceId}&src=external`;
 
 /** The services whose prices differ from one studio to the other, so that a page showing both labels each. */
 export const differing: readonly ServiceId[] = ["deep-tissue", "hot-stone"];

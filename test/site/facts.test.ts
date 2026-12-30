@@ -119,6 +119,32 @@ describe("llms.txt", () => {
   });
 });
 
+describe("MassageBook deep links", () => {
+  it("carry src=external everywhere they appear, so website bookings do not incur directory fees", () => {
+    const htmlUrls = htmlFiles.flatMap((file) =>
+      [...load(file).querySelectorAll('a[href*="/business/"][href*="/booking/"]')].map((a) => a.getAttribute("href")!),
+    );
+    const ldUrls = htmlFiles.flatMap((file) =>
+      jsonLd(load(file))
+        .flatMap(entriesOf)
+        .map(([, v]) => v)
+        .filter((v): v is string => typeof v === "string" && /massagebook\.com\/business\/\d+\/booking\//.test(v)),
+    );
+    const llmsUrls =
+      readFileSync(join(dist, "llms.txt"), "utf8").match(
+        /https:\/\/www\.massagebook\.com\/business\/\d+\/booking\/[^\s)]+/g,
+      ) ?? [];
+    for (const group of [htmlUrls, ldUrls, llmsUrls]) {
+      expect(group.length).toBeGreaterThan(0);
+      for (const href of group) {
+        const params = new URL(href).searchParams;
+        expect(params.get("src"), href).toBe("external");
+        expect(params.get("service_id"), href).toMatch(/^\d+$/);
+      }
+    }
+  });
+});
+
 /** A service's typed-out prices at these studios, in the groups a page shows them in. */
 const pricesOf = (s: Service, at: readonly StudioSlug[]): { studios: readonly StudioSlug[]; rows: Row[] }[] => {
   const each = at.flatMap((slug) => (prices[slug][s.id] ? [{ studios: [slug], rows: prices[slug][s.id]! }] : []));
@@ -398,11 +424,15 @@ describe("claims", () => {
 
   it.each(htmlFiles)("%s makes none that is barred, in its text, title, metadata or labels", (file) => {
     const doc = load(file);
-    const attributes = ["content", "alt", "title", "aria-label"].flatMap((name) =>
+    const attributes = ["content", "alt", "title"].flatMap((name) =>
       [...doc.querySelectorAll(`[${name}]`)].map((e) => e.getAttribute(name)!),
     );
+    const ariaLabels = [...doc.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")!);
     const data = jsonLd(doc).flatMap(entriesOf).map(([, v]) => v);
     expect(claimsIn(spaced(doc.body), allowedIn(file))).toEqual([]);
+    for (const label of ariaLabels) {
+      expect(claimsIn(label, allowedIn(file)), label).toEqual([]);
+    }
     for (const text of [clean(doc.querySelector("title")), ...attributes, ...data.map(String)]) {
       expect(claimsIn(text), text).toEqual([]);
     }

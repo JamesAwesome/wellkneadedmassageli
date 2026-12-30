@@ -228,7 +228,7 @@ describe("studioLd", () => {
         name: "60 min",
         price: 145,
         priceCurrency: "USD",
-        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215009",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215009&src=external",
         offeredBy,
       },
       {
@@ -236,7 +236,7 @@ describe("studioLd", () => {
         name: "80 min",
         price: 175,
         priceCurrency: "USD",
-        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215010",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215010&src=external",
         offeredBy,
       },
       {
@@ -244,7 +244,7 @@ describe("studioLd", () => {
         name: "100 min",
         price: 205,
         priceCurrency: "USD",
-        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215011",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215011&src=external",
         offeredBy,
       },
     ]);
@@ -376,32 +376,32 @@ describe("a service's offers", () => {
       [
         [studioId("farmingdale")],
         150,
-        "https://www.massagebook.com/business/17499905/booking/?service_id=1569334",
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569334&src=external",
       ],
       [
         [studioId("farmingdale")],
         180,
-        "https://www.massagebook.com/business/17499905/booking/?service_id=1569335",
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569335&src=external",
       ],
       [
         [studioId("farmingdale")],
         205,
-        "https://www.massagebook.com/business/17499905/booking/?service_id=1569336",
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569336&src=external",
       ],
       [
         [studioId("wantagh")],
         145,
-        "https://www.massagebook.com/business/10600166/booking/?service_id=1215009",
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215009&src=external",
       ],
       [
         [studioId("wantagh")],
         175,
-        "https://www.massagebook.com/business/10600166/booking/?service_id=1215010",
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215010&src=external",
       ],
       [
         [studioId("wantagh")],
         205,
-        "https://www.massagebook.com/business/10600166/booking/?service_id=1215011",
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215011&src=external",
       ],
     ]);
   });
