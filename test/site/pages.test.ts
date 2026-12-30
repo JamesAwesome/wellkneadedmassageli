@@ -733,7 +733,7 @@ describe.each(business.locations)("the $name page", (l) => {
         ? [
             [
               "Are couples massages in the same room?",
-              "Yes. The two of you are side by side in one room, each with your own massage therapist, and each of you chooses your own massage. Couples massage is booked by phone or text.",
+              "Yes. The two of you are side by side in one room, each with your own massage therapist, and each of you chooses your own massage. Call or text to book.",
             ],
           ]
         : []),
