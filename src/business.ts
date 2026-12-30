@@ -27,6 +27,7 @@ export interface Location {
   country: "US"; // for structured data; the written address leaves it out
   inside: string;
   bookingUrl: string;
+  massageBookId: number;
   opened: string;
   rooms: number;
   partition?: true; // between its rooms; it opens to make one room for a couples massage
@@ -59,8 +60,8 @@ export interface Service {
   prices?: Prices; // absent where no price is confirmed, and then nothing is shown
 }
 
-/** A session's length in minutes and its list price in dollars. */
-export type Price = readonly [minutes: number, dollars: number];
+/** A session's length in minutes, list price in dollars, and MassageBook service_id when bookable online. */
+export type Price = readonly [minutes: number, dollars: number, bookingId?: number];
 
 /** The prices at each studio that offers the service, the shortest session first. */
 export type Prices = Partial<Record<StudioSlug, readonly Price[]>>;
@@ -70,8 +71,9 @@ export const DAYS: readonly Day[] = ["monday", "tuesday", "wednesday", "thursday
 const both: readonly StudioSlug[] = ["farmingdale", "wantagh"];
 const farmingdaleOnly: readonly StudioSlug[] = ["farmingdale"];
 
-// Source for prices: the owner's two booking listings, read 2026-12-27; the maintainer approved showing them that
-// day. When they change, change pricesAsOf below too. Couples massage is on neither listing's menu, so it has none.
+// Source for prices and MassageBook service_ids: the owner's two booking listings, read 2026-12-27 and
+// 2026-12-30; the maintainer approved showing prices and deep links. When prices change, change pricesAsOf below too.
+// Couples massage is on neither listing's menu, so it has none.
 const services: readonly Service[] = [
   {
     id: "swedish",
@@ -79,8 +81,18 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     prices: {
-      farmingdale: [[30, 80], [60, 140], [80, 170], [100, 200]],
-      wantagh: [[30, 80], [60, 140], [80, 170], [100, 200]],
+      farmingdale: [
+        [30, 80, 1569321],
+        [60, 140, 1569322],
+        [80, 170, 1569323],
+        [100, 200, 1569324],
+      ],
+      wantagh: [
+        [30, 80, 909480],
+        [60, 140, 821325],
+        [80, 170, 909479],
+        [100, 200, 1049862],
+      ],
     },
   },
   {
@@ -89,8 +101,17 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     prices: {
-      farmingdale: [[30, 95], [60, 150], [80, 180], [100, 210]],
-      wantagh: [[60, 150], [80, 180], [100, 210]],
+      farmingdale: [
+        [30, 95, 1569326],
+        [60, 150, 1569327],
+        [80, 180, 1569328],
+        [100, 210, 1569329],
+      ],
+      wantagh: [
+        [60, 150, 1215024],
+        [80, 180, 1215025],
+        [100, 210, 1215026],
+      ],
     },
   },
   {
@@ -99,8 +120,16 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     prices: {
-      farmingdale: [[60, 150], [80, 180], [100, 205]],
-      wantagh: [[60, 145], [80, 175], [100, 205]],
+      farmingdale: [
+        [60, 150, 1569334],
+        [80, 180, 1569335],
+        [100, 205, 1569336],
+      ],
+      wantagh: [
+        [60, 145, 1215009],
+        [80, 175, 1215010],
+        [100, 205, 1215011],
+      ],
     },
   },
   {
@@ -111,8 +140,16 @@ const services: readonly Service[] = [
     restriction: "The standard service is not for post-operative clients. Please call first.",
     callFirst: "post-operative clients",
     prices: {
-      farmingdale: [[45, 110], [60, 140], [80, 170]],
-      wantagh: [[45, 110], [60, 140], [80, 170]],
+      farmingdale: [
+        [45, 110, 1569344],
+        [60, 140, 1569345],
+        [80, 170, 1569346],
+      ],
+      wantagh: [
+        [45, 110, 900598],
+        [60, 140, 1093404],
+        [80, 170, 1093405],
+      ],
     },
   },
   {
@@ -122,8 +159,16 @@ const services: readonly Service[] = [
     booking: "online",
     restriction: "Not available for high-risk pregnancies.",
     prices: {
-      farmingdale: [[30, 80], [60, 140], [80, 170]],
-      wantagh: [[30, 80], [60, 140], [80, 170]],
+      farmingdale: [
+        [30, 80, 1569353],
+        [60, 140, 1569354],
+        [80, 170, 1569355],
+      ],
+      wantagh: [
+        [30, 80, 909482],
+        [60, 140, 909481],
+        [80, 170, 821337],
+      ],
     },
   },
   {
@@ -132,8 +177,8 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     prices: {
-      farmingdale: [[70, 180]],
-      wantagh: [[70, 180]],
+      farmingdale: [[70, 180, 1569378]],
+      wantagh: [[70, 180, 1558416]],
     },
   },
   {
@@ -142,8 +187,8 @@ const services: readonly Service[] = [
     studios: both,
     booking: "online",
     prices: {
-      farmingdale: [[30, 90]],
-      wantagh: [[30, 90]],
+      farmingdale: [[30, 90, 1861928]],
+      wantagh: [[30, 90, 1828657]],
     },
   },
   {
@@ -152,7 +197,7 @@ const services: readonly Service[] = [
     studios: farmingdaleOnly,
     booking: "online",
     prices: {
-      farmingdale: [[45, 100]],
+      farmingdale: [[45, 100, 1807981]],
     },
   },
   {
@@ -161,7 +206,7 @@ const services: readonly Service[] = [
     studios: farmingdaleOnly,
     booking: "online",
     prices: {
-      farmingdale: [[45, 100]],
+      farmingdale: [[45, 100, 1807982]],
     },
   },
   { id: "couples-massage", name: "Couples Massage", studios: farmingdaleOnly, booking: "phone" },
@@ -183,6 +228,7 @@ const locations: readonly Location[] = [
     country: "US",
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li",
+    massageBookId: 17499905,
     opened: "August 2024",
     rooms: 2,
     partition: true,
@@ -211,6 +257,7 @@ const locations: readonly Location[] = [
     country: "US",
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
+    massageBookId: 10600166,
     opened: "2020",
     rooms: 1,
     parking: ["Valet parking on Saturdays."],
@@ -341,24 +388,44 @@ export interface PriceGroup {
   prices: readonly Price[];
 }
 
+/** Direct MassageBook booking link for one session length at a studio. */
+export function priceBookingUrl(slug: StudioSlug, [, , bookingId]: Price): string | undefined {
+  if (!bookingId) return undefined;
+  return `https://www.massagebook.com/business/${studio(slug).massageBookId}/booking/?service_id=${bookingId}`;
+}
+
+/** Direct booking link for a service with a single duration at this studio, or the studio's booking page. */
+export function serviceBookingUrl(service: Service, slug: StudioSlug): string {
+  const list = service.prices?.[slug];
+  if (list?.length === 1) return priceBookingUrl(slug, list[0]) ?? studio(slug).bookingUrl;
+  return studio(slug).bookingUrl;
+}
+
 /**
- * A service's prices at these studios. One group where they all agree, one for
- * each studio where any differs, and none where no price is confirmed.
+ * A service's prices at these studios. One group where lengths and prices agree,
+ * one for each studio where any differs, and none where no price is confirmed.
  */
 export function priceGroups({ prices }: Service, at: readonly StudioSlug[]): PriceGroup[] {
   const each = at.flatMap((slug) => (prices?.[slug] ? [{ studios: [slug], prices: prices[slug] }] : []));
-  const same = new Set(each.map((group) => JSON.stringify(group.prices))).size === 1;
+  const amounts = (list: readonly Price[]) => list.map(([minutes, dollars]) => [minutes, dollars]);
+  const same = new Set(each.map((group) => JSON.stringify(amounts(group.prices)))).size === 1;
   return same ? [{ studios: each.flatMap((group) => group.studios), prices: each[0].prices }] : each;
 }
 
 /**
  * What is wrong with a service's prices, if it has any: every studio that offers
  * it needs a list, no other may have one, and each list runs from the shortest
- * session to the longest in whole minutes and dollars.
+ * session to the longest in whole minutes and dollars (with an optional positive
+ * integer MassageBook service_id).
  */
 export function priceProblems({ id, studios, prices }: Service): string[] {
   if (!prices) return [];
   const whole = (n: number) => Number.isInteger(n) && n > 0;
+  const validPrice = (price: Price) =>
+    (price.length === 2 || price.length === 3) &&
+    whole(price[0]) &&
+    whole(price[1]) &&
+    (price[2] === undefined || whole(price[2]));
   const priced = Object.keys(prices) as StudioSlug[];
   return [
     ...studios.filter((slug) => !prices[slug]?.length).map((slug) => `"${id}" has no prices for ${slug}`),
@@ -366,7 +433,7 @@ export function priceProblems({ id, studios, prices }: Service): string[] {
     ...priced.flatMap((slug) => {
       const list = prices[slug] ?? [];
       const inOrder = list.every(([minutes], i) => i === 0 || minutes > list[i - 1][0]);
-      return inOrder && list.every((price) => price.length === 2 && price.every(whole))
+      return inOrder && list.every(validPrice)
         ? []
         : [`"${id}" has a malformed price list for ${slug}`];
     }),

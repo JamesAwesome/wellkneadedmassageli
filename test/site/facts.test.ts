@@ -14,7 +14,7 @@ import {
   type Service,
   type StudioSlug,
 } from "../../src/business";
-import { differing, note, prices, type Row } from "../prices";
+import { bookingIds, deepLink, differing, note, prices, type Row } from "../prices";
 import { coordinates, hoursLines, schedules } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -62,8 +62,15 @@ describe.each(htmlFiles)("%s", (file) => {
   });
 
   it("sends every booking link to the studio it names", () => {
+    const allowedUrls = (slug: StudioSlug) => [
+      studio(slug).bookingUrl,
+      ...Object.values(bookingIds[slug]).flat().map((id) => deepLink(slug, id!)),
+    ];
     for (const a of doc.querySelectorAll('a[href*="massagebook"]')) {
-      expect(named(clean(a)).map((l) => l.bookingUrl), clean(a)).toEqual([a.getAttribute("href")]);
+      const label = a.getAttribute("aria-label") || clean(a);
+      const studios = named(label);
+      expect(studios, label).toHaveLength(1);
+      expect(allowedUrls(studios[0].slug), label).toContain(a.getAttribute("href"));
     }
   });
 
@@ -259,22 +266,28 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
     if (own) expect(ofType("Service").map((n) => n.name)).toEqual(servicesAt(own.slug).map((s) => s.name));
   });
 
-  it("offers a service, or a session at a price, and says nothing else of the offer", () => {
+  it("offers a service, or a session at a price with its direct booking link, and says nothing else of the offer", () => {
     for (const node of ofType("Offer")) {
-      const keys = "itemOffered" in node ? ["@type", "itemOffered"] : ["@type", "name", "offeredBy", "price", "priceCurrency"];
+      const keys =
+        "itemOffered" in node ? ["@type", "itemOffered"] : ["@type", "name", "offeredBy", "price", "priceCurrency", "url"];
       expect(Object.keys(node).sort()).toEqual(keys);
     }
   });
 
-  it("prices each service as the page shows it, in dollars, at the studios that charge it", () => {
+  it("prices each service as the page shows it, in dollars, with each studio's direct booking URL", () => {
     const own = locations.find((l) => file === `${l.slug}.html`);
     for (const node of ofType("Service")) {
       const s = services.find((x) => x.name === node.name)!;
       const offers = (node.offers ?? []) as Node[];
       for (const offer of offers) expect(offer.priceCurrency).toBe("USD");
-      const given = offers.map((o) => [(o.offeredBy as Node[]).map((by) => by["@id"]), o.name, `$${o.price}`]);
-      const expected = pricesOf(s, own ? [own.slug] : s.studios).flatMap(({ studios, rows }) =>
-        rows.map((row) => [studios.map((slug) => idOf(studio(slug))), ...row]),
+      const given = offers.map((o) => [(o.offeredBy as Node[]).map((by) => by["@id"]), o.name, `$${o.price}`, o.url]);
+      const at = own ? [own.slug] : s.studios;
+      const expected = at.flatMap((slug) =>
+        (prices[slug][s.id] ?? []).map((row, i) => [
+          [idOf(studio(slug))],
+          ...row,
+          deepLink(slug, bookingIds[slug][s.id]![i]),
+        ]),
       );
       expect(given, s.id).toEqual(expected);
     }

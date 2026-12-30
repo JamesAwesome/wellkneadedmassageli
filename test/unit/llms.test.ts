@@ -119,19 +119,21 @@ describe("buildLlmsTxt", () => {
     expect(entry("Couples Massage")).toContain("Offered in Farmingdale; book by phone or text, (516) 749-8219.");
   });
 
-  it("gives a service's lengths and prices once where the studios agree", () => {
+  it("gives each studio's lengths and prices with direct MassageBook booking links", () => {
     expect(entry("Swedish Massage")).toContain(
-      ". Prices in Farmingdale and Wantagh: 30 min $80, 60 min $140, 80 min $170, 100 min $200. Offered in ",
+      ". Prices in Farmingdale: [30 min $80](https://www.massagebook.com/business/17499905/booking/?service_id=1569321), [60 min $140](https://www.massagebook.com/business/17499905/booking/?service_id=1569322), [80 min $170](https://www.massagebook.com/business/17499905/booking/?service_id=1569323), [100 min $200](https://www.massagebook.com/business/17499905/booking/?service_id=1569324). Prices in Wantagh: [30 min $80](https://www.massagebook.com/business/10600166/booking/?service_id=909480), [60 min $140](https://www.massagebook.com/business/10600166/booking/?service_id=821325), [80 min $170](https://www.massagebook.com/business/10600166/booking/?service_id=909479), [100 min $200](https://www.massagebook.com/business/10600166/booking/?service_id=1049862). Offered in ",
     );
-    expect(entry("Pre-Sports Massage")).toContain(". Prices in Farmingdale: 45 min $100. Offered in ");
+    expect(entry("Pre-Sports Massage")).toContain(
+      ". Prices in Farmingdale: [45 min $100](https://www.massagebook.com/business/17499905/booking/?service_id=1807981). Offered in ",
+    );
   });
 
-  it("gives them for each studio where they differ", () => {
+  it("gives each studio's different prices with its own booking links", () => {
     expect(entry("Hot Stone Massage")).toContain(
-      ". Prices in Farmingdale: 60 min $150, 80 min $180, 100 min $205. Prices in Wantagh: 60 min $145, 80 min $175, 100 min $205. Offered in ",
+      ". Prices in Farmingdale: [60 min $150](https://www.massagebook.com/business/17499905/booking/?service_id=1569334), [80 min $180](https://www.massagebook.com/business/17499905/booking/?service_id=1569335), [100 min $205](https://www.massagebook.com/business/17499905/booking/?service_id=1569336). Prices in Wantagh: [60 min $145](https://www.massagebook.com/business/10600166/booking/?service_id=1215009), [80 min $175](https://www.massagebook.com/business/10600166/booking/?service_id=1215010), [100 min $205](https://www.massagebook.com/business/10600166/booking/?service_id=1215011). Offered in ",
     );
     expect(entry("Deep Tissue Massage")).toContain(
-      ". Prices in Farmingdale: 30 min $95, 60 min $150, 80 min $180, 100 min $210. Prices in Wantagh: 60 min $150, 80 min $180, 100 min $210. Offered in ",
+      ". Prices in Farmingdale: [30 min $95](https://www.massagebook.com/business/17499905/booking/?service_id=1569326), [60 min $150](https://www.massagebook.com/business/17499905/booking/?service_id=1569327), [80 min $180](https://www.massagebook.com/business/17499905/booking/?service_id=1569328), [100 min $210](https://www.massagebook.com/business/17499905/booking/?service_id=1569329). Prices in Wantagh: [60 min $150](https://www.massagebook.com/business/10600166/booking/?service_id=1215024), [80 min $180](https://www.massagebook.com/business/10600166/booking/?service_id=1215025), [100 min $210](https://www.massagebook.com/business/10600166/booking/?service_id=1215026). Offered in ",
     );
   });
 

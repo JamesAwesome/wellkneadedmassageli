@@ -2,7 +2,7 @@
 // How to book a service, and no other way: a button for each studio that offers
 // it, Farmingdale first, or the phone button for one booked by phone. One booked
 // online that is not for everyone offers the call as well, after the booking.
-import { business } from "../business";
+import { business, serviceBookingUrl } from "../business";
 import type { ServiceEntry } from "../services";
 import { phoneLabel } from "../words";
 import BookingAction from "./BookingAction.astro";
@@ -21,7 +21,7 @@ const offering = byPhone ? [] : locations.filter((l) => entry.studios.includes(l
 
 <div class="actions">
   {
-    offering.map((l) => <BookingAction studio={l.slug} />)
+    offering.map((l) => <BookingAction studio={l.slug} href={serviceBookingUrl(entry, l.slug)} />)
   }
   {
     (byPhone || entry.restriction) && (

@@ -8,7 +8,7 @@ import {
   daysByHours,
   fullHours,
   path,
-  priceGroups,
+  priceBookingUrl,
   studio,
   type Location,
   type StudioSlug,
@@ -150,16 +150,20 @@ export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): o
   };
 }
 
-/** An Offer for each length and price at these studios, as the page groups them. */
+/** An Offer for each length and price at each studio, with its direct booking link when confirmed. */
 function priceOffers(entry: ServiceEntry, at: readonly StudioSlug[]): object[] {
-  return priceGroups(entry, at).flatMap(({ studios, prices }) =>
-    prices.map((price) => ({
-      "@type": "Offer",
-      name: priceLabels(price).length,
-      price: price[1],
-      priceCurrency: "USD",
-      offeredBy: studios.map((slug) => ({ "@id": studioId(slug) })),
-    })),
+  return at.flatMap((slug) =>
+    (entry.prices?.[slug] ?? []).map((price) => {
+      const url = priceBookingUrl(slug, price);
+      return {
+        "@type": "Offer",
+        name: priceLabels(price).length,
+        price: price[1],
+        priceCurrency: "USD",
+        ...(url && { url }),
+        offeredBy: [{ "@id": studioId(slug) }],
+      };
+    }),
   );
 }
 

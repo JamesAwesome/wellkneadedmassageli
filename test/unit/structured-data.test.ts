@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- the builders return plain objects, read freely here */
 import { describe, expect, it } from "vitest";
-import { business, servicesAt, studio, type Location, type ServiceId, type StudioSlug } from "../../src/business";
+import { business, priceBookingUrl, servicesAt, studio, type Location, type ServiceId, type StudioSlug } from "../../src/business";
 import { joinServices, type ServiceEntry } from "../../src/services";
 import {
   aboutPageLd,
@@ -223,9 +223,30 @@ describe("studioLd", () => {
     const hotStone = hasOfferCatalog.itemListElement.find((o: any) => o.itemOffered.name === "Hot Stone Massage");
     const offeredBy = [{ "@id": "https://wellkneadedmassageli.com/wantagh#studio" }];
     expect(hotStone.itemOffered.offers).toEqual([
-      { "@type": "Offer", name: "60 min", price: 145, priceCurrency: "USD", offeredBy },
-      { "@type": "Offer", name: "80 min", price: 175, priceCurrency: "USD", offeredBy },
-      { "@type": "Offer", name: "100 min", price: 205, priceCurrency: "USD", offeredBy },
+      {
+        "@type": "Offer",
+        name: "60 min",
+        price: 145,
+        priceCurrency: "USD",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215009",
+        offeredBy,
+      },
+      {
+        "@type": "Offer",
+        name: "80 min",
+        price: 175,
+        priceCurrency: "USD",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215010",
+        offeredBy,
+      },
+      {
+        "@type": "Offer",
+        name: "100 min",
+        price: 205,
+        priceCurrency: "USD",
+        url: "https://www.massagebook.com/business/10600166/booking/?service_id=1215011",
+        offeredBy,
+      },
     ]);
   });
 
@@ -328,22 +349,60 @@ describe("servicesListLd", () => {
 describe("a service's offers", () => {
   const offersOf = (id: ServiceId) => (serviceLd(joinedFixture(id)) as any).offers;
 
-  it("name both studios where the price is the same", () => {
+  it("emit one offer per studio with that studio's direct booking URL", () => {
+    const buccal = business.services.find((s) => s.id === "buccal")!;
     expect(offersOf("buccal")).toEqual([
       {
         "@type": "Offer",
         name: "70 min",
         price: 180,
         priceCurrency: "USD",
-        offeredBy: [{ "@id": studioId("farmingdale") }, { "@id": studioId("wantagh") }],
+        url: priceBookingUrl("farmingdale", buccal.prices!.farmingdale![0]),
+        offeredBy: [{ "@id": studioId("farmingdale") }],
+      },
+      {
+        "@type": "Offer",
+        name: "70 min",
+        price: 180,
+        priceCurrency: "USD",
+        url: priceBookingUrl("wantagh", buccal.prices!.wantagh![0]),
+        offeredBy: [{ "@id": studioId("wantagh") }],
       },
     ]);
   });
 
-  it("are given for each studio where they differ", () => {
-    expect(offersOf("hot-stone").map((o: any) => [o.offeredBy.map((s: any) => s["@id"]), o.price])).toEqual([
-      ...[150, 180, 205].map((price) => [[studioId("farmingdale")], price]),
-      ...[145, 175, 205].map((price) => [[studioId("wantagh")], price]),
+  it("are given for each studio where prices differ too", () => {
+    expect(offersOf("hot-stone").map((o: any) => [o.offeredBy.map((s: any) => s["@id"]), o.price, o.url])).toEqual([
+      [
+        [studioId("farmingdale")],
+        150,
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569334",
+      ],
+      [
+        [studioId("farmingdale")],
+        180,
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569335",
+      ],
+      [
+        [studioId("farmingdale")],
+        205,
+        "https://www.massagebook.com/business/17499905/booking/?service_id=1569336",
+      ],
+      [
+        [studioId("wantagh")],
+        145,
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215009",
+      ],
+      [
+        [studioId("wantagh")],
+        175,
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215010",
+      ],
+      [
+        [studioId("wantagh")],
+        205,
+        "https://www.massagebook.com/business/10600166/booking/?service_id=1215011",
+      ],
     ]);
   });
 

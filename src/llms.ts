@@ -5,7 +5,7 @@ import {
   business,
   canonicalUrl,
   path,
-  priceGroups,
+  priceBookingUrl,
   studio,
   type Location,
   type StudioSlug,
@@ -73,12 +73,18 @@ function bookingNotes(entries: readonly ServiceEntry[]): string[] {
   ];
 }
 
-/** "Prices in Wantagh: 60 min $145, 80 min $175. ", once for each studio where they differ. Empty where there are none. */
+/** "Prices in Farmingdale: [60 min $140](url), ... ", once per studio, with direct booking links where confirmed. */
 function pricesOf(entry: ServiceEntry): string {
-  return priceGroups(entry, entry.studios)
-    .map(({ studios, prices }) => {
-      const each = prices.map(priceLabels).map(({ length, price }) => `${length} ${price}`);
-      return `Prices in ${townNames(studios)}: ${each.join(", ")}. `;
+  return entry.studios
+    .flatMap((slug) => {
+      const list = entry.prices?.[slug];
+      if (!list?.length) return [];
+      const each = list.map((row) => {
+        const { length, price } = priceLabels(row);
+        const url = priceBookingUrl(slug, row);
+        return url ? `[${length} ${price}](${url})` : `${length} ${price}`;
+      });
+      return [`Prices in ${studio(slug).locality}: ${each.join(", ")}. `];
     })
     .join("");
 }

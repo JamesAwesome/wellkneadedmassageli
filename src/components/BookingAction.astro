@@ -9,11 +9,17 @@ interface Props {
   /** Leave out for the studio's usual button. */
   variant?: "solid" | "outline";
   label?: string;
+  /** Direct service booking link when targeting one specific service. */
+  href?: string;
 }
 
 const { studio: slug } = Astro.props;
 const { bookingUrl, name } = studio(slug);
-const { variant = slug === "farmingdale" ? "solid" : "outline", label = `Book ${name}` } = Astro.props;
+const {
+  variant = slug === "farmingdale" ? "solid" : "outline",
+  label = `Book ${name}`,
+  href = bookingUrl,
+} = Astro.props;
 ---
 
-<a class:list={["button", { outline: variant === "outline" }]} href={bookingUrl}>{label}</a>
+<a class:list={["button", { outline: variant === "outline" }]} href={href}>{label}</a>
