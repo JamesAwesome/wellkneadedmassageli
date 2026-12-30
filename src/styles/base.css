@@ -229,21 +229,59 @@ a:active {
 }
 
 /* Links to the sections of a long page. Each is an <a class="link">. */
+/* A contents list in the display face, between hairlines. On a phone, two to a
+ * row with a hairline over each row. */
 .jump {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-lg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   max-width: none;
+  margin-top: var(--space-sm);
   padding: 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   list-style: none;
+  font-family: var(--font-display);
   font-size: var(--text-sm);
 }
 
-/* Many links of uneven length, such as every service's name: columns that line
- * up, one to a line on a phone, in place of a ragged row. */
+.jump li {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+/* An odd one out takes the whole last row, so its hairline runs the full width. */
+.jump:not(.columns) li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.jump a {
+  text-decoration: none;
+}
+
+/* Many links of uneven length, such as every service's name: one to a line on
+ * a phone, and columns that line up from there. */
 .jump.columns {
-  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-jump)), 1fr));
+}
+
+/* From the breakpoint up, a few links run in one line with a gold dot between. */
+@media (min-width: 44rem) {
+  .jump {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .jump li {
+    border-top: 0;
+  }
+
+  .jump:not(.columns) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .jump:not(.columns) li:not(:last-child)::after {
+    content: "\00b7";
+    margin-inline: var(--space-md);
+    color: var(--color-ornament);
+  }
 }
 
 /* Short names. On a phone they stand one to a line, and need no dots. Each name
@@ -329,7 +367,8 @@ main > .actions {
     color: var(--color-accent-deep);
   }
 
-  .link.tel:hover {
+  .link.tel:hover,
+  .jump a:hover {
     text-decoration: underline;
   }
 
