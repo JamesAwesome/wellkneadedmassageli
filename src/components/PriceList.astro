@@ -1,9 +1,10 @@
 ---
 // How long a service's sessions are and what each costs, in columns that line
-// up from one service to the next. At one studio, or at every studio that offers the service: one
-// list where they agree, and one under each studio's name where they do not.
-// Nothing at all where no price is confirmed.
-import { priceGroups, studio, type StudioSlug } from "../business";
+// up from one service to the next. At one studio, or at every studio that offers
+// the service: one list where they agree, and one under each studio's name where
+// they do not. Where a list belongs to one studio, each length and price links
+// directly to that session on MassageBook. Nothing at all where no price is confirmed.
+import { priceBookingUrl, priceGroups, studio, type StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
 import { priceLabels } from "../words";
 
@@ -20,26 +21,43 @@ const groups = priceGroups(entry, at ? [at] : entry.studios);
 {
   groups.length > 0 && (
     <div class="prices">
-      {groups.map(({ studios, prices }) => (
-        <div>
-          {groups.length > 1 && <p>{studio(studios[0]).name}</p>}
-          <dl>
-            {prices.map(priceLabels).map(({ length, price }) => (
-              <div>
-                <dt>{length}</dt>{" "}
-                <dd>{price}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ))}
+      {groups.map(({ studios, prices }) => {
+        const oneStudio = studios.length === 1 ? studio(studios[0]) : undefined;
+        return (
+          <div>
+            {groups.length > 1 && <p>{studio(studios[0]).name}</p>}
+            <dl>
+              {prices.map((row) => {
+                const { length, price } = priceLabels(row);
+                const href = oneStudio ? priceBookingUrl(oneStudio.slug, row) : undefined;
+                return href ? (
+                  <div class="bookable">
+                    <dt>{length}</dt>{" "}
+                    <dd>
+                      <a href={href} aria-label={`Book ${length} ${price} ${entry.name} in ${oneStudio!.name}`}>
+                        {price}
+                      </a>
+                    </dd>
+                  </div>
+                ) : (
+                  <div>
+                    <dt>{length}</dt>{" "}
+                    <dd>{price}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        );
+      })}
     </div>
   )
 }
 
 <style>
-  /* Hallmark · component: price list · design-system: design.md · not interactive, so no states
-   * pre-emit critique: P4 H4 E4 S4 R5 V4 */
+  /* Hallmark · component: price list · design-system: design.md
+   * states: default · hover · focus · active (links; no disabled, loading, error or success)
+   * pre-emit critique: P5 H4 E5 S5 R5 V4 */
   .prices {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -78,5 +96,38 @@ const groups = priceGroups(entry, at ? [at] : entry.studios);
 
   dt {
     color: var(--color-muted);
+  }
+
+  /* Single-studio entries link straight to MassageBook with a full 44px tap area. */
+  .bookable {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: var(--size-tap);
+  }
+
+  .bookable a {
+    color: var(--color-accent);
+  }
+
+  .bookable a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .bookable a:active {
+    color: var(--color-accent-deep);
+  }
+
+  @media (hover: hover) {
+    .bookable:hover dt {
+      color: var(--color-ink);
+    }
+
+    .bookable:hover a {
+      color: var(--color-accent-deep);
+    }
   }
 </style>

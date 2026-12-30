@@ -150,8 +150,12 @@ const { services, studio } = Astro.props;
       min-width: 100%;
     }
 
-    /* Level with the name, which is centred in its 44px. */
-    li > :global(.prices),
+    /* Bookable price rows are already 44px tall like the summary; plain text lines need centering. */
+    li > :global(.prices) {
+      align-self: start;
+      margin-top: 0;
+    }
+
     .how {
       align-self: start;
       margin-top: 0;

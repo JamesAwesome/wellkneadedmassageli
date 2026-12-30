@@ -7,8 +7,10 @@ import {
   DAYS,
   fullHours,
   path,
+  priceBookingUrl,
   priceGroups,
   priceProblems,
+  serviceBookingUrl,
   servicePath,
   servicesAt,
   servicesMissingAt,
@@ -19,7 +21,7 @@ import {
   type Service,
 } from "../../src/business";
 import { dayName, hoursRows, priceLabels } from "../../src/words";
-import { differing, prices } from "../prices";
+import { bookingIds, businessIds, deepLink, differing, prices } from "../prices";
 import { coordinates, schedules } from "../schedules";
 
 describe("canonicalUrl", () => {
@@ -210,6 +212,27 @@ describe("prices", () => {
     expect(Object.fromEntries(shown)).toEqual(prices[slug]);
   });
 
+  it.each(business.locations)("has the confirmed MassageBook service_ids for $name", ({ slug, massageBookId }) => {
+    expect(massageBookId).toBe(businessIds[slug]);
+    const ids = servicesAt(slug).flatMap((s: Service) => {
+      const list = s.prices?.[slug];
+      return list ? [[s.id, list.map(([, , id]) => id)]] : [];
+    });
+    expect(Object.fromEntries(ids)).toEqual(bookingIds[slug]);
+  });
+
+  it("builds direct MassageBook links per length and for single-duration services", () => {
+    const swedish = business.services.find((s) => s.id === "swedish")!;
+    const buccal = business.services.find((s) => s.id === "buccal")!;
+    const direct = priceBookingUrl("farmingdale", swedish.prices!.farmingdale![1])!;
+    expect(direct).toBe(deepLink("farmingdale", 1569322));
+    expect(new URL(direct).searchParams.get("src")).toBe("external");
+    expect(priceBookingUrl("wantagh", [60, 140])).toBeUndefined();
+    expect(serviceBookingUrl(swedish, "farmingdale")).toBe(studio("farmingdale").bookingUrl);
+    expect(serviceBookingUrl(buccal, "farmingdale")).toBe(deepLink("farmingdale", 1569378));
+    expect(serviceBookingUrl(buccal, "wantagh")).toBe(deepLink("wantagh", 1558416));
+  });
+
   it("are well formed for every service, and missing for couples massage alone", () => {
     expect(business.services.flatMap(priceProblems)).toEqual([]);
     expect(business.services.filter((s) => !s.prices).map((s) => s.id)).toEqual(["couples-massage"]);
@@ -226,6 +249,8 @@ describe("prices", () => {
     ["a price of nothing", { ...good, wantagh: [[60, 0]] }, /malformed.*wantagh/],
     ["a price that is not a number", { ...good, wantagh: [[60, NaN]] }, /malformed.*wantagh/],
     ["a length in part minutes", { ...good, wantagh: [[60.5, 1]] }, /malformed.*wantagh/],
+    ["a non-integer booking id", { ...good, wantagh: [[60, 1, 1.5]] }, /malformed.*wantagh/],
+    ["a zero booking id", { ...good, wantagh: [[60, 1, 0]] }, /malformed.*wantagh/],
   ])("are refused with %s", (_, list, problem) => {
     expect(priceProblems({ ...hotStone, prices: good })).toEqual([]);
     expect(priceProblems({ ...hotStone, prices: list }).join()).toMatch(problem);

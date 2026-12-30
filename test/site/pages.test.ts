@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
-import { addressLine, business, path, servicePath, servicesAt, studio } from "../../src/business";
+import { addressLine, business, path, priceBookingUrl, serviceBookingUrl, servicePath, servicesAt, studio } from "../../src/business";
 import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -300,6 +300,14 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     const links = [...doc.querySelectorAll('footer .links a[href="/about"]')];
     expect(links.map(clean)).toEqual(["About"]);
     expect(links[0].getAttribute("aria-current")).toBe(file === "about.html" ? "page" : null);
+  });
+
+  it("includes the visible text inside every link's aria-label", () => {
+    for (const a of doc.querySelectorAll("a[aria-label]")) {
+      const visible = clean(a);
+      if (!visible) continue;
+      expect(a.getAttribute("aria-label")!.toLowerCase(), visible).toContain(visible.toLowerCase());
+    }
   });
 
   it("claims no rating, review or price range in its structured data, and no price unless it shows prices", () => {
@@ -630,16 +638,23 @@ describe.each(business.locations)("the $name page", (l) => {
     }
   });
 
-  it("links to each service's fuller description from inside what its name opens, and from nowhere else in the list", () => {
-    const links = [...servicesSection.querySelectorAll("li a")];
-    expect(links.map((a) => [clean(a), a.getAttribute("href")])).toEqual(
+  it("links to each service's fuller description from inside what its name opens, and deep-links every price to MassageBook", () => {
+    const moreLinks = [...servicesSection.querySelectorAll("li details a")];
+    expect(moreLinks.map((a) => [clean(a), a.getAttribute("href")])).toEqual(
       servicesAt(l.slug).map((s) => [
         `More about ${s.name.toLowerCase()}`,
         servicePath(s, existsSync(join(dist, `services/${s.id}.html`))),
       ]),
     );
-    for (const a of links) expect(a.closest("details")).not.toBeNull();
     expect(servicesSection.querySelector("summary a")).toBeNull();
+    const priceLinks = [...servicesSection.querySelectorAll("li .prices a")];
+    const expectedPriceLinks = servicesAt(l.slug).flatMap((s) =>
+      (s.prices?.[l.slug] ?? []).map((row) => [
+        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name}`,
+        priceBookingUrl(l.slug, row),
+      ]),
+    );
+    expect(priceLinks.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual(expectedPriceLinks);
   });
 
   it("marks who a service is not for, inside its summary, in the facts' words", () => {
@@ -831,12 +846,13 @@ describe.each(business.services)("service $id", (s) => {
 
   it("offers the right way to book and no other", () => {
     for (const scope of scopes()) {
-      const shown = hrefs(scope).filter((h) => h?.includes("massagebook.com"));
+      const actionLinks = [...scope.querySelectorAll(".actions a")].map((a) => a.getAttribute("href"));
+      const shown = actionLinks.filter((h) => h?.includes("massagebook.com"));
       if (s.booking === "phone") {
-        expect(hrefs(scope)).toContain(`tel:${business.phone.e164}`);
+        expect(actionLinks).toContain(`tel:${business.phone.e164}`);
         expect(shown).toEqual([]);
       } else {
-        const offered = business.locations.filter((l) => s.studios.includes(l.slug)).map((l) => l.bookingUrl);
+        const offered = business.locations.filter((l) => s.studios.includes(l.slug)).map((l) => serviceBookingUrl(s, l.slug));
         expect([...new Set(shown)]).toEqual(offered); // Farmingdale first
       }
     }
