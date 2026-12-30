@@ -31,7 +31,8 @@ jobs:
   # request whose `site` check passed ("protect main" ruleset), and the
   # production environment accepts deployments from main only, so a workflow on
   # another branch cannot reach the production token. To roll back, revert the
-  # pull request. Production is the real domain, named in wrangler.jsonc.
+  # pull request. Production is the real domain, attached to the Worker in
+  # the Cloudflare dashboard (see wrangler.jsonc).
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: site

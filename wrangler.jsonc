@@ -16,9 +16,11 @@
   // Worker, wellkneadedmassageli-preview, so the token that pull request
   // branches can reach has no power over this one.
   "preview_urls": true,
-  "previews": {},
-  // The real domain, moved here at cutover. Only the apex belongs to the
-  // Worker. www is a DNS record on the zone, and redirect rules there send www
-  // and plain http to the https apex address before the Worker is asked.
-  "routes": [{ "pattern": "wellkneadedmassageli.com", "custom_domain": true }]
+  "previews": {}
+  // The real domain is attached in the Cloudflare dashboard, not here: the apex
+  // is this Worker's custom domain, www is a DNS record on the zone, and
+  // redirect rules there send www and plain http to the https apex address.
+  // It is kept out of this file on purpose. The deploy token can reach the
+  // Worker but not the zone, so a deploy that named the domain would fail, and
+  // a deploy that does not name it leaves it attached.
 }
