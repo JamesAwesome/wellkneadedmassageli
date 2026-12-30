@@ -43,6 +43,9 @@ export const callOrText = acceptsText ? "call or text" : "call";
 /** "Call or text (516) 749-8219", the phone button's label. */
 export const phoneLabel = `${sentenceCase(callOrText)} ${display}`;
 
+/** "Call or text to book.": the line that stands where a price or a booking button would. */
+export const toBook = `${sentenceCase(callOrText)} to book.`;
+
 /** "by phone or text": how a service that is not booked online is booked. */
 export const byPhone = acceptsText ? "by phone or text" : "by phone";
 

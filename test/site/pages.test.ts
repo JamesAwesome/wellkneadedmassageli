@@ -604,7 +604,7 @@ describe.each(business.locations)("the $name page", (l) => {
       const s = business.services.find((x) => x.name === clean(li.querySelector("summary")))!;
       const shown = li.querySelector(":scope > .prices, :scope > p");
       expect(shown, s.name).not.toBeNull();
-      if (s.booking === "phone") expect(clean(shown)).toBe("Booked by phone or text.");
+      if (s.booking === "phone") expect(clean(shown)).toBe("Call or text to book.");
     }
   });
 
@@ -822,7 +822,7 @@ describe.each(business.services)("service $id", (s) => {
 
   it.runIf(s.booking === "phone")("says in words that it is booked by phone, and gives the number", () => {
     for (const scope of scopes()) {
-      expect(clean(scope)).toContain("by phone or text");
+      expect(clean(scope)).toMatch(/Call or text to book\.|by phone or text/);
       expect(clean(scope)).toContain(business.phone.display);
     }
   });
@@ -857,7 +857,7 @@ describe.each(business.services)("service $id", (s) => {
 
   it("says where it is offered, once, with a link to each studio", () => {
     const towns = s.studios.map((slug) => studio(slug).locality);
-    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.${s.booking === "phone" ? " Booked by phone or text." : ""}`;
+    const where = `Offered in ${towns.join(" and ")}${towns.length === 1 ? " only" : ""}.${s.booking === "phone" ? " Call or text to book." : ""}`;
     for (const scope of scopes()) {
       const lines = [...scope.querySelectorAll("p")].filter((p) => clean(p).startsWith("Offered in "));
       expect(lines.map(clean)).toEqual([where]);
