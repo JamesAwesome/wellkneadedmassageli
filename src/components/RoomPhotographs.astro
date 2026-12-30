@@ -1,0 +1,68 @@
+---
+// More photographs of a studio's rooms, in one row of equal height on a wide
+// screen. On a phone the upright ones stand two side by side and a wide one
+// takes the row. Nothing at all for a studio without any.
+import { Picture } from "astro:assets";
+import type { StudioSlug } from "../business";
+import { roomPhotographs } from "../photographs";
+
+interface Props {
+  studio: StudioSlug;
+}
+
+const rooms = roomPhotographs[Astro.props.studio] ?? [];
+const ratio = (r: (typeof rooms)[number]) => r.image.width / r.image.height;
+// Each column as wide as its photograph's shape asks, so the row has one height.
+const tracks = rooms.map((r) => `minmax(0, ${ratio(r).toFixed(3)}fr)`).join(" ");
+---
+
+{
+  rooms.length > 0 && (
+    <div class="rooms" style={`--tracks: ${tracks}`}>
+      {rooms.map((r) => (
+        <div class:list={{ wide: ratio(r) > 1 }}>
+          <Picture
+            src={r.image}
+            alt={r.imageAlt}
+            formats={["avif", "webp"]}
+            fallbackFormat="jpg"
+            widths={[240, 480, 768, 1088]}
+            sizes={`(min-width: 44rem) min(${Math.round((100 * ratio(r)) / rooms.reduce((sum, x) => sum + ratio(x), 0))}vw, 520px), ${ratio(r) > 1 ? 100 : 50}vw`}
+            loading="lazy"
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  /* Hallmark · component: room photographs · design-system: design.md · not interactive, so no states
+   * pre-emit critique: P4 H4 E4 S4 R5 V4 */
+  .rooms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .rooms :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 44rem) {
+    .rooms {
+      grid-template-columns: var(--tracks);
+      gap: var(--space-md);
+    }
+
+    .wide {
+      grid-column: auto;
+    }
+  }
+</style>

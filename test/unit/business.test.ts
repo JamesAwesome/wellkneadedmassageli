@@ -92,9 +92,11 @@ describe("business facts", () => {
     });
   });
 
-  it("has the founder's given name and role", () => {
+  it("has the founder's name and role", () => {
     expect(business.founder).toEqual({
       givenName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      familyName: expect.stringMatching(/^[A-Z][a-z]+$/),
+      statement: expect.stringMatching(/^Using my hands .* for any information\.$/),
       role: "licensed massage therapist",
     });
   });

@@ -92,7 +92,12 @@ export function organizationLd({ pictures = true, founder = false } = {}): objec
     ...(pictures && { logo: file("logo.jpg") }),
     telephone: business.phone.e164,
     sameAs: [business.social.facebook, business.social.instagram],
-    ...(founder && { founder: { "@type": "Person", givenName: business.founder.givenName } }),
+    ...(founder && { founder: {
+      "@type": "Person",
+      name: `${business.founder.givenName} ${business.founder.familyName}`,
+      givenName: business.founder.givenName,
+      familyName: business.founder.familyName,
+    } }),
     subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...(pictures && studioImage(l)) })),
   };
 }

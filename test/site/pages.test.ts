@@ -556,7 +556,7 @@ describe.each(business.locations)("the $name page", (l) => {
   it("shows its own rooms only, each named in its alt text, the first at once", () => {
     const images = [...doc.querySelectorAll("main img")];
     expect(images.map((img) => img.getAttribute("loading"))).toEqual(
-      l.slug === "farmingdale" ? ["eager", "lazy"] : ["eager"],
+      l.slug === "farmingdale" ? ["eager", "lazy", "lazy", "lazy", "lazy"] : ["eager"],
     );
     for (const img of images) {
       expect(img.getAttribute("alt")).toContain(l.displayName);
@@ -1004,17 +1004,30 @@ describe("the About page", () => {
 
   it("shows the team in one photograph, loaded at once, with no caption", () => {
     const images = [...main().querySelectorAll("img")];
-    expect(images).toHaveLength(2);
-    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy"]);
+    expect(images).toHaveLength(3);
+    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy"]);
     expect(images[0].getAttribute("alt")).toMatch(/^The massage therapists of Well Kneaded Massage LI, in black uniforms/);
     expect(main().querySelector("figcaption, figure")).toBeNull();
+  });
+
+  it("shows the founder among the therapists, by the name and role in the facts, and nobody else", () => {
+    const { givenName, familyName, role } = business.founder;
+    const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists");
+    const people = [...heading!.closest("section")!.querySelectorAll("li")];
+    expect(people.map((li) => [...li.querySelectorAll(".who > *")].map(clean))).toEqual([
+      [`${givenName} ${familyName}`, `Founder, ${role}`],
+    ]);
+    expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(`${givenName} ${familyName}`);
+    // Her own account of herself, as a quotation and nowhere else on the page.
+    expect(clean(people[0].querySelector("blockquote"))).toBe(business.founder.statement);
+    expect(clean(main()).split(business.founder.statement)).toHaveLength(2);
   });
 
   it("states the recognition on record, with its event, years and category from the facts", () => {
     const { event, years, category } = business.recognition;
     const line = [...main().querySelectorAll("p")].map(clean).find((p) => p.includes(event));
     expect(line).toBe(
-      `${business.founder.givenName} was a winner at the ${event} in ${years.join(" and ")}, most recently in the ${category} category.`,
+      `${business.founder.givenName} won the ${category} category at the ${event} in ${years.at(-1)}, and was also a winner in ${years.slice(0, -1).join(" and ")}.`,
     );
   });
 
@@ -1026,8 +1039,8 @@ describe("the About page", () => {
 
   it("shows the certificate for the latest year beside it, described by the facts", () => {
     const { event, years, category } = business.recognition;
-    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Recognition")!.closest("section")!;
-    const images = [...section.querySelectorAll("img")];
+    const section = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists")!.closest("section")!;
+    const images = [...section.querySelectorAll(".more img")];
     expect(images).toHaveLength(1);
     expect(images[0].getAttribute("alt")).toBe(
       `Certificate from the ${event}: winner, ${years.at(-1)}, Wellness, ${category}.`,
@@ -1043,10 +1056,10 @@ describe("the About page", () => {
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
     ]);
-    // Before the recognition, then what to expect.
+    // Before the therapists, the founder's recognition among them, then what to expect.
     expect([...main().querySelectorAll("h2")].map(clean).slice(0, 3)).toEqual([
       "How we started",
-      "Recognition",
+      "Our therapists",
       "What you can expect",
     ]);
   });
@@ -1059,11 +1072,11 @@ describe("the About page", () => {
     expect(main().querySelector("img")!.getAttribute("alt")).not.toContain(business.founder.givenName);
   });
 
-  it("uses no honorific or title for anyone, and compares the practice with no other", () => {
+  it("uses no honorific for anyone, calls nobody but the founder by a title, and compares the practice with no other", () => {
     const texts = [spaced(main()), ...[...main().querySelectorAll("img")].map((img) => img.getAttribute("alt")!)];
     expect(texts.length).toBeGreaterThan(1);
     for (const text of texts) {
-      expect(text).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
+      expect(text.replace(`Founder, ${business.founder.role}`, "")).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
       expect(text).not.toMatch(/franchise|chain|membership|competitor/i);
     }
   });
