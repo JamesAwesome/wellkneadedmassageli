@@ -729,7 +729,7 @@ describe.each(business.locations)("the $name page", (l) => {
       ["How do I book?", "We prefer online booking. You can also call or text (516) 749-8219."],
       [
         "Can I book my first visit online?",
-        `Yes. First-time clients can book online, like anyone else. You can also call or text us. ${business.firstVisitOffer}`,
+        `Yes. First-time clients can book online, like anyone else. You can also call or text us. ${business.firstVisitOffer} ${business.firstVisitOfferApplied}`,
       ],
       ["Is a 60-minute massage a full 60 minutes?", "Yes. A 60-minute massage is 60 minutes on the table."],
       [
