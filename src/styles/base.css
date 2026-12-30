@@ -221,6 +221,13 @@ a:active {
   text-decoration: none;
 }
 
+/* Who a service is not for, inside its summary: ink, with the drawn gold underline. */
+.restriction {
+  color: var(--color-ink);
+  text-decoration: underline var(--color-ornament);
+  text-underline-offset: var(--space-2xs);
+}
+
 /* The last line of an inner page: where to go next. */
 .closing {
   max-width: none;

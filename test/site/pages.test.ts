@@ -618,6 +618,11 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(servicesSection.querySelector("summary a")).toBeNull();
   });
 
+  it("marks who a service is not for, inside its summary, in the facts' words", () => {
+    const marked = [...servicesSection.querySelectorAll("details p .restriction")].map(clean);
+    expect(marked).toEqual(servicesAt(l.slug).flatMap((s) => (s.restriction ? [s.restriction] : [])));
+  });
+
   it("offers booking there and the phone straight after its list", () => {
     const hrefs = [...servicesSection.querySelectorAll(".actions a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([l.bookingUrl, `tel:${business.phone.e164}`]);
@@ -1050,7 +1055,7 @@ describe("the About page", () => {
     const { event, years, category } = business.recognition;
     const line = [...main().querySelectorAll("p")].map(clean).find((p) => p.includes(event));
     expect(line).toBe(
-      `${business.founder.givenName} won the ${category} category at the ${event} in ${years.at(-1)}, and was also a winner in ${years.slice(0, -1).join(" and ")}.`,
+      `${business.founder.givenName} won the ${category} category at the ${event} in ${[...years].reverse().join(", and ")}.`,
     );
   });
 

@@ -7,6 +7,7 @@ import ServiceActions from "../../components/ServiceActions.astro";
 import ServiceBody from "../../components/ServiceBody.astro";
 import ServiceStudios from "../../components/ServiceStudios.astro";
 import StudioDetails from "../../components/StudioDetails.astro";
+import Summary from "../../components/Summary.astro";
 import Base from "../../layouts/Base.astro";
 import { getServices, type ServiceEntry } from "../../services";
 import { serviceLd } from "../../structured-data";
@@ -29,7 +30,7 @@ const showRoom = entry.id === "couples-massage";
 
 <Base title={entry.prose.title} description={entry.prose.description} jsonLd={serviceLd(entry)}>
   <h1>{sentenceCase(entry.name)} in {townsOf(entry.studios)}</h1>
-  <p>{entry.prose.summary}</p>
+  <Summary entry={entry} />
   <ServiceStudios entry={entry} />
   <ServiceActions entry={entry} callVariant="solid" />
 
