@@ -7,6 +7,7 @@ import type { StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
 import { byPhone } from "../words";
 import PriceList from "./PriceList.astro";
+import Summary from "./Summary.astro";
 
 interface Props {
   services: readonly ServiceEntry[];
@@ -23,7 +24,7 @@ const { services, studio } = Astro.props;
         {/* Who a service is not for is in its summary: that one starts open, beside the booking button. */}
         <details open={Boolean(s.restriction)}>
           <summary>{s.name}</summary>
-          <p>{s.prose.summary}</p>
+          <Summary entry={s} />
           {/* For a reader who opened this and wants more: the service's own page, or its place on the services page. */}
           <a class="link" href={s.path}>
             More about {s.name.toLowerCase()}
@@ -90,11 +91,13 @@ const { services, studio } = Astro.props;
     color: var(--color-accent-deep);
   }
 
-  p {
+  /* The summary is a component of its own, so its paragraph is reached from here. */
+  p,
+  details :global(p) {
     margin: 0;
   }
 
-  details p {
+  details :global(p) {
     color: var(--color-muted);
   }
 
@@ -142,7 +145,7 @@ const { services, studio } = Astro.props;
     }
 
     /* What opens takes the column's width and adds nothing to it. */
-    details > :not(summary) {
+    details > :global(:not(summary)) {
       width: 0;
       min-width: 100%;
     }

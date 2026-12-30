@@ -5,6 +5,7 @@ import PriceList from "./PriceList.astro";
 import ServiceActions from "./ServiceActions.astro";
 import ServiceBody from "./ServiceBody.astro";
 import ServiceStudios from "./ServiceStudios.astro";
+import Summary from "./Summary.astro";
 
 interface Props {
   entry: ServiceEntry;
@@ -18,7 +19,7 @@ const { entry, full } = Astro.props;
 <section>
   <h2 id={entry.id}>{entry.name}</h2>
   <div>
-    <p>{entry.prose.summary}</p>
+    <Summary entry={entry} />
     <ServiceStudios entry={entry} />
     <PriceList entry={entry} />
     {

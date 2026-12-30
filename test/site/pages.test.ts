@@ -618,6 +618,11 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(servicesSection.querySelector("summary a")).toBeNull();
   });
 
+  it("marks who a service is not for, inside its summary, in the facts' words", () => {
+    const marked = [...servicesSection.querySelectorAll("details p .restriction")].map(clean);
+    expect(marked).toEqual(servicesAt(l.slug).flatMap((s) => (s.restriction ? [s.restriction] : [])));
+  });
+
   it("offers booking there and the phone straight after its list", () => {
     const hrefs = [...servicesSection.querySelectorAll(".actions a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([l.bookingUrl, `tel:${business.phone.e164}`]);

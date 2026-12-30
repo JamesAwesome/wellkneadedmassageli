@@ -1,0 +1,16 @@
+---
+// A service's one-sentence summary. Where it says who the service is not for,
+// those words are marked, so that they are not read past beside a booking button.
+import type { ServiceEntry } from "../services";
+
+interface Props {
+  entry: ServiceEntry;
+}
+
+const { summary } = Astro.props.entry.prose;
+const { restriction } = Astro.props.entry;
+const at = restriction ? summary.indexOf(restriction) : -1;
+const [before, after] = at < 0 ? [summary, ""] : [summary.slice(0, at), summary.slice(at + restriction!.length)];
+---
+
+<p>{before}{at >= 0 && <span class="restriction">{restriction}</span>}{after}</p>
