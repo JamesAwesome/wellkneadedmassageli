@@ -4,6 +4,7 @@ import { business, servicesAt, studio, type Location, type ServiceId, type Studi
 import { joinServices, type ServiceEntry } from "../../src/services";
 import {
   aboutPageLd,
+  breadcrumbLd,
   ORG_ID,
   openingHoursLd,
   organizationLd,
@@ -100,7 +101,7 @@ describe("organizationLd", () => {
 });
 
 describe("organizationLd with the founder", () => {
-  it("adds the founder's name, and nothing else", () => {
+  it("adds the founder's name, role and organisation link", () => {
     expect(organizationLd({ founder: true })).toEqual({
       ...organizationLd(),
       founder: {
@@ -108,6 +109,8 @@ describe("organizationLd with the founder", () => {
         name: `${business.founder.givenName} ${business.founder.familyName}`,
         givenName: business.founder.givenName,
         familyName: business.founder.familyName,
+        jobTitle: `Founder, ${business.founder.role}`,
+        worksFor: { "@id": ORG_ID },
       },
     });
   });
@@ -129,6 +132,30 @@ describe("aboutPageLd", () => {
       name: "About Well Kneaded Massage LI",
       url: "https://wellkneadedmassageli.com/about",
       mainEntity: { "@id": ORG_ID },
+    });
+  });
+});
+
+describe("breadcrumbLd", () => {
+  it("starts from the home page and numbers each step in order", () => {
+    expect(
+      breadcrumbLd([
+        { name: "Services", path: "/services" },
+        { name: "Couples Massage", path: "/services/couples-massage" },
+      ]),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Well Kneaded Massage LI", item: "https://wellkneadedmassageli.com/" },
+        { "@type": "ListItem", position: 2, name: "Services", item: "https://wellkneadedmassageli.com/services" },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Couples Massage",
+          item: "https://wellkneadedmassageli.com/services/couples-massage",
+        },
+      ],
     });
   });
 });
@@ -166,6 +193,15 @@ describe("studioLd", () => {
 
   it("gives a studio its photograph, at an address that outlives a build", () => {
     expect(studioLd("wantagh", [])).toMatchObject({ image: "https://wellkneadedmassageli.com/studio-wantagh.jpg" });
+  });
+
+  it("links each studio to its own booking listing in sameAs", () => {
+    expect(studioLd("farmingdale", [])).toMatchObject({
+      sameAs: ["https://www.massagebook.com/biz/well-kneaded-massage-li"],
+    });
+    expect(studioLd("wantagh", [])).toMatchObject({
+      sameAs: ["https://www.massagebook.com/therapists/WellKneadedMassageLI"],
+    });
   });
 
   it("lists the studio's services, each as its own entry says, but for the prices and the other studio", () => {

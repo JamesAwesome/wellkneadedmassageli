@@ -33,12 +33,29 @@ describe("buildLlmsTxt", () => {
     ]);
   });
 
+  it("puts booking rules, studio booking links and special cases in the intro before the first H2", () => {
+    const start = lines.indexOf("### How to book");
+    const end = lines.indexOf("## About");
+    expect(start).toBeGreaterThan(2);
+    expect(start).toBeLessThan(end);
+    expect(lines.slice(start + 2, end - 1)).toEqual([
+      "- Online booking is preferred. The number, (516) 749-8219, takes calls and texts.",
+      `- ${business.firstVisitOffer} First-time clients can book online, like anyone else.`,
+      "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li",
+      "- Book Wantagh online: https://www.massagebook.com/therapists/WellKneadedMassageLI",
+      "- Manual Lymphatic Drainage: book the standard service online. Post-operative clients should call (516) 749-8219 first.",
+      `- Couples Massage is offered in Farmingdale only. ${business.couplesTogether} Book by phone or text, (516) 749-8219.`,
+    ]);
+    expect(text.split("First-time clients")).toHaveLength(2);
+  });
+
   it("links to the About page, with who founded the practice and what a client gets under it", () => {
+    const founderName = `${business.founder.givenName} ${business.founder.familyName}`;
     const start = lines.indexOf("## About");
     expect(lines.slice(start + 2, start + 9)).toEqual([
       "- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about)",
-      `- Founded in 2020 by ${business.founder.givenName}, a licensed massage therapist.`,
-      `- ${business.founder.givenName} won the Massage Therapist category at the Long Island Beauty Awards in 2025, and 2024.`,
+      `- Founded in 2020 by ${founderName}, a licensed massage therapist.`,
+      `- ${founderName} won the Massage Therapist category at the Long Island Beauty Awards in 2025, and 2024.`,
       "- Each session is tailored to you.",
       "- Once you find a therapist you like, you can ask for them each time you book.",
       "- A 60-minute massage is 60 minutes on the table.",
@@ -58,7 +75,7 @@ describe("buildLlmsTxt", () => {
 
   it("gives each studio its rooms, its hours in a line and its parking", () => {
     expect(entry("Well Kneaded Massage Farmingdale")).toContain(
-      " Two rooms. By appointment, Tuesday to Sunday, 9am to 7pm. Closed Mondays. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
+      " Two rooms, with a partition between them that opens for a couples massage. By appointment, Tuesday to Sunday, 9am to 7pm. Closed Mondays. Parking: The lot is metered from 5pm, Monday to Saturday. Head-in parking only. ",
     );
     expect(entry("Well Kneaded Massage Wantagh")).toContain(
       " One room. By appointment: Monday 10am to 1:30pm, Tuesday 10am to 2pm, Wednesday 10am to 6pm, Friday to Sunday 9am to 7pm. Closed Thursdays. Parking: Valet parking on Saturdays. ",
@@ -82,15 +99,6 @@ describe("buildLlmsTxt", () => {
       /; book the standard service online\. Post-operative clients should call \(516\) 749-8219 first\.$/,
     );
     expect(entry("Prenatal Massage")).toMatch(/; book online\.$/);
-  });
-
-  it("says that online booking is preferred, and that the number takes calls and texts", () => {
-    expect(lines[4]).toBe("Online booking is preferred. The number, (516) 749-8219, takes calls and texts.");
-  });
-
-  it("says once that a first visit can be booked online, after the first-visit offer", () => {
-    expect(lines[6]).toBe(`${business.firstVisitOffer} First-time clients can book online, like anyone else.`);
-    expect(text.split("First-time clients")).toHaveLength(2);
   });
 
   it("lists all ten services, each with its summary", () => {

@@ -7,7 +7,7 @@ import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import Base from "../layouts/Base.astro";
 import { certificate, ownerPhotograph, teamPhotograph } from "../photographs";
-import { aboutPageLd, organizationLd } from "../structured-data";
+import { aboutPageLd, breadcrumbLd, organizationLd } from "../structured-data";
 import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
 const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
@@ -22,7 +22,11 @@ const farmingdale = studio("farmingdale");
 <Base
   title={`${aboutHeading} | Massage in ${towns.join(" & ")}`}
   description={`An ${ownership} massage practice in ${where}. ${practice.requestTherapistShort} ${practice.timeOnTable}`}
-  jsonLd={[aboutPageLd(), organizationLd({ pictures: false, founder: true })]}
+  jsonLd={[
+    aboutPageLd(),
+    organizationLd({ pictures: false, founder: true }),
+    breadcrumbLd([{ name: "About", path: path("about") }]),
+  ]}
 >
   <h1>{aboutHeading}</h1>
   <p>

@@ -19,9 +19,10 @@ const townNames = (slugs: readonly StudioSlug[]) => list(slugs.map((slug) => stu
 
 function studioLine(l: Location): string {
   const address = `${addressLine(l)} (inside ${l.inside})`;
+  const rooms = `${sentenceCase(count(l.rooms, "room"))}${l.partition ? ", with a partition between them that opens for a couples massage" : ""}.`;
   return [
     `${link(l.displayName, canonicalUrl(path(l.slug)))}: ${address}.`,
-    `${sentenceCase(count(l.rooms, "room"))}.`,
+    rooms,
     hoursSummary(l),
     `Parking: ${l.parking.join(" ")}`,
     ...(l.nearby ?? []).map(alsoInTown),
@@ -32,9 +33,10 @@ function studioLine(l: Location): string {
     .join(" ");
 }
 
+const founderName = `${business.founder.givenName} ${business.founder.familyName}`;
 /** The practice began with its Wantagh studio. */
-const founded = `- Founded in ${studio("wantagh").opened} by ${business.founder.givenName}, a ${business.founder.role}.`;
-const recognised = `- ${business.founder.givenName} won the ${business.recognition.category} category at the ${business.recognition.event} in ${[...business.recognition.years].reverse().join(", and ")}.`;
+const founded = `- Founded in ${studio("wantagh").opened} by ${founderName}, a ${business.founder.role}.`;
+const recognised = `- ${founderName} won the ${business.recognition.category} category at the ${business.recognition.event} in ${[...business.recognition.years].reverse().join(", and ")}.`;
 
 /** How to book a service, for the end of "Offered in Farmingdale; ". */
 function howToBook({ booking, callFirst }: ServiceEntry): string {
@@ -42,6 +44,28 @@ function howToBook({ booking, callFirst }: ServiceEntry): string {
   if (booking === "phone") return `book ${byPhone}, ${display}.`;
   if (!callFirst) return "book online.";
   return `book the standard service online. ${sentenceCase(callFirst)} should call ${display} first.`;
+}
+
+/** Booking guidance for AI assistants, gathered in one place from the facts. */
+function bookingNotes(entries: readonly ServiceEntry[]): string[] {
+  const { display, acceptsText } = business.phone;
+  const special = entries.flatMap((entry) => {
+    if (entry.booking === "phone") {
+      const only = entry.studios.length === 1 ? " only" : "";
+      const setup = entry.id === "couples-massage" ? ` ${business.couplesTogether}` : "";
+      return [`- ${entry.name} is offered in ${townNames(entry.studios)}${only}.${setup} Book ${byPhone}, ${display}.`];
+    }
+    if (entry.callFirst) {
+      return [`- ${entry.name}: ${howToBook(entry)}`];
+    }
+    return [];
+  });
+  return [
+    `- ${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${display}, takes calls${acceptsText ? " and texts" : ""}.`,
+    `- ${business.firstVisitOffer} ${business.firstVisitBooking}`,
+    ...business.locations.map((l) => `- Book ${l.name} online: ${l.bookingUrl}`),
+    ...special,
+  ];
 }
 
 /** "Prices in Wantagh: 60 min $145, 80 min $175. ", once for each studio where they differ. Empty where there are none. */
@@ -65,9 +89,9 @@ export function buildLlmsTxt(entries: readonly ServiceEntry[]): string {
     "",
     "> Massage therapy at two studios on Long Island, New York: Farmingdale and Wantagh.",
     "",
-    `${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${business.phone.display}, takes calls${business.phone.acceptsText ? " and texts" : ""}.`,
+    "### How to book",
     "",
-    `${business.firstVisitOffer} ${business.firstVisitBooking}`,
+    ...bookingNotes(entries),
     "",
     "## About",
     "",
