@@ -584,20 +584,39 @@ describe.each(business.locations)("the $name page", (l) => {
   });
 
   it("lists exactly the services offered there", () => {
-    const names = [...servicesSection.querySelectorAll("li a")].map(clean);
+    const names = [...servicesSection.querySelectorAll("li summary")].map(clean);
     expect(names).toEqual(servicesAt(l.slug).map((s) => s.name));
   });
 
-  it("describes each service it lists in the words of its summary", () => {
+  it("opens each service's summary, in its own words, under its name: closed at first, unless it says who the service is not for", () => {
     for (const li of servicesSection.querySelectorAll("li")) {
-      const s = business.services.find((x) => x.name === clean(li.querySelector("a")))!;
+      const s = business.services.find((x) => x.name === clean(li.querySelector("summary")))!;
       const file = readFileSync(join(import.meta.dirname, `../../src/content/services/${s.id}.md`), "utf8");
-      expect(clean(li.querySelector("p"))).toBe(file.match(/^summary: "(.*)"$/m)![1]);
+      expect(li.querySelector("details")!.hasAttribute("open")).toBe(Boolean(s.restriction));
+      expect(clean(li.querySelector("details p"))).toBe(file.match(/^summary: "(.*)"$/m)![1]);
     }
   });
 
-  it("links to all the services after its own", () => {
-    expect([...servicesSection.querySelectorAll("a")].at(-1)!.getAttribute("href")).toBe("/services");
+  it("shows each service's prices there, or how it is booked, without opening anything", () => {
+    for (const li of servicesSection.querySelectorAll("li")) {
+      const s = business.services.find((x) => x.name === clean(li.querySelector("summary")))!;
+      const shown = li.querySelector(":scope > .prices, :scope > p");
+      expect(shown, s.name).not.toBeNull();
+      if (s.booking === "phone") expect(clean(shown)).toBe("Booked by phone or text.");
+    }
+  });
+
+  it("links from its list only to a service's own page, never to the services page", () => {
+    const own = servicesAt(l.slug).filter((s) => existsSync(join(dist, `services/${s.id}.html`)));
+    expect(own.length).toBeGreaterThan(0);
+    expect([...servicesSection.querySelectorAll("li a")].map((a) => a.getAttribute("href"))).toEqual(
+      own.map((s) => servicePath(s, true)),
+    );
+  });
+
+  it("offers booking there and the phone straight after its list", () => {
+    const hrefs = [...servicesSection.querySelectorAll(".actions a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([l.bookingUrl, `tel:${business.phone.e164}`]);
   });
 
   it("says which services only one studio offers, and sends Wantagh's readers to it for them", () => {
@@ -719,7 +738,7 @@ it.each(["services.html", ...business.locations.map((l) => `${l.slug}.html`)])("
 });
 
 describe("the service lists", () => {
-  it.each(["index.html", ...business.locations.map((l) => `${l.slug}.html`)])("%s links every name it lists", (file) => {
+  it.each(["index.html"])("%s links every name it lists", (file) => {
     const items = [...load(file).querySelectorAll("main section li")]; // the jump links are in a nav
     expect(items.length).toBeGreaterThan(0);
     for (const li of items) {
