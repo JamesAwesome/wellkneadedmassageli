@@ -6,9 +6,9 @@ import { Picture } from "astro:assets";
 import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import Base from "../layouts/Base.astro";
-import { certificate, teamPhotograph } from "../photographs";
+import { certificate, ownerPhotograph, teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
-import { aboutHeading, count, phoneLabel, townsOf } from "../words";
+import { aboutHeading, count, phoneLabel, sentenceCase, townsOf } from "../words";
 
 const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
 const towns = locations.map((l) => l.locality);
@@ -77,6 +77,27 @@ const farmingdale = studio("farmingdale");
   </section>
 
   <section>
+    <h2>Our therapists</h2>
+    <ul class="people" role="list">
+      <li>
+        <Picture
+          src={ownerPhotograph.image}
+          alt={ownerPhotograph.imageAlt}
+          formats={["avif", "webp"]}
+          fallbackFormat="jpg"
+          widths={[160, 320, 480, 640]}
+          sizes="(min-width: 44rem) 224px, 40vw"
+          loading="lazy"
+        />
+        <div>
+          <h3>{founder.givenName}</h3>
+          <p>{sentenceCase(founder.role)}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section>
     <h2>What you can expect</h2>
     <div class="expect">
       <div>
@@ -142,6 +163,34 @@ const farmingdale = studio("farmingdale");
   .expect > div {
     padding-block: var(--space-md);
     border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  /* One therapist to a row on a phone, the photograph beside the name; side by
+   * side where two fit. */
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-person)), 1fr));
+    gap: var(--space-lg) var(--space-2xl);
+    max-width: none;
+    margin-top: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .people li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--space-lg);
+    align-items: center;
+  }
+
+  .people h3 {
+    margin: 0;
+  }
+
+  .people p {
+    margin: 0;
+    color: var(--color-muted);
   }
 
   .story,

@@ -77,6 +77,7 @@ A 4px base: `--space-2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 40, `2xl` 6
 | `--size-jump` | 16rem | The least width of a column of jump links, so the longest service name fits one line |
 | `--size-price` | 6.75em | A session's length and its price on one line, "100 min $200". Two stand side by side at 320px |
 | `--size-studio` | 18.25em | The least width of a studio standing beside another, in the footer and in `StudioDetails`, so that its full name fits one line |
+| `--size-person` | 22rem | The least width of a therapist beside another on the About page |
 | `--crop-farmingdale`, `--crop-wantagh` | `68% 50%`, `50% 50%` | The point of each studio's photograph a crop keeps. A new photograph needs its own, named in `src/photographs.ts` |
 
 ## Page grid
@@ -91,7 +92,7 @@ On a page for one service the `h1` is the service and every town that offers it,
 
 ## The About page
 
-It opens like any inner page, with both booking buttons and the phone button in its action row. How the practice started comes next, beside the team's photograph, which has no caption and names nobody. What a client can expect is a list of `h3`s, each with a sentence or two: a `--color-rule` hairline above each, the heading in the left third and its text in the other two from the breakpoint up, stacked on a phone, as on the services page. The two studios stand side by side from the breakpoint up, each with a link to its page.
+It opens like any inner page, with both booking buttons and the phone button in its action row. How the practice started comes next, beside the team's photograph, which has no caption and names nobody. The therapists come after the recognition, under "Our therapists": a list with one entry for each therapist who has agreed to be shown, the photograph (upright, 4:5) on the left two fifths and the name as an `h3` with the role beneath it in `--color-muted`, at every width. Entries stand side by side where each has `--size-person`. A name is the form its owner approved; no title, no biography that the facts do not hold, and a licence number only once it is in the facts. What a client can expect is a list of `h3`s, each with a sentence or two: a `--color-rule` hairline above each, the heading in the left third and its text in the other two from the breakpoint up, stacked on a phone, as on the services page. The two studios stand side by side from the breakpoint up, each with a link to its page.
 
 ## The 404 page
 
@@ -125,7 +126,7 @@ The `h1` names both towns. One `ServiceSection` for each service, in the order o
 - **Closing line.** The last line of an inner page, class `closing`: one or more `.link`s to where a reader would go next, under a gold hairline.
 - **Logo.** The file is a JPEG on white. Set `mix-blend-mode: multiply` so the paper shows through. It sits before the name in the header of every page, at `--size-mark`, inside the link home and with empty `alt` because the name beside it is the link's text. It appears nowhere else on a page.
 - **Favicon.** `public/favicon.svg`: the W of the name in Young Serif, violet on the paper colour. It cannot read `tokens.css`, so it carries those two values in sRGB, and a test compares them. The share image, `public/share.jpg`, sets the whole name in the same face, from the outlines in `scripts/name.svg`.
-- **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never one studio's room standing in for the other's. They are listed in `src/photographs.ts`. The structured data names copies at addresses that do not change, `public/studio-<slug>.jpg` and `public/logo.jpg`: replace a copy with its original. Wantagh's and Farmingdale's second room are 620px copies: replace them when originals arrive. `SecondRoom` sets a studio's second photograph beside text. A second photograph on a page is no wider than half the column, beside the text it belongs to, and never wider than its own pixels.
+- **Photographs.** Through Astro's `Image` or `Picture` with `alt`. Only photographs the owner has published or cleared; never one studio's room standing in for the other's. They are listed in `src/photographs.ts`. The structured data names copies at addresses that do not change, `public/studio-<slug>.jpg` and `public/logo.jpg`: replace a copy with its original. Wantagh's is a 620px copy: replace it when an original arrives. `SecondRoom` sets a studio's second photograph beside text: no wider than half the column, beside the text it belongs to, and never wider than its own pixels. `RoomPhotographs` follows it on the studio's own page with up to three more of the rooms, directly under that text and with no heading or caption: one row of equal height from the breakpoint up, each column as wide as its photograph's shape asks; on a phone the upright ones stand two side by side and a wide one takes the row. Upright ones come first in `roomPhotographs`. Crop out of a photograph anything a client should not read on the practice's site.
 
 ## Motion
 

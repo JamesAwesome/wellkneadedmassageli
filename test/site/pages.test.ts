@@ -564,7 +564,7 @@ describe.each(business.locations)("the $name page", (l) => {
   it("shows its own rooms only, each named in its alt text, the first at once", () => {
     const images = [...doc.querySelectorAll("main img")];
     expect(images.map((img) => img.getAttribute("loading"))).toEqual(
-      l.slug === "farmingdale" ? ["eager", "lazy"] : ["eager"],
+      l.slug === "farmingdale" ? ["eager", "lazy", "lazy", "lazy", "lazy"] : ["eager"],
     );
     for (const img of images) {
       expect(img.getAttribute("alt")).toContain(l.displayName);
@@ -1012,10 +1012,20 @@ describe("the About page", () => {
 
   it("shows the team in one photograph, loaded at once, with no caption", () => {
     const images = [...main().querySelectorAll("img")];
-    expect(images).toHaveLength(2);
-    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy"]);
+    expect(images).toHaveLength(3);
+    expect(images.map((i) => i.getAttribute("loading"))).toEqual(["eager", "lazy", "lazy"]);
     expect(images[0].getAttribute("alt")).toMatch(/^The massage therapists of Well Kneaded Massage LI, in black uniforms/);
     expect(main().querySelector("figcaption, figure")).toBeNull();
+  });
+
+  it("shows the founder among the therapists, by the name and role in the facts, and nobody else", () => {
+    const { givenName, role } = business.founder;
+    const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists");
+    const people = [...heading!.closest("section")!.querySelectorAll("li")];
+    expect(people.map((li) => [...li.querySelectorAll("h3, p")].map(clean))).toEqual([
+      [givenName, role[0].toUpperCase() + role.slice(1)],
+    ]);
+    expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(givenName);
   });
 
   it("states the recognition on record, with its event, years and category from the facts", () => {
@@ -1051,10 +1061,11 @@ describe("the About page", () => {
       `${givenName} started Well Kneaded Massage LI in Wantagh in ${opened}, after working as a massage therapist at high-end day spas. She wanted to practice differently: in a small studio, with clients she knows, giving each session the time and attention it deserves.`,
       "That idea still shapes the practice. Massage is our whole focus, with a full range of styles to choose from, and the time you book is yours.",
     ]);
-    // Before the recognition, then what to expect.
-    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 3)).toEqual([
+    // Before the recognition, then the therapists and what to expect.
+    expect([...main().querySelectorAll("h2")].map(clean).slice(0, 4)).toEqual([
       "How we started",
       "Recognition",
+      "Our therapists",
       "What you can expect",
     ]);
   });
