@@ -45,8 +45,8 @@ describe("buildLlmsTxt", () => {
     expect(lines.slice(start + 2, prices - 1)).toEqual([
       "- Online booking is preferred. The number, (516) 749-8219, takes calls and texts.",
       `- ${business.firstVisitOffer} ${business.firstVisitOfferApplied} First-time clients can book online, like anyone else.`,
-      "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li",
-      "- Book Wantagh online: https://www.massagebook.com/therapists/WellKneadedMassageLI",
+      "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
+      "- Book Wantagh online: https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
       "- Manual Lymphatic Drainage: book the standard service online. Post-operative clients should call (516) 749-8219 first.",
       `- Couples Massage is offered in Farmingdale only. ${business.couplesTogether} Book by phone or text, (516) 749-8219.`,
     ]);

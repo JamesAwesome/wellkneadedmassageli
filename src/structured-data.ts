@@ -130,6 +130,13 @@ export function breadcrumbLd(trail: readonly { name: string; path: string }[]): 
   };
 }
 
+/** Strip tracking query parameters from an external profile URL for schema.org sameAs. */
+function canonicalProfileUrl(href: string): string {
+  const url = new URL(href);
+  url.search = "";
+  return url.href;
+}
+
 /** A studio, for its own page, with the services that page describes. */
 export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): object {
   const l = studio(slug);
@@ -137,7 +144,7 @@ export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): o
     "@context": context,
     ...studioWithHours(l),
     ...studioImage(l),
-    sameAs: [l.bookingUrl],
+    sameAs: [canonicalProfileUrl(l.bookingUrl)],
     parentOrganization: { "@id": ORG_ID },
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
     // schema.org lists what a business offers as Offers. Each of these says what

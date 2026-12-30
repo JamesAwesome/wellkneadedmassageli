@@ -185,7 +185,7 @@ describe("studioLd", () => {
       },
       potentialAction: {
         "@type": "ReserveAction",
-        target: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
+        target: "https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
       },
     });
     expect(studioId("wantagh")).toBe("https://wellkneadedmassageli.com/wantagh#studio");

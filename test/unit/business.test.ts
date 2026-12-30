@@ -57,11 +57,11 @@ describe("business facts", () => {
     expect(business.preferredBooking).toBe("online");
   });
 
-  it("sends each location to its own MassageBook listing", () => {
+  it("sends each location to its own MassageBook listing with external attribution", () => {
     const booking = Object.fromEntries(business.locations.map((l) => [l.slug, l.bookingUrl]));
     expect(booking).toEqual({
-      farmingdale: "https://www.massagebook.com/biz/well-kneaded-massage-li",
-      wantagh: "https://www.massagebook.com/therapists/WellKneadedMassageLI",
+      farmingdale: "https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
+      wantagh: "https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
     });
   });
 

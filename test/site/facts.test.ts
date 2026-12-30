@@ -117,30 +117,83 @@ describe("llms.txt", () => {
     expect([...text.matchAll(anyPhone)].length).toBeGreaterThan(locations.length);
     expectOnlyOurPhone(text);
   });
+
+  it("gives each studio's exact booking link in How to book", () => {
+    const intro = text.split("## About")[0];
+    for (const l of locations) expect(intro).toContain(`- Book ${l.name} online: ${l.bookingUrl}`);
+  });
+
+  it.each(services)("gives $id every confirmed studio price and exact deep link in llms.txt", (s) => {
+    const section = text.split("## Services")[1].trim().split("\n");
+    const line = section.find((entry) => entry.startsWith(`- [${s.name}](`))!;
+    expect(line, s.id).toBeDefined();
+    const expectedUrls = s.studios.flatMap((slug) =>
+      (bookingIds[slug][s.id] ?? []).map((id) => deepLink(slug, id)),
+    );
+    const expectedPrices = s.studios
+      .flatMap((slug) => {
+        const list = prices[slug][s.id];
+        if (!list?.length) return [];
+        const links = list.map(
+          ([length, price], i) => `[${length} ${price}](${deepLink(slug, bookingIds[slug][s.id]![i])})`,
+        );
+        return [`Prices in ${studio(slug).locality}: ${links.join(", ")}. `];
+      })
+      .join("");
+    expect(line.match(/https?:\/\/(?:[^\s/)@]*\.)?massagebook\.com[^\s)]*/gi) ?? []).toEqual(expectedUrls);
+    if (expectedPrices) {
+      expect(line).toContain(` ${expectedPrices}Offered in `);
+    } else {
+      expect(line).not.toMatch(/Prices in |massagebook\.com/i);
+    }
+  });
 });
 
-describe("MassageBook deep links", () => {
-  it("carry src=external everywhere they appear, so website bookings do not incur directory fees", () => {
+describe("MassageBook booking links", () => {
+  const anyMassageBookUrl = /https?:\/\/(?:[^\s/)@]*\.)?massagebook\.com[^\s)]*/gi;
+
+  it("carry src=external everywhere they appear, while keeping sameAs canonical", () => {
     const htmlUrls = htmlFiles.flatMap((file) =>
-      [...load(file).querySelectorAll('a[href*="/business/"][href*="/booking/"]')].map((a) => a.getAttribute("href")!),
+      [...load(file).querySelectorAll('a[href*="massagebook.com" i]')].map((a) => a.getAttribute("href")!),
     );
-    const ldUrls = htmlFiles.flatMap((file) =>
-      jsonLd(load(file))
-        .flatMap(entriesOf)
-        .map(([, v]) => v)
-        .filter((v): v is string => typeof v === "string" && /massagebook\.com\/business\/\d+\/booking\//.test(v)),
-    );
-    const llmsUrls =
-      readFileSync(join(dist, "llms.txt"), "utf8").match(
-        /https:\/\/www\.massagebook\.com\/business\/\d+\/booking\/[^\s)]+/g,
-      ) ?? [];
-    for (const group of [htmlUrls, ldUrls, llmsUrls]) {
+    const ldBookingUrls: string[] = [];
+    const ldSameAsUrls: string[] = [];
+    const walkLd = (value: unknown, prop?: string): void => {
+      if (typeof value === "string") {
+        if (!/massagebook\.com/i.test(value)) return;
+        if (prop === "sameAs") ldSameAsUrls.push(value);
+        else ldBookingUrls.push(value);
+        return;
+      }
+      if (Array.isArray(value)) {
+        for (const item of value) walkLd(item, prop);
+      } else if (typeof value === "object" && value !== null) {
+        for (const [key, nested] of Object.entries(value)) walkLd(nested, key);
+      }
+    };
+    for (const file of htmlFiles) walkLd(jsonLd(load(file)));
+    const llmsUrls = readFileSync(join(dist, "llms.txt"), "utf8").match(anyMassageBookUrl) ?? [];
+    const expectedLlmsUrls = [
+      ...locations.map((l) => l.bookingUrl),
+      ...locations.map((l) => l.bookingUrl),
+      ...services.flatMap((s) => s.studios.flatMap((slug) => (bookingIds[slug][s.id] ?? []).map((id) => deepLink(slug, id)))),
+    ];
+    expect(llmsUrls).toEqual(expectedLlmsUrls);
+
+    for (const group of [htmlUrls, ldBookingUrls, llmsUrls]) {
       expect(group.length).toBeGreaterThan(0);
       for (const href of group) {
-        const params = new URL(href).searchParams;
-        expect(params.get("src"), href).toBe("external");
-        expect(params.get("service_id"), href).toMatch(/^\d+$/);
+        const url = new URL(href);
+        expect(url.searchParams.get("src"), href).toBe("external");
+        if (/^\/business\/\d+\/booking\//.test(url.pathname)) {
+          expect(url.searchParams.get("service_id"), href).toMatch(/^\d+$/);
+        }
       }
+    }
+
+    expect(ldSameAsUrls.length).toBe(locations.length);
+    for (const href of ldSameAsUrls) {
+      expect(new URL(href).search, href).toBe("");
     }
   });
 });
@@ -158,6 +211,26 @@ const shownIn = (e: Element) =>
     rows: [...dl.children].map((row) => [...row.children].map(clean)),
   }));
 
+/** Every clickable price link inside an element: its length, price, aria-label and direct MassageBook URL. */
+const priceLinksIn = (e: Element) =>
+  [...e.querySelectorAll(".prices a")].map((a) => {
+    const row = a.closest("div")!;
+    return [clean(row.querySelector("dt")), clean(a), a.getAttribute("aria-label"), a.getAttribute("href")];
+  });
+
+/** The exact clickable price links expected for a service across these studios, from test/prices.ts. */
+const expectedPriceLinks = (s: Service, at: readonly StudioSlug[]) =>
+  pricesOf(s, at).flatMap(({ studios, rows }) => {
+    if (studios.length !== 1) return [];
+    const slug = studios[0];
+    return rows.map(([length, price], i) => [
+      length,
+      price,
+      `Book ${length} ${price} ${s.name} in ${studio(slug).name}`,
+      deepLink(slug, bookingIds[slug][s.id]![i]),
+    ]);
+  });
+
 const pricedFiles = ["farmingdale.html", "services.html", "services/lymphatic-drainage.html", "wantagh.html"];
 
 describe("prices", () => {
@@ -168,20 +241,37 @@ describe("prices", () => {
       rows,
     }));
 
-  it.each(locations)("on $name's page are that studio's, beside each service it offers", ({ slug }) => {
+  it.each(locations)("on $name's page are that studio's, beside each service it offers, with exact deep links", ({ slug }) => {
     const items = [...load(`${slug}.html`).getElementById("services")!.closest("section")!.querySelectorAll("li")];
     expect(items.map((li) => [clean(li.querySelector("summary")), shownIn(li).map(({ rows }) => rows)])).toEqual(
       servicesAt(slug).map((s) => [s.name, prices[slug][s.id] ? [prices[slug][s.id]] : []]),
     );
+    expect(items.map((li) => [clean(li.querySelector("summary")), priceLinksIn(li)])).toEqual(
+      servicesAt(slug).map((s) => [s.name, expectedPriceLinks(s, [slug])]),
+    );
   });
 
-  it.each(services)("of $id on the services page are the facts', under each studio's name where they differ", (s) => {
-    expect(shownIn(load("services.html").getElementById(s.id)!.closest("section")!)).toEqual(everywhere(s));
+  it.each(services)("of $id on the services page are the facts', with exact deep links per studio row and single-duration button", (s) => {
+    const section = load("services.html").getElementById(s.id)!.closest("section")!;
+    expect(shownIn(section)).toEqual(everywhere(s));
+    expect(priceLinksIn(section)).toEqual(expectedPriceLinks(s, s.studios));
+    const actionHrefs = [...section.querySelectorAll('.actions a[href*="massagebook.com"]')].map((a) =>
+      a.getAttribute("href"),
+    );
+    const expectedActions =
+      s.booking === "phone"
+        ? []
+        : s.studios.map((slug) => {
+            const ids = bookingIds[slug][s.id];
+            return ids?.length === 1 ? deepLink(slug, ids[0]) : studio(slug).bookingUrl;
+          });
+    expect(actionHrefs).toEqual(expectedActions);
   });
 
   it.each(services.filter((s) => htmlFiles.includes(`services/${s.id}.html`)))("of $id on its own page are the facts'", (s) => {
-    const lists = shownIn(load(`services/${s.id}.html`).querySelector("main")!);
-    expect(lists.map(({ rows }) => rows)).toEqual(everywhere(s).map(({ rows }) => rows));
+    const main = load(`services/${s.id}.html`).querySelector("main")!;
+    expect(shownIn(main).map(({ rows }) => rows)).toEqual(everywhere(s).map(({ rows }) => rows));
+    expect(priceLinksIn(main)).toEqual(expectedPriceLinks(s, s.studios));
   });
 
   it("are on these pages alone, each of which says once how recent they are", () => {
@@ -239,8 +329,11 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
       };
       // Only a studio's own page is about booking there.
       const { potentialAction, ...always } = facts;
+      const canonicalListing = new URL(l.bookingUrl);
+      canonicalListing.search = "";
       expect(node).toMatchObject(always);
       expect(node.potentialAction).toEqual(file === `${l.slug}.html` ? potentialAction : undefined);
+      expect(node.sameAs).toEqual(file === `${l.slug}.html` ? [canonicalListing.href] : undefined);
     }
     const own = locations.find((l) => file === `${l.slug}.html`);
     if (own) expect(ofType("HealthAndBeautyBusiness").map((n) => n["@id"])).toEqual([idOf(own)]);
@@ -326,8 +419,16 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
     for (const [key, value] of nodes.flatMap(Object.entries).filter(([key]) => visible.includes(key))) {
       for (const words of [value].flat()) expect(text, key).toContain(String(words).toLowerCase());
     }
+    const sameProfile = (href: string, target: string) => {
+      if (href === target) return true;
+      if (!URL.canParse(href) || !URL.canParse(target)) return false;
+      const a = new URL(href);
+      const b = new URL(target);
+      return a.origin === b.origin && a.pathname === b.pathname && b.search === "" && a.search === "?src=external";
+    };
+    const pageHrefs = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
     for (const { sameAs = [] } of nodes) {
-      for (const url of sameAs as string[]) expect(doc.querySelector(`a[href="${url}"]`), url).not.toBeNull();
+      for (const url of sameAs as string[]) expect(pageHrefs.some((href) => sameProfile(href, url)), url).toBe(true);
     }
   });
 });
