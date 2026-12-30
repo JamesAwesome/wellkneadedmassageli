@@ -61,6 +61,8 @@ const { services, studio } = Astro.props;
     justify-content: space-between;
     gap: var(--space-md);
     min-height: var(--size-tap);
+    padding-block: var(--space-xs);
+    line-height: var(--leading-heading);
     color: var(--color-accent);
     font-family: var(--font-display);
     font-size: var(--text-entry);
@@ -115,13 +117,29 @@ const { services, studio } = Astro.props;
     }
   }
 
-  /* Names in the left third, each beside its prices; a summary opens under its name. */
+  /* The names share a column as wide as the longest, so none of them wraps, each
+   * beside its prices. A summary opens under its name, no wider than that column. */
   @media (min-width: 44rem) {
+    ul {
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: var(--space-xl);
+    }
+
     li {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      column-gap: var(--space-xl);
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
       padding-bottom: 0;
+    }
+
+    summary {
+      white-space: nowrap;
+    }
+
+    /* What opens takes the column's width and adds nothing to it. */
+    details > :not(summary) {
+      width: 0;
+      min-width: 100%;
     }
 
     /* Level with the name, which is centred in its 44px. */

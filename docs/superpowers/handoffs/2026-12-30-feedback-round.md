@@ -3,7 +3,7 @@
 ## Done, each in its own pull request
 
 - **Table Talk Society removed.** The owner moved it off the site. Its old address redirects to the home page; `AGENTS.md` and `design.md` no longer carry its exceptions.
-- **Photographs.** Four more of the Farmingdale rooms on that studio's page (`RoomPhotographs`, and a new second photograph), and an "Our therapists" list on the About page with the owner's headshot. Her recognition and its certificate moved into her entry.
+- **Photographs and the owner's entry.** Four more of the Farmingdale rooms on that studio's page (`RoomPhotographs`, and a new second photograph), and an "Our therapists" list on the About page. The owner's entry has her headshot, her full name, "Founder" before her role, her own account of herself from her booking profile as a quotation, and her recognition with its certificate, which no longer has a section of its own. The recognition now says which category she won and in which year.
 - **Studio pages.** The jump links are a contents list between hairlines (`.jump` in `base.css`, so the services page has it too). A studio's services are a menu: name and prices on a row, the summary behind the name in a `details`, and a booking row under the list. The list no longer links to the services page.
 
 ## Decided
@@ -17,8 +17,8 @@
 - The owner's licence number, to stand in her entry once supplied.
 - Permission, names and headshots for the other therapists.
 - Camera originals of the new photographs: the copies in the repository are 2000px on the long side.
-- The SEO evaluator and the antagonist have not read the studio pages since the service summaries went behind a `details`.
+- The SEO evaluator's and the antagonist's reports on the studio pages, with the service summaries behind a `details` and no link to the services page from the list, go into the fix loop before the studio pages merge.
 
 ## Where to start
 
-The three pull requests wait for the maintainer's review of the screenshots. After they merge, run `scripts/seo-eval.sh` and `scripts/antagonist.sh` on the studio pages.
+The three pull requests wait for the maintainer's review of the screenshots. Merge them in this order: Table Talk, photographs, studio pages. The first and the last both edit the paragraph of `design.md` on opening an inner page, so the last needs `main` merged in before it goes.
