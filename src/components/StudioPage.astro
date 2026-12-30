@@ -15,7 +15,7 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { studioLd } from "../structured-data";
-import { areOffered, byPhone, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase } from "../words";
+import { areOffered, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase, toBook } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
@@ -156,7 +156,7 @@ const sections = [
           <>
             <h3>Are couples massages in the same room?</h3>
             <p>
-              Yes. {couplesTogether} {sentenceCase(couples.name)} is booked {byPhone}.
+              Yes. {couplesTogether} {toBook}
             </p>
           </>
         )
