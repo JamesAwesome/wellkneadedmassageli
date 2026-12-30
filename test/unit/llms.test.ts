@@ -39,7 +39,7 @@ describe("buildLlmsTxt", () => {
     expect(lines.slice(start + 2, start + 9)).toEqual([
       "- [About Well Kneaded Massage LI](https://wellkneadedmassageli.com/about)",
       `- Founded in 2020 by ${business.founder.givenName}, a licensed massage therapist.`,
-      `- ${business.founder.givenName} was a winner at the Long Island Beauty Awards in 2024 and 2025, most recently in the Massage Therapist category.`,
+      `- ${business.founder.givenName} won the Massage Therapist category at the Long Island Beauty Awards in 2025, and was also a winner in 2024.`,
       "- Each session is tailored to you.",
       "- Once you find a therapist you like, you can ask for them each time you book.",
       "- A 60-minute massage is 60 minutes on the table.",

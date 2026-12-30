@@ -35,7 +35,7 @@ function studioLine(l: Location): string {
 
 /** The practice began with its Wantagh studio. */
 const founded = `- Founded in ${studio("wantagh").opened} by ${business.founder.givenName}, a ${business.founder.role}.`;
-const recognised = `- ${business.founder.givenName} was a winner at the ${business.recognition.event} in ${business.recognition.years.join(" and ")}, most recently in the ${business.recognition.category} category.`;
+const recognised = `- ${business.founder.givenName} won the ${business.recognition.category} category at the ${business.recognition.event} in ${business.recognition.years.at(-1)}, and was also a winner in ${business.recognition.years.slice(0, -1).join(" and ")}.`;
 
 /** How to book a service, for the end of "Offered in Farmingdale; ". */
 function howToBook({ booking, callFirst }: ServiceEntry): string {

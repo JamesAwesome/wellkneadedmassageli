@@ -78,8 +78,9 @@ const farmingdale = studio("farmingdale");
             <p>{founder.statement}</p>
           </blockquote>
           <p>
-            {founder.givenName} was a winner at the <a href={recognition.url}>{recognition.event}</a> in{" "}
-            {recognition.years.join(" and ")}, most recently in the {recognition.category} category.
+            {founder.givenName} won the {recognition.category} category at the{" "}
+            <a href={recognition.url}>{recognition.event}</a> in {recognition.years.at(-1)}, and was also a winner in{" "}
+            {recognition.years.slice(0, -1).join(" and ")}.
           </p>
           <Picture
             class="certificate"
