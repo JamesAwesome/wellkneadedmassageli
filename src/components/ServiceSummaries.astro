@@ -1,8 +1,8 @@
 ---
 // A studio's services as a menu, for its own page: each name beside that
 // studio's prices. The name opens the service's one-sentence summary in place,
-// so the list stays short and nobody is sent to the services page to learn what
-// a service is. The home page keeps the short ServiceList.
+// so the list stays short and nobody has to leave to learn what a service is;
+// a link under the summary goes on to the fuller description. The home page keeps the short ServiceList.
 import type { StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
 import { byPhone } from "../words";
@@ -24,11 +24,10 @@ const { services, studio } = Astro.props;
         <details open={Boolean(s.restriction)}>
           <summary>{s.name}</summary>
           <p>{s.prose.summary}</p>
-          {s.prose.ownPage && (
-            <a class="link" href={s.path}>
-              More about {s.name.toLowerCase()}
-            </a>
-          )}
+          {/* For a reader who opened this and wants more: the service's own page, or its place on the services page. */}
+          <a class="link" href={s.path}>
+            More about {s.name.toLowerCase()}
+          </a>
         </details>
         {s.booking === "phone" ? <p class="how">Booked {byPhone}.</p> : <PriceList entry={s} at={studio} />}
       </li>

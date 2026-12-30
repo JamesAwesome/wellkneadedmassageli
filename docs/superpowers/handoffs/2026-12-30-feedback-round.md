@@ -17,8 +17,8 @@
 - The owner's licence number, to stand in her entry once supplied.
 - Permission, names and headshots for the other therapists.
 - Camera originals of the new photographs: the copies in the repository are 2000px on the long side.
-- Both outside models read the studio pages. Taken from their reports: a service whose summary says who it is not for starts open, and two labels that overflowed at narrow widths now fit. Left for the maintainer: both want a route from the menu to each service's fuller description on the services page, which the maintainer asked to drop.
-- The SEO evaluator also found that a studio page's structured data names both studios as provider and area for services they share. It predates this round.
+- Both outside models read the studio pages. Taken from their reports: a service whose summary says who it is not for starts open, and two labels that overflowed at narrow widths now fit. Both also wanted a route from the menu to each service's fuller description: a link under each opened summary now gives it, while the name itself still only opens and closes.
+- The SEO evaluator also found that a studio page's structured data named both studios as provider and area for services they share. Fixed in a follow-up.
 
 ## Where to start
 
