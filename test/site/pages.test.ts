@@ -606,12 +606,16 @@ describe.each(business.locations)("the $name page", (l) => {
     }
   });
 
-  it("links from its list only to a service's own page, never to the services page", () => {
-    const own = servicesAt(l.slug).filter((s) => existsSync(join(dist, `services/${s.id}.html`)));
-    expect(own.length).toBeGreaterThan(0);
-    expect([...servicesSection.querySelectorAll("li a")].map((a) => a.getAttribute("href"))).toEqual(
-      own.map((s) => servicePath(s, true)),
+  it("links to each service's fuller description from inside what its name opens, and from nowhere else in the list", () => {
+    const links = [...servicesSection.querySelectorAll("li a")];
+    expect(links.map((a) => [clean(a), a.getAttribute("href")])).toEqual(
+      servicesAt(l.slug).map((s) => [
+        `More about ${s.name.toLowerCase()}`,
+        servicePath(s, existsSync(join(dist, `services/${s.id}.html`))),
+      ]),
     );
+    for (const a of links) expect(a.closest("details")).not.toBeNull();
+    expect(servicesSection.querySelector("summary a")).toBeNull();
   });
 
   it("offers booking there and the phone straight after its list", () => {
