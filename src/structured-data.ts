@@ -97,6 +97,8 @@ export function organizationLd({ pictures = true, founder = false } = {}): objec
       name: `${business.founder.givenName} ${business.founder.familyName}`,
       givenName: business.founder.givenName,
       familyName: business.founder.familyName,
+      jobTitle: `Founder, ${business.founder.role}`,
+      worksFor: { "@id": ORG_ID },
     } }),
     subOrganization: business.locations.map((l) => ({ ...studioNode(l), ...(pictures && studioImage(l)) })),
   };
@@ -113,6 +115,21 @@ export function aboutPageLd(): object {
   };
 }
 
+/** Breadcrumb navigation for inner pages, matching the site hierarchy. */
+export function breadcrumbLd(trail: readonly { name: string; path: string }[]): object {
+  const items = [{ name: business.name, path: path("home") }, ...trail];
+  return {
+    "@context": context,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(({ name, path: pagePath }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: canonicalUrl(pagePath),
+    })),
+  };
+}
+
 /** A studio, for its own page, with the services that page describes. */
 export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): object {
   const l = studio(slug);
@@ -120,6 +137,7 @@ export function studioLd(slug: StudioSlug, services: readonly ServiceEntry[]): o
     "@context": context,
     ...studioWithHours(l),
     ...studioImage(l),
+    sameAs: [l.bookingUrl, business.social.facebook, business.social.instagram],
     parentOrganization: { "@id": ORG_ID },
     potentialAction: { "@type": "ReserveAction", target: l.bookingUrl },
     // schema.org lists what a business offers as Offers. Each of these says what

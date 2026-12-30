@@ -14,7 +14,7 @@ import {
 import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
-import { studioLd } from "../structured-data";
+import { breadcrumbLd, studioLd } from "../structured-data";
 import { areOffered, byPhone, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
@@ -29,16 +29,19 @@ interface Props {
   studio: StudioSlug;
 }
 
-// The services the description names, where the studio offers them. With the
-// address and the phone, more would pass 160 characters.
-const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "hot-stone", "prenatal", "couples-massage"];
+// The services each studio's description names. With the address and phone,
+// more would pass 160 characters.
+const headline: Record<StudioSlug, readonly ServiceId[]> = {
+  farmingdale: ["swedish", "deep-tissue", "prenatal", "sports", "couples-massage"],
+  wantagh: ["swedish", "deep-tissue", "prenatal", "lymphatic-drainage"],
+};
 
 const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
 const { phone, policies, practice, practitioners, firstVisitBooking, firstVisitOffer, couplesTogether } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
-const inDescription = massageTypes(services.filter((s) => headline.includes(s.id)));
+const inDescription = massageTypes(services.filter((s) => headline[slug].includes(s.id)));
 const description = `${inDescription} at ${addressLine(location)}. Book online or call ${phone.display}.`;
 const roomCount = count(rooms, "room");
 const title = `Massage Therapy in ${locality}, ${region} | ${business.name}`;
@@ -62,7 +65,11 @@ const sections = [
 ];
 ---
 
-<Base title={title} description={description} jsonLd={studioLd(slug, services)}>
+<Base
+  title={title}
+  description={description}
+  jsonLd={[studioLd(slug, services), breadcrumbLd([{ name, path: path(slug) }])]}
+>
   <h1>Massage therapy in {locality}, {region}</h1>
   <p>Book a massage with the {practitioners} at {displayName}.</p>
   <div class="actions">

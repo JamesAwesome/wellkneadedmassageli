@@ -324,6 +324,22 @@ it("puts structured data, with this site's own URLs in it, on every page about t
   expect(without.sort()).toEqual(["404.html"]);
 });
 
+it("gives every inner indexable page a BreadcrumbList from home to itself", () => {
+  for (const file of indexable) {
+    const lists = jsonLd(load(file)).filter((n) => (n as Record<string, unknown>)["@type"] === "BreadcrumbList") as {
+      itemListElement: { position: number; name: string; item: string }[];
+    }[];
+    if (file === "index.html") {
+      expect(lists).toEqual([]);
+      continue;
+    }
+    expect(lists, file).toHaveLength(1);
+    const items = lists[0].itemListElement;
+    expect(items[0], file).toEqual({ "@type": "ListItem", position: 1, name: business.name, item: `${origin}/` });
+    expect(items.at(-1)!.item, file).toBe(origin + urlPath(file));
+  }
+});
+
 describe.each(indexable)("%s", (file) => {
   const doc = load(file);
 
@@ -498,6 +514,12 @@ describe("the home page", () => {
     const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!);
     expect(JSON.stringify(ld)).toContain(business.phone.e164);
   });
+
+  it("describes both towns and main services in its meta description", () => {
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
+      "Massage therapy in Farmingdale and Wantagh, NY: Swedish, deep tissue, prenatal, sports and couples massage. Book online or call (516) 749-8219.",
+    );
+  });
 });
 
 describe.each(business.locations)("the $name page", (l) => {
@@ -656,8 +678,8 @@ describe.each(business.locations)("the $name page", (l) => {
     const description = doc.querySelector('meta[name="description"]')!.getAttribute("content")!;
     expect(description).toBe(
       l.slug === "farmingdale"
-        ? "Swedish, deep tissue, hot stone, prenatal and couples massage at 337 Main Street, Suites 403 + 404, Farmingdale, NY 11735. Book online or call (516) 749-8219."
-        : "Swedish, deep tissue, hot stone and prenatal massage at 3001 Merrick Road, Suite 102, Wantagh, NY 11793. Book online or call (516) 749-8219.",
+        ? "Swedish, deep tissue, prenatal, sports and couples massage at 337 Main Street, Suites 403 + 404, Farmingdale, NY 11735. Book online or call (516) 749-8219."
+        : "Swedish, deep tissue and prenatal massage and manual lymphatic drainage at 3001 Merrick Road, Suite 102, Wantagh, NY 11793. Book online or call (516) 749-8219.",
     );
   });
 
@@ -771,7 +793,7 @@ describe("the services page", () => {
     );
     expect(page().querySelector("h1")?.textContent).toBe("Massage services in Farmingdale and Wantagh, NY");
     expect(page().querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
-      "Swedish, deep tissue, hot stone, prenatal and buccal massage and manual lymphatic drainage in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219.",
+      "Swedish, deep tissue, prenatal, sports and couples massage and manual lymphatic drainage in Farmingdale and Wantagh, NY. Book online or call (516) 749-8219.",
     );
   });
 
@@ -1112,7 +1134,7 @@ describe("the About page", () => {
   });
 
   it("is an AboutPage about the organisation, which it also describes", () => {
-    const [about, organization, ...rest] = jsonLd(page()) as Record<string, unknown>[];
+    const [about, organization, breadcrumb, ...rest] = jsonLd(page()) as Record<string, unknown>[];
     expect(rest).toEqual([]);
     expect(about).toEqual({
       "@context": "https://schema.org",
@@ -1120,6 +1142,14 @@ describe("the About page", () => {
       name: "About Well Kneaded Massage LI",
       url: `${origin}/about`,
       mainEntity: { "@id": `${origin}/#organization` },
+    });
+    expect(breadcrumb).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: business.name, item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "About", item: `${origin}/about` },
+      ],
     });
     // The home page's node, less the pictures that this page does not show.
     const { logo, subOrganization, ...home } = jsonLd(load("index.html"))[0] as Record<string, unknown>;
