@@ -247,7 +247,7 @@ export const business = {
     giftCertificates: "Gift certificates are sold through MassageBook and are non-refundable.",
   },
   // Source: maintainer, 2026-12-27.
-  founder: { givenName: "Allison", role: "licensed massage therapist" },
+  founder: { givenName: "Allison", familyName: "Morelli", role: "licensed massage therapist" },
   // Source: the organiser's winners page for 2025; the owner for 2024. The
   // category is recorded for 2025 only.
   recognition: {
@@ -287,7 +287,7 @@ export const business = {
   preferredBooking: "online";
   social: { facebook: string; instagram: string };
   policies: { minors: string; giftCertificates: string };
-  founder: { givenName: string; role: string };
+  founder: { givenName: string; familyName: string; role: string };
   recognition: { event: string; url: string; years: number[]; category: string };
   firstVisitOffer: string;
   firstVisitBooking: string;

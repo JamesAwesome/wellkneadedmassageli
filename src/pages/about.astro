@@ -8,7 +8,7 @@ import BookingAction from "../components/BookingAction.astro";
 import Base from "../layouts/Base.astro";
 import { certificate, ownerPhotograph, teamPhotograph } from "../photographs";
 import { aboutPageLd, organizationLd } from "../structured-data";
-import { aboutHeading, count, phoneLabel, sentenceCase, townsOf } from "../words";
+import { aboutHeading, count, phoneLabel, townsOf } from "../words";
 
 const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
 const towns = locations.map((l) => l.locality);
@@ -70,8 +70,8 @@ const farmingdale = studio("farmingdale");
           loading="lazy"
         />
         <div class="who">
-          <h3>{founder.givenName}</h3>
-          <p>{sentenceCase(founder.role)}</p>
+          <h3>{`${founder.givenName} ${founder.familyName}`}</h3>
+          <p>Founder, {founder.role}</p>
         </div>
         <div class="more">
           <p>

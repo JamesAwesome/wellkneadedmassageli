@@ -1019,13 +1019,13 @@ describe("the About page", () => {
   });
 
   it("shows the founder among the therapists, by the name and role in the facts, and nobody else", () => {
-    const { givenName, role } = business.founder;
+    const { givenName, familyName, role } = business.founder;
     const heading = [...main().querySelectorAll("h2")].find((h) => clean(h) === "Our therapists");
     const people = [...heading!.closest("section")!.querySelectorAll("li")];
     expect(people.map((li) => [...li.querySelectorAll(".who > *")].map(clean))).toEqual([
-      [givenName, role[0].toUpperCase() + role.slice(1)],
+      [`${givenName} ${familyName}`, `Founder, ${role}`],
     ]);
-    expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(givenName);
+    expect(people[0].querySelector("img")!.getAttribute("alt")).toContain(`${givenName} ${familyName}`);
   });
 
   it("states the recognition on record, with its event, years and category from the facts", () => {
@@ -1077,11 +1077,11 @@ describe("the About page", () => {
     expect(main().querySelector("img")!.getAttribute("alt")).not.toContain(business.founder.givenName);
   });
 
-  it("uses no honorific or title for anyone, and compares the practice with no other", () => {
+  it("uses no honorific for anyone, calls nobody but the founder by a title, and compares the practice with no other", () => {
     const texts = [spaced(main()), ...[...main().querySelectorAll("img")].map((img) => img.getAttribute("alt")!)];
     expect(texts.length).toBeGreaterThan(1);
     for (const text of texts) {
-      expect(text).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
+      expect(text.replace(`Founder, ${business.founder.role}`, "")).not.toMatch(/\b(mr|mrs|ms|miss|mx|dr|owners?|founders?|lmt)\b/i);
       expect(text).not.toMatch(/franchise|chain|membership|competitor/i);
     }
   });

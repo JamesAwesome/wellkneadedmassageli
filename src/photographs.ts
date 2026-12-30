@@ -67,7 +67,7 @@ export const roomPhotographs: Partial<Record<StudioSlug, readonly Uncropped[]>> 
 /** The owner, for the About page, in the form of her name she approved. */
 export const ownerPhotograph: Uncropped = {
   image: owner,
-  imageAlt: `${business.founder.givenName}, a ${business.founder.role} at ${business.name}, in the practice’s black uniform.`,
+  imageAlt: `${business.founder.givenName} ${business.founder.familyName} of ${business.name}, in the practice’s black uniform.`,
 };
 
 /** The team, for the About page. Nobody in it is named or singled out. */
