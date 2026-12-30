@@ -1,5 +1,5 @@
 ---
-import { business, path } from "../business";
+import { business, path, servicesOnlyAt, studio, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import CouplesByPhone from "../components/CouplesByPhone.astro";
 import ServiceList from "../components/ServiceList.astro";
@@ -8,16 +8,24 @@ import Base from "../layouts/Base.astro";
 import { photographs } from "../photographs";
 import { getServices } from "../services";
 import { organizationLd } from "../structured-data";
-import { count, list, offeredOnlyAt } from "../words";
+import { count, list, massageTypes, offeredOnlyAt, townsOf } from "../words";
+
+// Shared services across both studios; Farmingdale-only services are qualified separately below.
+const sharedHeadline: readonly ServiceId[] = ["swedish", "deep-tissue", "lymphatic-drainage"];
 
 const { tagline, phone, practitioners, locations } = business;
 // The tagline's last word carries the accent.
 const lastSpace = tagline.lastIndexOf(" ") + 1;
 
-const towns = list(locations.map((l) => l.name));
-const description = `Massage therapy at ${count(locations.length, "Long Island studio")}, in ${towns}, NY. Book online or call ${phone.display}.`;
-
 const services = await getServices();
+const where = townsOf(locations.map((l) => l.slug));
+const shared = massageTypes(services.filter((s) => sharedHeadline.includes(s.id)));
+const farmingdaleExtras = list(
+  servicesOnlyAt("farmingdale")
+    .filter((s) => s.id === "sports" || s.id === "couples-massage")
+    .map((s) => `${s.name.replace(/ Massage$/, "").toLowerCase()}${s.booking === "phone" ? " (by phone)" : ""}`),
+);
+const description = `${shared} in ${where}; ${farmingdaleExtras} in ${studio("farmingdale").locality}. Call ${phone.display}.`;
 
 const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((sentence) => sentence !== undefined);
 ---

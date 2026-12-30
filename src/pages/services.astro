@@ -1,34 +1,33 @@
 ---
-import { business, type ServiceId } from "../business";
+import { business, path, servicesOnlyAt, studio, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import BookingPreference from "../components/BookingPreference.astro";
 import ServiceSection from "../components/ServiceSection.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
-import { servicesListLd } from "../structured-data";
+import { breadcrumbLd, servicesListLd } from "../structured-data";
 import { count, list, massageTypes, priceNote, townsOf } from "../words";
 
-// The services the description names, all offered at every studio. With the
-// towns and the phone, more would pass 160 characters.
-const headline: readonly ServiceId[] = [
-  "swedish",
-  "deep-tissue",
-  "hot-stone",
-  "lymphatic-drainage",
-  "prenatal",
-  "buccal",
-];
+// Shared services across both studios; Farmingdale-only services are qualified separately below.
+const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "prenatal", "buccal", "lymphatic-drainage"];
 
-const { firstVisitOffer, locations, name, phone, practitioners } = business;
+const { firstVisitOffer, locations, name, practitioners } = business;
 const where = townsOf(locations.map((l) => l.slug));
 const services = await getServices();
 const towns = list(locations.map((l) => l.name));
+const shared = massageTypes(services.filter((s) => headline.includes(s.id)));
+const farmingdaleExtras = list(
+  servicesOnlyAt("farmingdale")
+    .filter((s) => s.id === "sports" || s.id === "couples-massage")
+    .map((s) => `${s.name.replace(/ Massage$/, "").toLowerCase()}${s.booking === "phone" ? " (by phone)" : ""}`),
+);
+const description = `${shared} in ${where}; ${farmingdaleExtras} in ${studio("farmingdale").locality}.`;
 ---
 
 <Base
   title={`Massage Services: ${locations.map((l) => l.locality).join(" & ")} | ${name}`}
-  description={`${massageTypes(services.filter((s) => headline.includes(s.id)))} in ${where}. Book online or call ${phone.display}.`}
-  jsonLd={servicesListLd(services)}
+  description={description}
+  jsonLd={[servicesListLd(services), breadcrumbLd([{ name: "Services", path: path("services") }])]}
 >
   <h1>Massage services in {where}</h1>
   <p>

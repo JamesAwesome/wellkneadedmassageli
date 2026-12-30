@@ -10,7 +10,7 @@ import StudioDetails from "../../components/StudioDetails.astro";
 import Summary from "../../components/Summary.astro";
 import Base from "../../layouts/Base.astro";
 import { getServices, type ServiceEntry } from "../../services";
-import { serviceLd } from "../../structured-data";
+import { breadcrumbLd, serviceLd } from "../../structured-data";
 import { priceNote, sentenceCase, townsOf } from "../../words";
 
 interface Props {
@@ -28,7 +28,17 @@ const studios = entry.studios.map(studio);
 const showRoom = entry.id === "couples-massage";
 ---
 
-<Base title={entry.prose.title} description={entry.prose.description} jsonLd={serviceLd(entry)}>
+<Base
+  title={entry.prose.title}
+  description={entry.prose.description}
+  jsonLd={[
+    serviceLd(entry),
+    breadcrumbLd([
+      { name: "Services", path: path("services") },
+      { name: entry.name, path: entry.path },
+    ]),
+  ]}
+>
   <h1>{sentenceCase(entry.name)} in {townsOf(entry.studios)}</h1>
   <Summary entry={entry} />
   <ServiceStudios entry={entry} />
