@@ -64,6 +64,7 @@ describe.each(htmlFiles)("%s", (file) => {
   it("sends every booking link to the studio it names", () => {
     const allowedUrls = (slug: StudioSlug) => [
       studio(slug).bookingUrl,
+      studio(slug).firstVisitDeal.url,
       ...Object.values(bookingIds[slug]).flat().map((id) => deepLink(slug, id!)),
     ];
     for (const a of doc.querySelectorAll('a[href*="massagebook"]')) {
@@ -174,6 +175,7 @@ describe("MassageBook booking links", () => {
     for (const file of htmlFiles) walkLd(jsonLd(load(file)));
     const llmsUrls = readFileSync(join(dist, "llms.txt"), "utf8").match(anyMassageBookUrl) ?? [];
     const expectedLlmsUrls = [
+      ...locations.map((l) => l.firstVisitDeal.url),
       ...locations.map((l) => l.bookingUrl),
       ...locations.map((l) => l.bookingUrl),
       ...services.flatMap((s) => s.studios.flatMap((slug) => (bookingIds[slug][s.id] ?? []).map((id) => deepLink(slug, id)))),

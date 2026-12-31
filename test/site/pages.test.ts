@@ -737,7 +737,7 @@ describe.each(business.locations)("the $name page", (l) => {
       ["How do I book?", "We prefer online booking. You can also call or text (516) 749-8219."],
       [
         "Can I book my first visit online?",
-        `Yes. First-time clients can book online, like anyone else. You can also call or text us. ${business.firstVisitOffer} ${business.firstVisitOfferApplied}`,
+        `Yes. First-time clients can book online, like anyone else. You can also call or text us. ${business.firstVisitOffer} To get it, book online through ${l.name}’s offer page.`,
       ],
       ["Is a 60-minute massage a full 60 minutes?", "Yes. A 60-minute massage is 60 minutes on the table."],
       [
@@ -833,6 +833,26 @@ describe("the services page", () => {
     const ld = JSON.parse(page().querySelector('script[type="application/ld+json"]')!.textContent!);
     expect(ld["@type"]).toBe("ItemList");
     expect(ld.itemListElement).toHaveLength(ids.length);
+  });
+});
+
+describe("the first-visit offer", () => {
+  const deals = (file: string) =>
+    [...load(file).querySelectorAll('a[href*="/massage/deals/"]')].map((a) => a.getAttribute("href"));
+  const [farmingdale, wantagh] = business.locations.map((l) => l.firstVisitDeal.url);
+
+  it("links each studio's page to that studio's deal only", () => {
+    expect(deals("farmingdale.html")).toEqual([farmingdale]);
+    expect(deals("wantagh.html")).toEqual([wantagh]);
+  });
+
+  it("links the services page to both deals, Farmingdale first", () => {
+    expect(deals("services.html")).toEqual([farmingdale, wantagh]);
+  });
+
+  // Farmingdale's deal page does not list it.
+  it("links lymphatic drainage to Wantagh's deal only", () => {
+    expect(deals("services/lymphatic-drainage.html")).toEqual([wantagh]);
   });
 });
 

@@ -28,6 +28,7 @@ export interface Location {
   inside: string;
   bookingUrl: string;
   massageBookId: number;
+  firstVisitDeal: { url: string; notFor?: readonly ServiceId[] }; // where the first-visit offer is booked
   opened: string;
   rooms: number;
   partition?: true; // between its rooms; it opens to make one room for a couples massage
@@ -229,6 +230,11 @@ const locations: readonly Location[] = [
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
     massageBookId: 17499905,
+    // Source: maintainer, 2026-12-31. The deal page, read that day, does not list lymphatic drainage.
+    firstVisitDeal: {
+      url: "https://www.massagebook.com/well-kneaded-massage-li/massage/deals/20-Off-First-Time-Clients/212021?ncf_source=friendly_url&src=external",
+      notFor: ["lymphatic-drainage"],
+    },
     opened: "August 2024",
     rooms: 2,
     partition: true,
@@ -258,6 +264,10 @@ const locations: readonly Location[] = [
     inside: "Salon Culture Suites",
     bookingUrl: "https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
     massageBookId: 10600166,
+    // Source: maintainer, 2026-12-31.
+    firstVisitDeal: {
+      url: "https://www.massagebook.com/WellKneadedMassageLI/massage/deals/20-Off-First-Time-Client/212017?ncf_source=friendly_url&src=external",
+    },
     opened: "2020",
     rooms: 1,
     parking: ["Valet parking on Saturdays."],
@@ -313,8 +323,6 @@ export const business = {
   },
   // Source: maintainer, 2026-12-27; also on both booking listings.
   firstVisitOffer: "New clients get 20% off their first appointment.",
-  // Source: maintainer, 2026-12-30.
-  firstVisitOfferApplied: "It is applied in the studio at checkout.",
   // Source: maintainer, 2026-12-27.
   firstVisitBooking: "First-time clients can book online, like anyone else.",
   // Source: maintainer, 2026-12-27.
@@ -347,7 +355,6 @@ export const business = {
   founder: { givenName: string; familyName: string; role: string; statement: string };
   recognition: { event: string; url: string; years: number[]; category: string };
   firstVisitOffer: string;
-  firstVisitOfferApplied: string;
   firstVisitBooking: string;
   couplesTogether: string;
   pricesAsOf: string;
@@ -361,6 +368,14 @@ export function studio(slug: StudioSlug): Location {
   const found = locations.find((l) => l.slug === slug);
   if (!found) throw new Error(`no studio: ${slug}`);
   return found;
+}
+
+/** Where the first-visit offer is booked at these studios, leaving out a studio whose deal does not cover the service. */
+export function firstVisitDeals(slugs: readonly StudioSlug[], service?: ServiceId): { label: string; url: string }[] {
+  return slugs
+    .map(studio)
+    .filter(({ firstVisitDeal }) => !service || !firstVisitDeal.notFor?.includes(service))
+    .map(({ name, firstVisitDeal }) => ({ label: `${name}’s offer page`, url: firstVisitDeal.url }));
 }
 
 /** A studio's address on one line, written the same way everywhere. */

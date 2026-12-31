@@ -1,6 +1,7 @@
 ---
-import { business, path, studio } from "../../business";
+import { path, studio } from "../../business";
 import CouplesByPhone from "../../components/CouplesByPhone.astro";
+import FirstVisitOffer from "../../components/FirstVisitOffer.astro";
 import PriceList from "../../components/PriceList.astro";
 import SecondRoom from "../../components/SecondRoom.astro";
 import ServiceActions from "../../components/ServiceActions.astro";
@@ -50,7 +51,7 @@ const showRoom = entry.id === "couples-massage";
         <h2 id="lengths-and-prices">Lengths and prices</h2>
         <PriceList entry={entry} />
         <p>
-          {priceNote} {business.firstVisitOffer} {business.firstVisitOfferApplied}
+          {priceNote} <FirstVisitOffer studios={entry.studios} service={entry.id} />
         </p>
       </section>
     )
