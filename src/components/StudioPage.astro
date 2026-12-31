@@ -19,6 +19,7 @@ import { areOffered, callOrText, count, hoursOrBooking, massageTypes, offeredOnl
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
+import FirstVisitOffer from "./FirstVisitOffer.astro";
 import Hours from "./Hours.astro";
 import RoomPhotographs from "./RoomPhotographs.astro";
 import SecondRoom from "./SecondRoom.astro";
@@ -39,7 +40,7 @@ const headline: Record<StudioSlug, readonly ServiceId[]> = {
 const { studio: slug } = Astro.props;
 const location = studio(slug);
 const { name, displayName, locality, region, rooms, partition } = location;
-const { phone, policies, practice, practitioners, firstVisitBooking, firstVisitOffer, firstVisitOfferApplied, couplesTogether } = business;
+const { phone, policies, practice, practitioners, firstVisitBooking, couplesTogether } = business;
 const services = (await getServices()).filter((s) => s.studios.includes(slug));
 const inDescription = massageTypes(services.filter((s) => headline[slug].includes(s.id)));
 const roomCount = count(rooms, "room");
@@ -154,7 +155,7 @@ const sections = [
       <h3>How do I book?</h3>
       <p><BookingPreference /></p>
       <h3>Can I book my first visit online?</h3>
-      <p>Yes. {firstVisitBooking} You can also {callOrText} us. {firstVisitOffer} {firstVisitOfferApplied}</p>
+      <p>Yes. {firstVisitBooking} You can also {callOrText} us. <FirstVisitOffer studios={[slug]} /></p>
       <h3>Is a 60-minute massage a full 60 minutes?</h3>
       <p>Yes. {practice.timeOnTable}</p>
       <h3>Can I ask for the same therapist?</h3>

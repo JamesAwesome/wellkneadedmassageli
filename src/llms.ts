@@ -4,6 +4,7 @@ import {
   addressLine,
   business,
   canonicalUrl,
+  firstVisitDeals,
   path,
   priceBookingUrl,
   studio,
@@ -53,6 +54,7 @@ function howToBook({ booking, callFirst }: ServiceEntry): string {
 
 /** Booking guidance for AI assistants, gathered in one place from the facts. */
 function bookingNotes(entries: readonly ServiceEntry[]): string[] {
+  const deals = firstVisitDeals(business.locations.map((l) => l.slug)).map(({ label, url }) => `[${label}](${url})`);
   const { display, acceptsText } = business.phone;
   const special = entries.flatMap((entry) => {
     if (entry.booking === "phone") {
@@ -67,7 +69,7 @@ function bookingNotes(entries: readonly ServiceEntry[]): string[] {
   });
   return [
     `- ${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${display}, takes calls${acceptsText ? " and texts" : ""}.`,
-    `- ${business.firstVisitOffer} ${business.firstVisitOfferApplied} ${business.firstVisitBooking}`,
+    `- ${business.firstVisitOffer} To get it, book online through ${deals.join(" or ")}. If something is not listed on an offer page, call ${display}: ${business.firstVisitOfferUnlisted}. ${business.firstVisitBooking}`,
     ...business.locations.map((l) => `- Book ${l.name} online: ${l.bookingUrl}`),
     ...special,
   ];

@@ -65,6 +65,16 @@ describe("business facts", () => {
     });
   });
 
+  it("sends each location's first-visit offer to its own MassageBook deal page", () => {
+    const deals = Object.fromEntries(business.locations.map((l) => [l.slug, l.firstVisitDeal.url]));
+    expect(deals).toEqual({
+      farmingdale:
+        "https://www.massagebook.com/well-kneaded-massage-li/massage/deals/20-Off-First-Time-Clients/212021?ncf_source=friendly_url&src=external",
+      wantagh:
+        "https://www.massagebook.com/WellKneadedMassageLI/massage/deals/20-Off-First-Time-Client/212017?ncf_source=friendly_url&src=external",
+    });
+  });
+
   it("has each location's town and ZIP", () => {
     const where = Object.fromEntries(business.locations.map((l) => [l.slug, `${l.locality} ${l.postalCode}`]));
     expect(where).toEqual({ farmingdale: "Farmingdale 11735", wantagh: "Wantagh 11793" });
