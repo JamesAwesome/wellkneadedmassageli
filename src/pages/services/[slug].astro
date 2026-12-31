@@ -27,6 +27,8 @@ const { entry } = Astro.props;
 const studios = entry.studios.map(studio);
 // Farmingdale's two rooms open into one for a couples massage, so its page shows the second.
 const showRoom = entry.id === "couples-massage";
+// The deals are booked online, so a service booked by phone gets no link to them.
+const bannerStudios = entry.booking === "phone" ? [] : entry.studios;
 ---
 
 <Base
@@ -39,6 +41,7 @@ const showRoom = entry.id === "couples-massage";
       { name: entry.name, path: entry.path },
     ]),
   ]}
+  offer={{ studios: bannerStudios, service: entry.id }}
 >
   <h1>{sentenceCase(entry.name)} in {townsOf(entry.studios)}</h1>
   <Summary entry={entry} />

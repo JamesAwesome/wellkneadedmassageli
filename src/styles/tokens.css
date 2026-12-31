@@ -57,6 +57,7 @@
   --size-jump: 17rem; /* a column of jump links: the longest service name fits one line in the display face */
   --size-price: 6.75em; /* a session's length and price, "100 min $200", on one line; two fit side by side at 320px */
   --size-mark: 2.75rem; /* the logo beside the name in the header */
+  --size-banner: 3.25rem; /* the offer banner from the breakpoint up, where it stays at the top of the window */
   --size-studio: 18.25em; /* the least width of a studio beside another: its full name fits one line. In em, for the text around it */
   --crop-farmingdale: 68% 50%; /* the point of each photograph a crop keeps */
   --crop-wantagh: 50% 50%;

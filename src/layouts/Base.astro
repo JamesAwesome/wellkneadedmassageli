@@ -4,7 +4,7 @@ import "@fontsource/instrument-sans/latin-700.css";
 import "@fontsource/young-serif/latin-400.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
-import { business, canonicalUrl } from "../business";
+import { business, canonicalUrl, type ServiceId, type StudioSlug } from "../business";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import JsonLd from "../components/JsonLd.astro";
@@ -19,9 +19,11 @@ interface Props {
   jsonLd?: object | object[];
   /** The social share image: a path on this site. */
   shareImage?: string;
+  /** Whose first-visit deals the banner links to: every studio's, unless the page is about one studio or service. */
+  offer?: { studios: readonly StudioSlug[]; service?: ServiceId };
 }
 
-const { title, description, noindex = false, jsonLd, shareImage = "/share.jpg" } = Astro.props;
+const { title, description, noindex = false, jsonLd, shareImage = "/share.jpg", offer } = Astro.props;
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
 
@@ -43,7 +45,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
     {jsonLd && <JsonLd data={jsonLd} />}
   </head>
   <body>
-    <OfferBanner />
+    <OfferBanner {...(offer ?? { studios: business.locations.map((l) => l.slug) })} />
     <Header />
     <main>
       <slot />

@@ -374,11 +374,11 @@ export function studio(slug: StudioSlug): Location {
 }
 
 /** Where the first-visit offer is booked at these studios, leaving out a studio whose deal does not cover the service. */
-export function firstVisitDeals(slugs: readonly StudioSlug[], service?: ServiceId): { label: string; url: string }[] {
+export function firstVisitDeals(slugs: readonly StudioSlug[], service?: ServiceId): { name: string; label: string; url: string }[] {
   return slugs
     .map(studio)
     .filter(({ firstVisitDeal }) => !service || !firstVisitDeal.notFor?.includes(service))
-    .map(({ name, firstVisitDeal }) => ({ label: `${name}’s offer page`, url: firstVisitDeal.url }));
+    .map(({ name, firstVisitDeal }) => ({ name, label: `${name}’s offer page`, url: firstVisitDeal.url }));
 }
 
 /** A studio's address on one line, written the same way everywhere. */
