@@ -11,7 +11,7 @@ Lymph carries waste products away from the tissues and back toward the heart.
 
 ### Can I book after surgery?
 
-Not the standard service, which is not for people recovering from surgery. Please call us first instead of booking online.
+Not the standard service, which is not for people recovering from surgery. Please call us first.
 
 ### What if I have a medical condition?
 

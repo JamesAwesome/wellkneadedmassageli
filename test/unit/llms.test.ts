@@ -47,7 +47,7 @@ describe("buildLlmsTxt", () => {
       `- ${business.firstVisitOffer} ${business.firstVisitOfferApplied} First-time clients can book online, like anyone else.`,
       "- Book Farmingdale online: https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
       "- Book Wantagh online: https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
-      "- Manual Lymphatic Drainage: book the standard service online. Post-operative clients should call (516) 749-8219 first.",
+      "- Manual Lymphatic Drainage is offered in Farmingdale and Wantagh. Book by phone or text, (516) 749-8219.",
       `- Couples Massage is offered in Farmingdale only. ${business.couplesTogether} Book by phone or text, (516) 749-8219.`,
     ]);
     expect(lines[prices + 2]).toBe(note);
@@ -95,10 +95,8 @@ describe("buildLlmsTxt", () => {
     for (const policy of Object.values(business.policies)) expect(lines).toContain(`- ${policy}`);
   });
 
-  it("tells post-operative clients to call before a lymphatic drainage, and others to book online", () => {
-    expect(entry("Manual Lymphatic Drainage")).toMatch(
-      /; book the standard service online\. Post-operative clients should call \(516\) 749-8219 first\.$/,
-    );
+  it("books lymphatic drainage by phone, and others online", () => {
+    expect(entry("Manual Lymphatic Drainage")).toMatch(/; book by phone or text, \(516\) 749-8219\.$/);
     expect(entry("Prenatal Massage")).toMatch(/; book online\.$/);
   });
 

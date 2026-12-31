@@ -44,11 +44,9 @@ const aboutDetails = [
 ].join(" ");
 
 /** How to book a service, for the end of "Offered in Farmingdale; ". */
-function howToBook({ booking, callFirst }: ServiceEntry): string {
+function howToBook({ booking }: ServiceEntry): string {
   const { display } = business.phone;
-  if (booking === "phone") return `book ${byPhone}, ${display}.`;
-  if (!callFirst) return "book online.";
-  return `book the standard service online. ${sentenceCase(callFirst)} should call ${display} first.`;
+  return booking === "phone" ? `book ${byPhone}, ${display}.` : "book online.";
 }
 
 /** Booking guidance for AI assistants, gathered in one place from the facts. */
@@ -59,9 +57,6 @@ function bookingNotes(entries: readonly ServiceEntry[]): string[] {
       const only = entry.studios.length === 1 ? " only" : "";
       const setup = entry.id === "couples-massage" ? ` ${business.couplesTogether}` : "";
       return [`- ${entry.name} is offered in ${townNames(entry.studios)}${only}.${setup} Book ${byPhone}, ${display}.`];
-    }
-    if (entry.callFirst) {
-      return [`- ${entry.name}: ${howToBook(entry)}`];
     }
     return [];
   });
