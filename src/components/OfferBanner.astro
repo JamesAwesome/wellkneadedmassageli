@@ -85,6 +85,10 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     a:hover {
       text-decoration-thickness: var(--rule-focus);
     }
+
+    strong a:hover {
+      text-decoration-thickness: var(--rule-double);
+    }
   }
 
   strong {
@@ -94,13 +98,14 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     text-underline-offset: var(--space-2xs);
   }
 
-  /* As a link it is underlined in the text's colour, like the band's other links. */
+  /* As a link it keeps the gold underline, drawn by the link so that hover can thicken it. */
   strong:has(a) {
     text-decoration: none;
   }
 
   strong a {
     padding-block: var(--space-2xs); /* a taller touch target, without making the line taller */
+    text-decoration: underline var(--color-ornament);
     text-underline-offset: inherit;
   }
 
