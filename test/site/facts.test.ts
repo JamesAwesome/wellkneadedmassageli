@@ -67,7 +67,13 @@ describe.each(htmlFiles)("%s", (file) => {
       studio(slug).firstVisitDeal.url,
       ...Object.values(bookingIds[slug]).flat().map((id) => deepLink(slug, id!)),
     ];
+    const own = business.locations.find((l) => urlPath(file) === `/${l.slug}`);
     for (const a of doc.querySelectorAll('a[href*="massagebook"]')) {
+      // The amount in a studio page's banner is a link inside the offer's sentence: the page names the studio.
+      if (own && a.matches(".offer p a")) {
+        expect(a.getAttribute("href")).toBe(own.firstVisitDeal.url);
+        continue;
+      }
       const label = a.getAttribute("aria-label") || clean(a);
       const studios = named(label);
       expect(studios, label).toHaveLength(1);
