@@ -135,9 +135,7 @@ describe("llms.txt", () => {
         const list = prices[slug][s.id];
         if (!list?.length) return [];
         const links = list.map(
-          // Booked by phone: the price alone, with nothing to follow.
-          ([length, price], i) =>
-            s.booking === "phone" ? `${length} ${price}` : `[${length} ${price}](${deepLink(slug, bookingIds[slug][s.id]![i])})`,
+          ([length, price], i) => `[${length} ${price}](${deepLink(slug, bookingIds[slug][s.id]![i])})`,
         );
         return [`Prices in ${studio(slug).locality}: ${links.join(", ")}. `];
       })
@@ -225,7 +223,6 @@ const expectedPriceLinks = (s: Service, at: readonly StudioSlug[]) =>
   pricesOf(s, at).flatMap(({ studios, rows }) => {
     if (studios.length !== 1) return [];
     const slug = studios[0];
-    if (s.booking === "phone") return [];
     return rows.map(([length, price], i) => [
       length,
       price,
@@ -390,11 +387,8 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
 
   it("offers a service, or a session at a price with its direct booking link, and says nothing else of the offer", () => {
     for (const node of ofType("Offer")) {
-      // A price for a service booked by phone has no link to book it at.
       const keys =
-        "itemOffered" in node
-          ? ["@type", "itemOffered"]
-          : ["@type", "name", "offeredBy", "price", "priceCurrency", ...("url" in node ? ["url"] : [])];
+        "itemOffered" in node ? ["@type", "itemOffered"] : ["@type", "name", "offeredBy", "price", "priceCurrency", "url"];
       expect(Object.keys(node).sort()).toEqual(keys);
     }
   });
@@ -411,7 +405,7 @@ describe.each(htmlFiles)("structured data in %s", (file) => {
         (prices[slug][s.id] ?? []).map((row, i) => [
           [idOf(studio(slug))],
           ...row,
-          s.booking === "phone" ? undefined : deepLink(slug, bookingIds[slug][s.id]![i]),
+          deepLink(slug, bookingIds[slug][s.id]![i]),
         ]),
       );
       expect(given, s.id).toEqual(expected);

@@ -56,6 +56,7 @@ export interface Service {
   studios: readonly StudioSlug[]; // at least one
   booking: "online" | "phone";
   restriction?: string; // who it is not for, in one sentence
+  callFirst?: string; // who the restriction asks to call, in its own words
   prices?: Prices; // absent where no price is confirmed, and then nothing is shown
 }
 
@@ -135,19 +136,19 @@ const services: readonly Service[] = [
     id: "lymphatic-drainage",
     name: "Manual Lymphatic Drainage",
     studios: both,
-    booking: "phone",
+    booking: "online",
     restriction: "The standard service is not for post-operative clients. Please call first.",
-    // Booked by phone only (maintainer, 2026-12-31), so its prices have no booking links.
+    callFirst: "post-operative clients",
     prices: {
       farmingdale: [
-        [45, 110],
-        [60, 140],
-        [80, 170],
+        [45, 110, 1569344],
+        [60, 140, 1569345],
+        [80, 170, 1569346],
       ],
       wantagh: [
-        [45, 110],
-        [60, 140],
-        [80, 170],
+        [45, 110, 900598],
+        [60, 140, 1093404],
+        [80, 170, 1093405],
       ],
     },
   },

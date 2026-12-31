@@ -632,11 +632,9 @@ describe.each(business.locations)("the $name page", (l) => {
   it("shows each service's prices there, or how it is booked, without opening anything", () => {
     for (const li of servicesSection.querySelectorAll("li")) {
       const s = business.services.find((x) => x.name === clean(li.querySelector("summary")))!;
-      const shown = li.querySelector(":scope > div");
-      expect(shown!.querySelector(".prices, p"), s.name).not.toBeNull();
-      expect(shown!.querySelector(":scope > p") && clean(shown!.querySelector(":scope > p")), s.name).toBe(
-        s.booking === "phone" ? "Call or text to book." : null,
-      );
+      const shown = li.querySelector(":scope > .prices, :scope > p");
+      expect(shown, s.name).not.toBeNull();
+      if (s.booking === "phone") expect(clean(shown)).toBe("Call or text to book.");
     }
   });
 
@@ -651,7 +649,7 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(servicesSection.querySelector("summary a")).toBeNull();
     const priceLinks = [...servicesSection.querySelectorAll("li .prices a")];
     const expectedPriceLinks = servicesAt(l.slug).flatMap((s) =>
-      (s.prices?.[l.slug] ?? []).filter((row) => priceBookingUrl(l.slug, row)).map((row) => [
+      (s.prices?.[l.slug] ?? []).map((row) => [
         `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name}`,
         priceBookingUrl(l.slug, row),
       ]),
@@ -977,7 +975,7 @@ describe("the two service pages", () => {
     expect(answers(file)).toEqual([
       [
         "Can I book after surgery?",
-        "Not the standard service, which is not for people recovering from surgery. Please call us first.",
+        "Not the standard service, which is not for people recovering from surgery. Please call us first instead of booking online.",
       ],
       ["What if I have a medical condition?", expect.stringContaining("ask us about contraindications")],
       ["Which part of the body do you work on?", expect.stringMatching(/^Each session is for a targeted area of the body\./)],

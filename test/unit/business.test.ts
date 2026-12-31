@@ -157,10 +157,10 @@ describe("services and hours", () => {
       expect(business.services.find((s) => s.id === id)!.restriction).toBeTruthy();
   });
 
-  it("books manual lymphatic drainage by phone only, with no booking link for any length", () => {
-    const mld = business.services.find((s) => s.id === "lymphatic-drainage")!;
-    expect(mld.booking).toBe("phone");
-    for (const list of Object.values(mld.prices!)) for (const row of list) expect(row).toHaveLength(2);
+  it("names who should call first in the words of the restriction", () => {
+    const callFirst = business.services.filter((s) => s.callFirst);
+    expect(callFirst.map((s) => s.id)).toEqual(["lymphatic-drainage"]);
+    for (const s of callFirst) expect(s.restriction).toContain(s.callFirst);
   });
 
   it.each(business.locations)("has the confirmed week for $name, all seven days", (l) => {
@@ -216,7 +216,7 @@ describe("prices", () => {
     expect(massageBookId).toBe(businessIds[slug]);
     const ids = servicesAt(slug).flatMap((s: Service) => {
       const list = s.prices?.[slug];
-      return list && s.booking === "online" ? [[s.id, list.map(([, , id]) => id)]] : [];
+      return list ? [[s.id, list.map(([, , id]) => id)]] : [];
     });
     expect(Object.fromEntries(ids)).toEqual(bookingIds[slug]);
   });

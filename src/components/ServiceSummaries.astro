@@ -30,11 +30,7 @@ const { services, studio } = Astro.props;
             More about {s.name.toLowerCase()}
           </a>
         </details>
-        {/* One booked by phone says so, under its prices where it has any. */}
-        <div>
-          <PriceList entry={s} at={studio} />
-          {s.booking === "phone" && <p class="how">{toBook}</p>}
-        </div>
+        {s.booking === "phone" ? <p class="how">{toBook}</p> : <PriceList entry={s} at={studio} />}
       </li>
     ))
   }
@@ -155,20 +151,13 @@ const { services, studio } = Astro.props;
     }
 
     /* Bookable price rows are already 44px tall like the summary; plain text lines need centering. */
-    li > div {
+    li > :global(.prices) {
       align-self: start;
-    }
-
-    li :global(.prices) {
       margin-top: 0;
     }
 
-    /* Prices with no links are plain lines, so they need the same. */
-    li :global(.prices:not(:has(a))) {
-      padding-top: calc((var(--size-tap) - 1lh) / 2);
-    }
-
-    .how:first-child {
+    .how {
+      align-self: start;
       margin-top: 0;
       padding-top: calc((var(--size-tap) - 1lh) / 2);
     }
