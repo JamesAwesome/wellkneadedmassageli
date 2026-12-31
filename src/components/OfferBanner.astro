@@ -22,8 +22,8 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     deals.length > 0 && (
       <div class="deals">
         {deals.map(({ name, url }) => (
-          <a class="link" href={url}>
-            {name} offer
+          <a class="link" href={url} aria-label={`${name} offer`}>
+            {name}
           </a>
         ))}
       </div>
@@ -37,11 +37,6 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
    * contrast: pass
    * pre-emit critique: P4 H5 E4 S4 R4 V3 */
   .offer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    column-gap: var(--space-lg);
     padding: var(--space-2xs) var(--page-gutter);
     background: var(--color-accent);
     color: var(--color-accent-ink);
@@ -49,7 +44,7 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
 
   p {
     max-width: none;
-    padding-block: var(--space-2xs);
+    padding-block: var(--space-xs);
     font-family: var(--font-display);
     font-size: var(--text-md);
     line-height: var(--leading-heading);
@@ -62,6 +57,7 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     flex-wrap: wrap;
     justify-content: center;
     column-gap: var(--space-lg);
+    margin-top: calc(-1 * var(--space-2xs)); /* each link's touch height already holds it off the sentence */
     font-size: var(--text-sm);
   }
 
@@ -94,13 +90,22 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     text-underline-offset: var(--space-2xs);
   }
 
-  /* On a wide screen it is one line and stays at the top. On a phone it is two,
-     so it scrolls away with the page. */
+  /* On a wide screen it is all one line, --size-banner tall, and stays at the top.
+     On a phone the links stand beneath the sentence, and it scrolls away. */
   @media (min-width: 44rem) {
     .offer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      column-gap: var(--space-lg);
       position: sticky;
       top: 0;
       z-index: 1;
+      padding-inline: var(--space-lg); /* narrower than the page's, so that one line fits from the breakpoint */
+    }
+
+    .deals {
+      margin-top: 0;
     }
   }
 </style>

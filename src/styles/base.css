@@ -16,6 +16,14 @@ html {
   text-size-adjust: 100%;
 }
 
+/* From the breakpoint up the offer banner stays at the top of the window, so
+ * whatever is scrolled to stops beneath it. */
+@media (min-width: 44rem) {
+  html {
+    scroll-padding-top: var(--size-banner);
+  }
+}
+
 /* The footer sits at the foot of the window on a short page. */
 body {
   display: grid;
