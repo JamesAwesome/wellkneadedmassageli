@@ -10,6 +10,8 @@ interface Props {
 
 const { studios, service } = Astro.props;
 const deals = firstVisitDeals(studios, service);
+// On a studio's own page there is no town to choose, so the amount is the link.
+const own = studios.length === 1 && !service ? deals[0] : undefined;
 
 // The amount stands out: the sentence is split around it, and reads the same.
 const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
@@ -17,9 +19,11 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
 
 {/* The first-visit offer and where to book it, once, at the top of every page. */}
 <div class="offer">
-  <p>{before}<strong>{amount}</strong>{after}</p>
+  <p>
+    {before}<strong>{own ? <a href={own.url}>{amount}</a> : amount}</strong>{after}
+  </p>
   {
-    deals.length > 0 && (
+    !own && deals.length > 0 && (
       <div class="deals">
         {deals.map(({ name, url }) => (
           <a class="link" href={url} aria-label={`${name} offer`}>
@@ -88,6 +92,16 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
     font-size: var(--text-lg);
     text-decoration: underline var(--color-ornament);
     text-underline-offset: var(--space-2xs);
+  }
+
+  /* As a link it is underlined in the text's colour, like the band's other links. */
+  strong:has(a) {
+    text-decoration: none;
+  }
+
+  strong a {
+    padding-block: var(--space-2xs); /* a taller touch target, without making the line taller */
+    text-underline-offset: inherit;
   }
 
   /* On a wide screen it is all one line, --size-banner tall, and stays at the top.

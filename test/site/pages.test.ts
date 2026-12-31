@@ -861,9 +861,9 @@ describe("the first-visit offer", () => {
     }
   });
 
-  it("links a studio page's banner to that studio's deal only", () => {
-    expect(banner("farmingdale.html")).toEqual([["Farmingdale", "Farmingdale offer", farmingdale]]);
-    expect(banner("wantagh.html")).toEqual([["Wantagh", "Wantagh offer", wantagh]]);
+  it("makes the amount in a studio page's banner the link, to that studio's deal only", () => {
+    expect(banner("farmingdale.html")).toEqual([["20% off", null, farmingdale]]);
+    expect(banner("wantagh.html")).toEqual([["20% off", null, wantagh]]);
   });
 
   it("links a service page's banner only to a deal that covers the service", () => {
