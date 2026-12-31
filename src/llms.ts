@@ -69,7 +69,7 @@ function bookingNotes(entries: readonly ServiceEntry[]): string[] {
   });
   return [
     `- ${sentenceCase(business.preferredBooking)} booking is preferred. The number, ${display}, takes calls${acceptsText ? " and texts" : ""}.`,
-    `- ${business.firstVisitOffer} To get it, book online through ${deals.join(" or ")}. ${business.firstVisitBooking}`,
+    `- ${business.firstVisitOffer} To get it, book online through ${deals.join(" or ")}. If something is not listed on an offer page, call ${display}: ${business.firstVisitOfferUnlisted}. ${business.firstVisitBooking}`,
     ...business.locations.map((l) => `- Book ${l.name} online: ${l.bookingUrl}`),
     ...special,
   ];
