@@ -383,7 +383,7 @@ describe.each(indexable)("%s", (file) => {
 
   it("announces the first-visit offer above the header", () => {
     const banner = load(file).querySelector("body > .offer");
-    expect(clean(banner!)).toBe(business.firstVisitOffer);
+    expect(clean(banner!.querySelector("p")!)).toBe(business.firstVisitOffer);
     expect(banner!.nextElementSibling?.tagName).toBe("HEADER");
   });
 
@@ -838,7 +838,9 @@ describe("the services page", () => {
 
 describe("the first-visit offer", () => {
   const deals = (file: string) =>
-    [...load(file).querySelectorAll('a[href*="/massage/deals/"]')].map((a) => a.getAttribute("href"));
+    [...load(file).querySelectorAll('main a[href*="/massage/deals/"]')].map((a) => a.getAttribute("href"));
+  const banner = (file: string) =>
+    [...load(file).querySelectorAll(".offer a")].map((a) => [clean(a), a.getAttribute("href")]);
   const [farmingdale, wantagh] = business.locations.map((l) => l.firstVisitDeal.url);
 
   it("links each studio's page to that studio's deal only", () => {
@@ -848,6 +850,25 @@ describe("the first-visit offer", () => {
 
   it("links the services page to both deals, Farmingdale first", () => {
     expect(deals("services.html")).toEqual([farmingdale, wantagh]);
+  });
+
+  it("links the banner to both deals, Farmingdale first, on a page about neither one studio nor one service", () => {
+    for (const file of ["index.html", "services.html", "about.html", "404.html"]) {
+      expect(banner(file), file).toEqual([
+        ["Farmingdale offer", farmingdale],
+        ["Wantagh offer", wantagh],
+      ]);
+    }
+  });
+
+  it("links a studio page's banner to that studio's deal only", () => {
+    expect(banner("farmingdale.html")).toEqual([["Farmingdale offer", farmingdale]]);
+    expect(banner("wantagh.html")).toEqual([["Wantagh offer", wantagh]]);
+  });
+
+  it("links a service page's banner only to a deal that covers the service", () => {
+    expect(banner("services/lymphatic-drainage.html")).toEqual([["Wantagh offer", wantagh]]);
+    expect(banner("services/couples-massage.html")).toEqual([]); // booked by phone
   });
 
   // Farmingdale's deal page does not list it.

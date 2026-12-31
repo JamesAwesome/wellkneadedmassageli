@@ -71,6 +71,7 @@ const sections = [
   title={title}
   description={description}
   jsonLd={[studioLd(slug, services), breadcrumbLd([{ name, path: path(slug) }])]}
+  offer={{ studios: [slug] }}
 >
   <h1>Massage therapy in {locality}, {region}</h1>
   <p>Book a massage with the {practitioners} at {displayName}.</p>
