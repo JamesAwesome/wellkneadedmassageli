@@ -40,8 +40,11 @@ const { acceptsText, display } = business.phone;
 /** "call or text": what a client may do with the number. */
 export const callOrText = acceptsText ? "call or text" : "call";
 
-/** "Call or text (516) 749-8219", the phone button's label. */
-export const phoneLabel = `${sentenceCase(callOrText)} ${display}`;
+/** "Call (516) 749-8219", the call button's label. */
+export const callLabel = `Call ${display}`;
+
+/** The text button's label, beside the call button. */
+export const textLabel = "Text us";
 
 /** "Call or text to book.": the line that stands where a price or a booking button would. */
 export const toBook = `${sentenceCase(callOrText)} to book.`;

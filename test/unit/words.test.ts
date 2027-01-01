@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { business, DAYS, studio, type Day, type DayHours } from "../../src/business";
 import {
   byPhone,
+  callLabel,
   count,
   dayName,
   hoursOrBooking,
@@ -10,8 +11,8 @@ import {
   list,
   massageTypes,
   offeredOnlyAt,
-  phoneLabel,
   sentenceCase,
+  textLabel,
   townsOf,
 } from "../../src/words";
 import { hoursLines } from "../schedules";
@@ -47,7 +48,8 @@ describe("sentenceCase", () => {
 
 describe("the phone's words", () => {
   it("say that the number takes calls and texts", () => {
-    expect(phoneLabel).toBe("Call or text (516) 749-8219");
+    expect(callLabel).toBe("Call (516) 749-8219");
+    expect(textLabel).toBe("Text us");
     expect(byPhone).toBe("by phone or text");
   });
 });

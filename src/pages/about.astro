@@ -5,12 +5,13 @@
 import { Picture } from "astro:assets";
 import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import PhoneActions from "../components/PhoneActions.astro";
 import Base from "../layouts/Base.astro";
 import { certificate, ownerPhotograph, teamPhotograph } from "../photographs";
 import { aboutPageLd, breadcrumbLd, organizationLd } from "../structured-data";
-import { aboutHeading, count, phoneLabel, townsOf } from "../words";
+import { aboutHeading, count, townsOf } from "../words";
 
-const { founder, locations, name, ownership, phone, practice, practitioners, recognition } = business;
+const { founder, locations, name, ownership, practice, practitioners, recognition } = business;
 // "2025, and 2024": the latest year first.
 const recognisedIn = [...recognition.years].reverse().join(", and ");
 const towns = locations.map((l) => l.locality);
@@ -35,7 +36,7 @@ const farmingdale = studio("farmingdale");
   </p>
   <div class="actions">
     {locations.map((l) => <BookingAction studio={l.slug} />)}
-    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+    <PhoneActions />
   </div>
 
   <section class="story">

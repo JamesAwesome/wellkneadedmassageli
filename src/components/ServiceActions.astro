@@ -1,11 +1,11 @@
 ---
 // How to book a service, and no other way: a button for each studio that offers
-// it, Farmingdale first, or the phone button for one booked by phone. One booked
-// online that is not for everyone offers the call as well, after the booking.
+// it, Farmingdale first, or the phone's buttons for one booked by phone. One
+// booked online that is not for everyone offers them as well, after the booking.
 import { business, serviceBookingUrl } from "../business";
 import type { ServiceEntry } from "../services";
-import { phoneLabel } from "../words";
 import BookingAction from "./BookingAction.astro";
+import PhoneActions from "./PhoneActions.astro";
 
 interface Props {
   entry: ServiceEntry;
@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { entry, callVariant = "outline" } = Astro.props;
-const { locations, phone } = business;
+const { locations } = business;
 const byPhone = entry.booking === "phone";
 const offering = byPhone ? [] : locations.filter((l) => entry.studios.includes(l.slug));
 ---
@@ -25,9 +25,7 @@ const offering = byPhone ? [] : locations.filter((l) => entry.studios.includes(l
   }
   {
     (byPhone || entry.restriction) && (
-      <a class:list={["button", "tel", { outline: !byPhone || callVariant === "outline" }]} href={`tel:${phone.e164}`}>
-        {phoneLabel}
-      </a>
+      <PhoneActions variant={byPhone ? callVariant : "outline"} />
     )
   }
 </div>
