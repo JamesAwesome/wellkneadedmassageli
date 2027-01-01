@@ -1,0 +1,24 @@
+---
+// The phone's buttons, for an action row: one that calls and, while the number
+// takes texts, one that opens a text message. Two buttons, because one link can
+// only do one of them.
+import { business } from "../business";
+import { callLabel, textLabel } from "../words";
+
+interface Props {
+  /** Solid only where calling is the page's one action. The text button is always outlined. */
+  variant?: "solid" | "outline";
+}
+
+const { variant = "outline" } = Astro.props;
+const { phone } = business;
+---
+
+<a class:list={["button", "tel", { outline: variant === "outline" }]} href={`tel:${phone.e164}`}>{callLabel}</a>
+{
+  phone.acceptsText && (
+    <a class="button outline" href={`sms:${phone.e164}`} aria-label={`${textLabel} at ${phone.display}`}>
+      {textLabel}
+    </a>
+  )
+}

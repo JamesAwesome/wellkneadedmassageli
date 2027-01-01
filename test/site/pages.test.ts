@@ -288,12 +288,18 @@ describe.each(htmlFiles)("%s, like every page,", (file) => {
     }
   });
 
-  it("labels every phone button for calls and texts, and texts nobody by itself", () => {
-    for (const a of doc.querySelectorAll("a.button.tel")) {
-      expect(a.textContent!.trim()).toBe(`Call or text ${business.phone.display}`);
-      expect(a.getAttribute("href")).toBe(`tel:${business.phone.e164}`);
+  it("follows every call button with one that opens a text to the same number", () => {
+    const calls = [...doc.querySelectorAll("a.button.tel")];
+    for (const a of calls) {
+      expect(a.textContent!.trim()).toBe("Call (516) 749-8219");
+      expect(a.getAttribute("href")).toBe("tel:+15167498219");
+      const text = a.nextElementSibling;
+      expect(text?.textContent?.trim()).toBe("Text us");
+      expect(text?.getAttribute("href")).toBe("sms:+15167498219");
+      expect(text?.getAttribute("aria-label")).toBe("Text us at (516) 749-8219");
+      expect(text?.classList.contains("outline")).toBe(true);
     }
-    expect(doc.querySelectorAll('a[href^="sms:"]').length).toBe(0);
+    expect(doc.querySelectorAll('a[href^="sms:"]').length).toBe(calls.length);
   });
 
   it("links to the About page in the footer, and marks it only there as the current page", () => {
@@ -551,7 +557,7 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("offers the phone in an outlined button beside it", () => {
     const call = doc.querySelector(`main .actions a[href="tel:${business.phone.e164}"]`);
-    expect(clean(call)).toBe(`Call or text ${business.phone.display}`);
+    expect(clean(call)).toBe(`Call ${business.phone.display}`);
     expect(call?.classList.contains("outline")).toBe(true);
   });
 
@@ -664,7 +670,7 @@ describe.each(business.locations)("the $name page", (l) => {
 
   it("offers booking there and the phone straight after its list", () => {
     const hrefs = [...servicesSection.querySelectorAll(".actions a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual([l.bookingUrl, `tel:${business.phone.e164}`]);
+    expect(hrefs).toEqual([l.bookingUrl, `tel:${business.phone.e164}`, `sms:${business.phone.e164}`]);
   });
 
   it("says which services only one studio offers, and sends Wantagh's readers to it for them", () => {
@@ -915,8 +921,8 @@ describe.each(business.services)("service $id", (s) => {
         const calls = buttons.filter((a) => a.getAttribute("href") === `tel:${business.phone.e164}`);
         expect(calls).toHaveLength(s.restriction ? 1 : 0);
         if (!s.restriction) continue;
-        expect(buttons.at(-1)).toBe(calls[0]); // after the booking buttons
-        expect(clean(calls[0])).toBe(`Call or text ${business.phone.display}`);
+        expect(buttons.at(-2)).toBe(calls[0]); // after the booking buttons, before the text button
+        expect(clean(calls[0])).toBe(`Call ${business.phone.display}`);
         expect(calls[0].classList.contains("outline")).toBe(true);
       }
     }
@@ -1041,16 +1047,20 @@ describe("the two service pages", () => {
   it("outline the couples call button on the services page, which also offers booking", () => {
     const section = load("services.html").getElementById("couples-massage")!.closest("section")!;
     const buttons = [...section.querySelectorAll(".button")];
-    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([`tel:${business.phone.e164}`]);
+    expect(buttons.map((b) => b.getAttribute("href"))).toEqual([
+      `tel:${business.phone.e164}`,
+      `sms:${business.phone.e164}`,
+    ]);
     expect(buttons[0].classList.contains("outline")).toBe(true);
   });
 
-  it("make the phone the couples page's only action, in solid buttons", () => {
+  it("make the phone the couples page's only action, the call in a solid button", () => {
     const buttons = [...load("services/couples-massage.html").querySelectorAll("main .button")];
     expect(buttons.length).toBeGreaterThan(0);
     for (const b of buttons) {
-      expect(b.textContent?.trim()).toBe(`Call or text ${business.phone.display}`);
-      expect(b.classList.contains("outline")).toBe(false);
+      const calls = b.getAttribute("href") === `tel:${business.phone.e164}`;
+      expect(b.textContent?.trim()).toBe(calls ? `Call ${business.phone.display}` : "Text us");
+      expect(b.classList.contains("outline")).toBe(!calls);
     }
   });
 });
@@ -1084,8 +1094,9 @@ describe("the About page", () => {
     expect(buttons.map((a) => a.getAttribute("href"))).toEqual([
       ...business.locations.map((l) => l.bookingUrl),
       `tel:${business.phone.e164}`,
+      `sms:${business.phone.e164}`,
     ]);
-    expect(buttons.map((a) => a.classList.contains("outline"))).toEqual([false, true, true]);
+    expect(buttons.map((a) => a.classList.contains("outline"))).toEqual([false, true, true, true]);
   });
 
   it.each([

@@ -15,12 +15,13 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { breadcrumbLd, studioLd } from "../structured-data";
-import { areOffered, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, phoneLabel, priceNote, sentenceCase, toBook } from "../words";
+import { areOffered, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, priceNote, sentenceCase, toBook } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingPreference from "./BookingPreference.astro";
 import CouplesByPhone from "./CouplesByPhone.astro";
 import FirstVisitOffer from "./FirstVisitOffer.astro";
 import Hours from "./Hours.astro";
+import PhoneActions from "./PhoneActions.astro";
 import RoomPhotographs from "./RoomPhotographs.astro";
 import SecondRoom from "./SecondRoom.astro";
 import ServiceSummaries from "./ServiceSummaries.astro";
@@ -77,7 +78,7 @@ const sections = [
   <p>Book a massage with the {practitioners} at {displayName}.</p>
   <div class="actions">
     <BookingAction studio={slug} variant="solid" />
-    <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+    <PhoneActions />
   </div>
 
   <nav aria-label="On this page">
@@ -113,7 +114,7 @@ const sections = [
     }
     <div class="actions">
       <BookingAction studio={slug} variant="solid" />
-      <a class="button outline tel" href={`tel:${phone.e164}`}>{phoneLabel}</a>
+      <PhoneActions />
     </div>
   </section>
 
