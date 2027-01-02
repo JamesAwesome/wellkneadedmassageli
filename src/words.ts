@@ -96,7 +96,7 @@ export function priceLabels([minutes, dollars]: Price): { length: string; price:
 export const priceNote = `List prices as of ${business.pricesAsOf}. Current prices and availability are confirmed when you book.`;
 
 /** Beside a page's first booking buttons: that they leave this site. Short, to stay one line on a phone. */
-export const bookingNote = "Online booking is via MassageBook’s website.";
+export const bookingNote = "Online booking is via MassageBook.";
 
 /** "Monday". */
 export function dayName(day: Day): string {
