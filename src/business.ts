@@ -411,6 +411,13 @@ export interface PriceGroup {
   prices: readonly Price[];
 }
 
+/** Whether PriceList links any of a service's prices at these studios: only a list that is one studio's does. */
+export function hasPriceLinks(service: Service, studios: readonly StudioSlug[]): boolean {
+  return priceGroups(service, studios).some(
+    (g) => g.studios.length === 1 && g.prices.some((row) => priceBookingUrl(g.studios[0], row)),
+  );
+}
+
 /** Direct MassageBook booking link for one session length at a studio. */
 export function priceBookingUrl(slug: StudioSlug, [, , bookingId]: Price): string | undefined {
   if (!bookingId) return undefined;

@@ -5,6 +5,7 @@
 import { Picture } from "astro:assets";
 import { business, path, studio } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import BookingNote from "../components/BookingNote.astro";
 import PhoneActions from "../components/PhoneActions.astro";
 import Base from "../layouts/Base.astro";
 import { certificate, ownerPhotograph, teamPhotograph } from "../photographs";
@@ -38,6 +39,7 @@ const farmingdale = studio("farmingdale");
     {locations.map((l) => <BookingAction studio={l.slug} />)}
     <PhoneActions />
   </div>
+  <BookingNote />
 
   <section class="story">
     <div>

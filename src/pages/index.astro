@@ -1,6 +1,7 @@
 ---
 import { business, path, servicesOnlyAt, studio, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import BookingNote from "../components/BookingNote.astro";
 import CouplesByPhone from "../components/CouplesByPhone.astro";
 import ServiceList from "../components/ServiceList.astro";
 import StudioPanel from "../components/StudioPanel.astro";
@@ -43,6 +44,7 @@ const oneStudioOnly = locations.map(({ slug }) => offeredOnlyAt(slug)).filter((s
         <BookingAction studio="farmingdale" />
         <BookingAction studio="wantagh" />
       </div>
+      <BookingNote />
       <p class="practice">
         We are {practitioners} with {count(locations.length, "studio")} on Long Island. Read{" "}
         <a href={path("about")}>our story</a>.

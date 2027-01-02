@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
 import { addressLine, business, path, priceBookingUrl, serviceBookingUrl, servicePath, servicesAt, studio } from "../../src/business";
+import { bookingNote, priceLinkNote } from "../../src/words";
 import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -608,9 +609,11 @@ describe.each(business.locations)("the $name page", (l) => {
     expect(clean(link!.closest(".closing"))).toBe(`See our ${other.name} studio`);
   });
 
-  it("has jump links after the action row, one for each place, in the order of the page", () => {
+  it("has jump links after the action row and its booking note, one for each place, in the order of the page", () => {
     const nav = doc.querySelector('main nav[aria-label="On this page"]')!;
-    expect(nav.previousElementSibling?.classList.contains("actions")).toBe(true);
+    const note = nav.previousElementSibling;
+    expect(clean(note)).toBe(bookingNote);
+    expect(note?.previousElementSibling?.classList.contains("actions")).toBe(true);
     const links = [...nav.querySelectorAll("a.link")].map((a) => [clean(a), a.getAttribute("href")]);
     expect(links).toEqual([
       ["Hours", "#hours"],
@@ -656,7 +659,7 @@ describe.each(business.locations)("the $name page", (l) => {
     const priceLinks = [...servicesSection.querySelectorAll("li .prices a")];
     const expectedPriceLinks = servicesAt(l.slug).flatMap((s) =>
       (s.prices?.[l.slug] ?? []).map((row) => [
-        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name}`,
+        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name} on MassageBook`,
         priceBookingUrl(l.slug, row),
       ]),
     );
@@ -880,6 +883,24 @@ describe("the first-visit offer", () => {
   // Farmingdale's deal page does not list it.
   it("links lymphatic drainage to Wantagh's deal only", () => {
     expect(deals("services/lymphatic-drainage.html")).toEqual([wantagh]);
+  });
+});
+
+describe.each(htmlFiles)("booking links on %s", (file) => {
+  const main = load(file).querySelector("main")!;
+  const row = [...main.querySelectorAll(".actions")].find((r) => r.querySelector('a[href*="massagebook.com"]'));
+
+  it("says once, right after the first booking buttons, that booking is on another website", () => {
+    expect([...main.querySelectorAll("p")].filter((p) => clean(p) === bookingNote)).toHaveLength(row ? 1 : 0);
+    if (row) expect(clean(row.nextElementSibling)).toBe(bookingNote);
+  });
+
+  it("says once what an underlined price does, where there is one", () => {
+    expect(clean(main).split(priceLinkNote)).toHaveLength(main.querySelector(".prices a") ? 2 : 1);
+  });
+
+  it("open in the same tab, so that Back returns here", () => {
+    expect(load(file).querySelectorAll("a[target]")).toHaveLength(0);
   });
 });
 
