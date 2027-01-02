@@ -234,7 +234,7 @@ const expectedPriceLinks = (s: Service, at: readonly StudioSlug[]) =>
     return rows.map(([length, price], i) => [
       length,
       price,
-      `Book ${length} ${price} ${s.name} in ${studio(slug).name} on MassageBook`,
+      `Book ${length} ${price} ${s.name} in ${studio(slug).name} on MassageBook (opens in a new tab)`,
       deepLink(slug, bookingIds[slug][s.id]![i]),
     ]);
   });

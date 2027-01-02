@@ -95,6 +95,9 @@ export function priceLabels([minutes, dollars]: Price): { length: string; price:
 /** Beside any prices: how recent they are, and that booking has the last word. */
 export const priceNote = `List prices as of ${business.pricesAsOf}. Current prices and availability are confirmed when you book.`;
 
+/** Ends the label of every link to MassageBook, for a screen reader: they all open in a new tab. */
+export const newTab = " (opens in a new tab)";
+
 /** After priceNote, on a page where prices are links: what tapping one does. */
 export const priceLinkNote = "Tap an underlined price to book it on MassageBook.";
 

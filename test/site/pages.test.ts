@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hex } from "../../scripts/token-colors";
 import { addressLine, business, path, priceBookingUrl, serviceBookingUrl, servicePath, servicesAt, studio } from "../../src/business";
-import { bookingNote, priceLinkNote } from "../../src/words";
+import { bookingNote, newTab, priceLinkNote } from "../../src/words";
 import { hoursLines } from "../schedules";
 import { clean, dist, entriesOf, htmlFiles, jsonLd, load, origin, spaced, urlPath } from "./dist";
 
@@ -659,7 +659,7 @@ describe.each(business.locations)("the $name page", (l) => {
     const priceLinks = [...servicesSection.querySelectorAll("li .prices a")];
     const expectedPriceLinks = servicesAt(l.slug).flatMap((s) =>
       (s.prices?.[l.slug] ?? []).map((row) => [
-        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name} on MassageBook`,
+        `Book ${row[0]} min $${row[1]} ${s.name} in ${l.name} on MassageBook${newTab}`,
         priceBookingUrl(l.slug, row),
       ]),
     );
@@ -864,19 +864,19 @@ describe("the first-visit offer", () => {
   it("links the banner to both deals, Farmingdale first, on a page about neither one studio nor one service", () => {
     for (const file of ["index.html", "services.html", "about.html", "404.html"]) {
       expect(banner(file), file).toEqual([
-        ["Farmingdale", "Farmingdale offer", farmingdale],
-        ["Wantagh", "Wantagh offer", wantagh],
+        ["Farmingdale", `Farmingdale offer${newTab}`, farmingdale],
+        ["Wantagh", `Wantagh offer${newTab}`, wantagh],
       ]);
     }
   });
 
   it("makes the amount in a studio page's banner the link, to that studio's deal only", () => {
-    expect(banner("farmingdale.html")).toEqual([["20% off", null, farmingdale]]);
-    expect(banner("wantagh.html")).toEqual([["20% off", null, wantagh]]);
+    expect(banner("farmingdale.html")).toEqual([["20% off", `${business.firstVisitOffer}${newTab}`, farmingdale]]);
+    expect(banner("wantagh.html")).toEqual([["20% off", `${business.firstVisitOffer}${newTab}`, wantagh]]);
   });
 
   it("links a service page's banner only to a deal that covers the service", () => {
-    expect(banner("services/lymphatic-drainage.html")).toEqual([["Wantagh", "Wantagh offer", wantagh]]);
+    expect(banner("services/lymphatic-drainage.html")).toEqual([["Wantagh", `Wantagh offer${newTab}`, wantagh]]);
     expect(banner("services/couples-massage.html")).toEqual([]); // booked by phone
   });
 
@@ -899,8 +899,14 @@ describe.each(htmlFiles)("booking links on %s", (file) => {
     expect(clean(main).split(priceLinkNote)).toHaveLength(main.querySelector(".prices a") ? 2 : 1);
   });
 
-  it("open in the same tab, so that Back returns here", () => {
-    expect(load(file).querySelectorAll("a[target]")).toHaveLength(0);
+  it("open in a new tab and say so, and no other link does", () => {
+    for (const a of load(file).querySelectorAll("a[href]")) {
+      const external = a.getAttribute("href")!.includes("massagebook.com");
+      expect(a.getAttribute("target"), clean(a)).toBe(external ? "_blank" : null);
+      const label = a.getAttribute("aria-label") ?? "";
+      expect(label.endsWith(newTab), clean(a)).toBe(external);
+      if (external) expect(label).toContain(clean(a)); // what is seen is part of what is said
+    }
   });
 });
 

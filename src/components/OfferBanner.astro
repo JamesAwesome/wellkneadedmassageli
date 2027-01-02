@@ -1,5 +1,6 @@
 ---
 import { business, firstVisitDeals, type ServiceId, type StudioSlug } from "../business";
+import { newTab } from "../words";
 
 interface Props {
   /** The studios whose deal pages it links to. None leaves the sentence alone. */
@@ -20,13 +21,13 @@ const [before, amount, after] = business.firstVisitOffer.split(/(\d+% off)/);
 {/* The first-visit offer and where to book it, once, at the top of every page. */}
 <div class="offer">
   <p>
-    {before}<strong>{own ? <a href={own.url}>{amount}</a> : amount}</strong>{after}
+    {before}<strong>{own ? <a href={own.url} target="_blank" aria-label={`${business.firstVisitOffer}${newTab}`}>{amount}</a> : amount}</strong>{after}
   </p>
   {
     !own && deals.length > 0 && (
       <div class="deals">
         {deals.map(({ name, url }) => (
-          <a class="link" href={url} aria-label={`${name} offer`}>
+          <a class="link" href={url} target="_blank" aria-label={`${name} offer${newTab}`}>
             {name}
           </a>
         ))}

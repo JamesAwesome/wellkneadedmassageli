@@ -10,7 +10,7 @@
 
 ## Decided
 
-- Booking links stay in the same tab, so the Back button returns here. A new tab would leave Back with nowhere to go.
+- Links to MassageBook open in a new tab, so this site stays open behind the booking (the maintainer, 2027-01-02).
 - A tester found a long list that led to another long list a poor experience, so a studio's page keeps its reader there: prices in view, descriptions one tap away, booking under the list.
 - Photographs are cropped where they show something a client should not read on the practice's site.
 - A therapist appears by name only with their own permission, in the form they approve. Nothing is shown for a fact not yet in the record.
