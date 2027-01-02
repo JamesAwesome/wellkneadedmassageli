@@ -197,7 +197,7 @@ describe("studioLd", () => {
 
   it("links each studio to its own booking listing in sameAs", () => {
     expect(studioLd("farmingdale", [])).toMatchObject({
-      sameAs: ["https://www.massagebook.com/biz/well-kneaded-massage-li"],
+      sameAs: ["https://www.massagebook.com/therapists/well-kneaded-massage-li"],
     });
     expect(studioLd("wantagh", [])).toMatchObject({
       sameAs: ["https://www.massagebook.com/therapists/WellKneadedMassageLI"],

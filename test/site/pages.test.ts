@@ -103,7 +103,7 @@ describe("llms.txt", () => {
   const text = readFileSync(join(dist, "llms.txt"), "utf8");
 
   it("is built, with both booking links", () => {
-    expect(text).toContain("https://www.massagebook.com/biz/well-kneaded-massage-li?src=external");
+    expect(text).toContain("https://www.massagebook.com/therapists/well-kneaded-massage-li?src=external");
     expect(text).toContain("https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external");
   });
 
