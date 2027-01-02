@@ -3,6 +3,7 @@
 // Wantagh's is outlined, so that Farmingdale's stays the main action. That rule
 // lives here and nowhere else.
 import { studio, type StudioSlug } from "../business";
+import { newTab } from "../words";
 
 interface Props {
   studio: StudioSlug;
@@ -22,4 +23,9 @@ const {
 } = Astro.props;
 ---
 
-<a class:list={["button", { outline: variant === "outline" }]} href={href}>{label}</a>
+<a
+  class:list={["button", { outline: variant === "outline" }]}
+  href={href}
+  target="_blank"
+  aria-label={`${label}${newTab}`}>{label}</a
+>

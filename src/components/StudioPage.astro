@@ -16,7 +16,7 @@ import Base from "../layouts/Base.astro";
 import { photographs, secondRooms } from "../photographs";
 import { getServices } from "../services";
 import { breadcrumbLd, studioLd } from "../structured-data";
-import { areOffered, callOrText, count, hoursOrBooking, massageTypes, offeredOnlyAt, priceLinkNote, priceNote, sentenceCase, toBook } from "../words";
+import { areOffered, callOrText, count, hoursOrBooking, massageTypes, newTab, offeredOnlyAt, priceLinkNote, priceNote, sentenceCase, toBook } from "../words";
 import BookingAction from "./BookingAction.astro";
 import BookingNote from "./BookingNote.astro";
 import BookingPreference from "./BookingPreference.astro";
@@ -149,7 +149,7 @@ const sections = [
             <Hours rows={hours.rows} labelledby="hours" />
           ) : (
             <p>
-              The <a href={hours.bookingUrl}>{name} booking page</a> shows the times available.
+              The <a href={hours.bookingUrl} target="_blank" aria-label={`${name} booking page${newTab}`}>{name} booking page</a> shows the times available.
             </p>
           )}
         </div>

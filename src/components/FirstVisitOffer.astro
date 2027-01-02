@@ -2,6 +2,7 @@
 // The first-visit offer and where to book it. It has no element of its own, so
 // it goes inside a paragraph.
 import { business, firstVisitDeals, type ServiceId, type StudioSlug } from "../business";
+import { newTab } from "../words";
 
 interface Props {
   studios: readonly StudioSlug[];
@@ -16,6 +17,6 @@ const deals = firstVisitDeals(studios, service);
 {business.firstVisitOffer}
 {deals.length > 0 && " To get it, book online through "}{
   deals.map(({ label, url }, i) => (
-    <Fragment>{i > 0 && " or "}<a href={url}>{label}</a>{i === deals.length - 1 && "."}</Fragment>
+    <Fragment>{i > 0 && " or "}<a href={url} target="_blank" aria-label={`${label}${newTab}`}>{label}</a>{i === deals.length - 1 && "."}</Fragment>
   ))
 }

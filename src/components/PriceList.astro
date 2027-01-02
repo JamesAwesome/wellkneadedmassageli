@@ -6,7 +6,7 @@
 // directly to that session on MassageBook. Nothing at all where no price is confirmed.
 import { priceBookingUrl, priceGroups, studio, type StudioSlug } from "../business";
 import type { ServiceEntry } from "../services";
-import { priceLabels } from "../words";
+import { newTab, priceLabels } from "../words";
 
 interface Props {
   entry: ServiceEntry;
@@ -34,7 +34,11 @@ const groups = priceGroups(entry, at ? [at] : entry.studios);
                   <div class="bookable">
                     <dt>{length}</dt>{" "}
                     <dd>
-                      <a href={href} aria-label={`Book ${length} ${price} ${entry.name} in ${oneStudio!.name} on MassageBook`}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        aria-label={`Book ${length} ${price} ${entry.name} in ${oneStudio!.name} on MassageBook${newTab}`}
+                      >
                         {price}
                       </a>
                     </dd>
