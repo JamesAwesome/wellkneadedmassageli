@@ -60,9 +60,14 @@ describe("business facts", () => {
   it("sends each location to its own MassageBook listing with external attribution", () => {
     const booking = Object.fromEntries(business.locations.map((l) => [l.slug, l.bookingUrl]));
     expect(booking).toEqual({
-      farmingdale: "https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
+      farmingdale: "https://www.massagebook.com/therapists/well-kneaded-massage-li?src=external",
       wantagh: "https://www.massagebook.com/therapists/WellKneadedMassageLI?src=external",
     });
+  });
+
+  // MassageBook's other listing addresses forward by script, which traps the browser's Back button.
+  it("links to the listing itself, not an address that forwards to it", () => {
+    for (const l of business.locations) expect(new URL(l.bookingUrl).pathname).toMatch(/^\/therapists\/[^/]+$/);
   });
 
   it("sends each location's first-visit offer to its own MassageBook deal page", () => {

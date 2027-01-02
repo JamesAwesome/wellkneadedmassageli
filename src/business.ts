@@ -228,7 +228,9 @@ const locations: readonly Location[] = [
     postalCode: "11735",
     country: "US",
     inside: "Salon Culture Suites",
-    bookingUrl: "https://www.massagebook.com/biz/well-kneaded-massage-li?src=external",
+    // Not the shorter /biz/ address: MassageBook forwards that here by script, and the browser's Back button then
+    // returns to the forwarding page, which sends the visitor to MassageBook again instead of back to this site.
+    bookingUrl: "https://www.massagebook.com/therapists/well-kneaded-massage-li?src=external",
     massageBookId: 17499905,
     // Source: maintainer, 2026-12-31. The deal page, read that day, does not list lymphatic drainage.
     firstVisitDeal: {
