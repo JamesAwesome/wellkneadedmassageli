@@ -1,5 +1,5 @@
 ---
-import { business, path, servicesOnlyAt, studio, type ServiceId } from "../business";
+import { business, hasPriceLinks, path, servicesOnlyAt, studio, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
 import BookingNote from "../components/BookingNote.astro";
 import BookingPreference from "../components/BookingPreference.astro";
@@ -8,7 +8,7 @@ import ServiceSection from "../components/ServiceSection.astro";
 import Base from "../layouts/Base.astro";
 import { getServices } from "../services";
 import { breadcrumbLd, servicesListLd } from "../structured-data";
-import { count, list, massageTypes, priceNote, townsOf } from "../words";
+import { count, list, massageTypes, priceLinkNote, priceNote, townsOf } from "../words";
 
 // Shared services across both studios; Farmingdale-only services are qualified separately below.
 const headline: readonly ServiceId[] = ["swedish", "deep-tissue", "prenatal", "buccal", "lymphatic-drainage"];
@@ -41,7 +41,7 @@ const description = `${shared} in ${where}; ${farmingdaleExtras} in ${studio("fa
   </div>
   <BookingNote />
 
-  <p>{priceNote} <FirstVisitOffer studios={locations.map((l) => l.slug)} /></p>
+  <p>{priceNote} {services.some((s) => hasPriceLinks(s, s.studios)) && priceLinkNote} <FirstVisitOffer studios={locations.map((l) => l.slug)} /></p>
 
   <nav aria-label="On this page">
     <ul class="jump columns" role="list">
