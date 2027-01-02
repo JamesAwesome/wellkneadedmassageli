@@ -1,6 +1,7 @@
 ---
 import { business, path, servicesOnlyAt, studio, type ServiceId } from "../business";
 import BookingAction from "../components/BookingAction.astro";
+import BookingNote from "../components/BookingNote.astro";
 import BookingPreference from "../components/BookingPreference.astro";
 import FirstVisitOffer from "../components/FirstVisitOffer.astro";
 import ServiceSection from "../components/ServiceSection.astro";
@@ -38,6 +39,7 @@ const description = `${shared} in ${where}; ${farmingdaleExtras} in ${studio("fa
   <div class="actions">
     {locations.map((l) => <BookingAction studio={l.slug} />)}
   </div>
+  <BookingNote />
 
   <p>{priceNote} <FirstVisitOffer studios={locations.map((l) => l.slug)} /></p>
 

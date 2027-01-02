@@ -95,6 +95,9 @@ export function priceLabels([minutes, dollars]: Price): { length: string; price:
 /** Beside any prices: how recent they are, and that booking has the last word. */
 export const priceNote = `List prices as of ${business.pricesAsOf}. Current prices and availability are confirmed when you book.`;
 
+/** Beside a page's first booking buttons: that they leave this site. Short, to stay one line on a phone. */
+export const bookingNote = "Online booking is on MassageBook’s website.";
+
 /** "Monday". */
 export function dayName(day: Day): string {
   return day[0].toUpperCase() + day.slice(1);

@@ -1,5 +1,6 @@
 ---
 import { path, studio } from "../../business";
+import BookingNote from "../../components/BookingNote.astro";
 import CouplesByPhone from "../../components/CouplesByPhone.astro";
 import FirstVisitOffer from "../../components/FirstVisitOffer.astro";
 import PriceList from "../../components/PriceList.astro";
@@ -47,6 +48,7 @@ const bannerStudios = entry.booking === "phone" ? [] : entry.studios;
   <Summary entry={entry} />
   <ServiceStudios entry={entry} />
   <ServiceActions entry={entry} callVariant="solid" />
+  {entry.booking !== "phone" && <BookingNote />}
 
   {
     entry.prices && (
